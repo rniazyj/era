@@ -564,6 +564,7 @@ $ketua = AnggotaTimLamaran::create([
                     'id_persyaratan' => $item->id_persyaratan,
                     'nama_file' => $file->getClientOriginalName(),
                     'path_file' => $path,
+                    'hash_sha256' => hash_file('sha256', $file->getRealPath()),
                     'status_verifikasi' => 'menunggu',
                 ]);
             }
@@ -619,6 +620,7 @@ $ketua = AnggotaTimLamaran::create([
                         'id_persyaratan' => $item->id_persyaratan,
                         'nama_file' => $file->getClientOriginalName(),
                         'path_file' => $path,
+                        'hash_sha256' => hash_file('sha256', $file->getRealPath()),
                         'status_verifikasi' => 'menunggu',
                     ]);
                 }

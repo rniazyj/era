@@ -12,7 +12,7 @@ class ProgramMagang extends Model
     protected $primaryKey = 'id_program';
 
     protected $fillable = [
-        'id_admin', 'nama_program', 'deskripsi', 'silabus', 'tgl_buka', 'tgl_tutup', 'tgl_mulai', 'tgl_selesai', 'durasi_hari', 'kuota', 'status'
+        'id_admin', 'nama_program', 'nama_mentor', 'deskripsi', 'silabus', 'tgl_buka', 'tgl_tutup', 'tgl_mulai', 'tgl_selesai', 'durasi_hari', 'kuota', 'status',
     ];
 
     public function admin()

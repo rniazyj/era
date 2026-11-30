@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\SertifikatMagang;
 
 class Lamaran extends Model
 {
@@ -80,6 +81,15 @@ class Lamaran extends Model
             'id_lamaran'
         );
     }
+
+    public function sertifikat()
+{
+    return $this->hasOne(
+        SertifikatMagang::class,
+        'id_lamaran',
+        'id_lamaran'
+    );
+}
 
     public function getNamaPosisiAttribute(): string
     {

@@ -470,6 +470,14 @@
                     \Illuminate\Support\Facades\Storage::disk('public')->exists($row->surat->file_surat)
                 );
 
+                $sertifikatTerbit = (
+    $isMagang &&
+    $status === 'diterima' &&
+    $row->sertifikat &&
+    filled($row->sertifikat->file_sertifikat) &&
+    \Illuminate\Support\Facades\Storage::disk('public')->exists($row->sertifikat->file_sertifikat)
+);
+
                 $interviewTerjadwal = (
                     $row->jadwal &&
                     $row->jadwal->status_jadwal === 'terjadwal'
@@ -541,6 +549,29 @@
 <div class="ticket-loa-row">
 
     <div class="ticket-notifications">
+
+        {{-- Notifikasi Sertifikat Magang --}}
+@if($sertifikatTerbit)
+    <div class="ticket-loa">
+
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="m9 15 2 2 2 2 4-4"/>
+        </svg>
+
+        <div>
+            <strong>Sertifikat Magang Sudah Diterbitkan!</strong>
+            <span>
+                Sertifikat magang kamu sudah tersedia.
+                Silakan buka detail lamaran untuk melihat dan mengunduh sertifikat.
+            </span>
+        </div>
+
+    </div>
+@endif
 
         {{-- Notifikasi LOA --}}
         @if($loaTerbit)

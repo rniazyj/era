@@ -46,7 +46,7 @@ class EmailVerificationController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('status', 'Email berhasil diverifikasi! Sekarang Anda dapat login ke akun ERA.');
+            ->with('status', 'Email berhasil diverifikasi! Sekarang Anda dapat login ke akun Galeri Magang.');
     }
 
     // Mengirim ulang email verifikasi.

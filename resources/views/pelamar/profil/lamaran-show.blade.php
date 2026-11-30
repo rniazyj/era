@@ -803,6 +803,138 @@
                 </div>
             @endif
 
+            {{-- SERTIFIKAT MAGANG --}}
+@if($lamaran->id_program && $lamaran->sertifikat)
+
+    @php
+        $sertifikat = $lamaran->sertifikat;
+
+        $sertifikatTersedia = filled($sertifikat->file_sertifikat)
+            && \Illuminate\Support\Facades\Storage::disk('public')
+                ->exists($sertifikat->file_sertifikat);
+    @endphp
+
+    <div class="detail-accordion">
+
+        <button type="button"
+            class="accordion-trigger"
+            @click="openPanel = openPanel === 'sertifikat' ? null : 'sertifikat'"
+            :aria-expanded="openPanel === 'sertifikat'">
+
+            <div class="accordion-icon">
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M7 3h10a2 2 0 0 1 2 2v14l-7-4-7 4V5a2 2 0 0 1 2-2z"/>
+                    <path d="m9 8 2 2 4-4"/>
+                </svg>
+            </div>
+
+            <div class="accordion-heading">
+                <strong>Sertifikat Magang</strong>
+                <span>Sertifikat penyelesaian program magang kamu.</span>
+            </div>
+
+            <svg class="accordion-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+            </svg>
+        </button>
+
+        <div class="accordion-content"
+            x-show="openPanel === 'sertifikat'"
+            x-collapse.duration.400ms
+            x-cloak>
+
+            <div class="accordion-divider"></div>
+
+            @if($sertifikatTersedia)
+
+                <div class="loa-box">
+                    <div class="loa-title">
+                        <svg style="width:17px;height:17px;display:inline;vertical-align:middle;margin-right:.25rem"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="m5 12 4 4L19 6"/>
+                        </svg>
+                        Sertifikat Berhasil Diterbitkan
+                    </div>
+
+                    <div class="loa-meta">
+                        Nomor Sertifikat:
+                        {{ $sertifikat->nomor_sertifikat }}
+                    </div>
+
+                    <div class="loa-meta">
+                        Tanggal Terbit:
+                        {{ $sertifikat->tgl_terbit
+                            ? \Illuminate\Support\Carbon::parse($sertifikat->tgl_terbit)->translatedFormat('d F Y')
+                            : '-' }}
+                    </div>
+
+                    <div class="loa-actions">
+
+    {{-- Lihat Sertifikat --}}
+    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($sertifikat->file_sertifikat) }}"
+        target="_blank"
+        rel="noopener"
+        class="btn btn-outline btn-sm">
+        <svg style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:5px"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Lihat Sertifikat
+    </a>
+
+    {{-- Download Sertifikat --}}
+    <a href="{{ route('pelamar.profil.lamaran.sertifikat.download', $lamaran->id_lamaran) }}"
+        class="btn btn-sm">
+        <svg style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:5px"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <path d="m7 10 5 5 5-5M12 15V3"/>
+        </svg>
+        Download Sertifikat PDF
+    </a>
+
+</div>
+                </div>
+
+            @else
+
+                <div class="detail-empty">
+                    Sertifikat sudah diterbitkan, tetapi file PDF belum tersedia.
+                    Silakan hubungi tim HR.
+                </div>
+
+            @endif
+        </div>
+    </div>
+
+@endif
         </div>
     </div>
 </section>

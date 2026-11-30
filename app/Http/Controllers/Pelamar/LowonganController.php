@@ -184,6 +184,7 @@ $lowongan->setAttribute(
                         'id_persyaratan' => $p->id_persyaratan,
                         'nama_file'      => $file->getClientOriginalName(),
                         'path_file'      => $path,
+                        'hash_sha256'    => hash_file('sha256', $file->getRealPath()),
                     ]);
                 }
             });
