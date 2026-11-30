@@ -147,55 +147,66 @@ public function index()
         } else {
             $existing = $id ? ProgramMagang::findOrFail($id) : null;
 
-            // Saat edit: kalau file silabus lama masih ada, upload ulang tidak wajib
-            $sudahAdaFile = $existing && $this->silabusAda($existing->silabus);
-            $silabusRule  = array_merge(
-                $sudahAdaFile ? ['nullable'] : ['required'],
-                ['file', 'mimes:pdf,doc,docx', 'max:5120'] // maks 5 MB
-            );
+// Silabus opsional, tetapi jika diunggah tetap harus valid
+$silabusRule = ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'];
 
             $data = $request->validate(
-                $common + [
-                    'silabus'     => $silabusRule,
-                    'tgl_mulai'   => ['required', 'date'],
-                    'tgl_selesai' => ['required', 'date', 'after_or_equal:tgl_mulai'],
-                ],
-                $this->messages(),
-                $this->attributes($jenis)
-            );
+    $common + [
+        'nama_mentor' => ['required', 'string', 'max:100'],
+        'silabus'     => $silabusRule,
+        'hapus_silabus' => ['nullable', 'boolean'],
+        'tgl_mulai'   => ['required', 'date'],
+        'tgl_selesai' => ['required', 'date', 'after_or_equal:tgl_mulai'],
+    ],
+    $this->messages(),
+    $this->attributes($jenis)
+);
 
             // Simpan file silabus (kalau ada upload baru), hapus file lama
             $silabusPath = $existing?->silabus;
 
-            if ($request->hasFile('silabus')) {
-                $file = $request->file('silabus');
+// Jika admin memilih file baru, file lama akan diganti
+if ($request->hasFile('silabus')) {
+    $file = $request->file('silabus');
 
-                if ($existing && $existing->silabus) {
-                    Storage::disk('public')->delete($existing->silabus);
-                }
+    // Hapus file lama jika ada
+    if ($existing && $existing->silabus) {
+        Storage::disk('public')->delete($existing->silabus);
+    }
 
-                $nama = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
-                      . '.' . $file->extension();
+    $nama = time() . '_' . Str::slug(
+        pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
+    ) . '.' . $file->extension();
 
-                $silabusPath = $file->storeAs('silabus', $nama, 'public');
-            }
+    $silabusPath = $file->storeAs('silabus', $nama, 'public');
+}
+
+// Jika admin mencentang hapus silabus dan tidak mengunggah file baru
+elseif ($request->boolean('hapus_silabus')) {
+    if ($existing && $existing->silabus) {
+        Storage::disk('public')->delete($existing->silabus);
+    }
+
+    $silabusPath = null;
+}
 
             $model = DB::transaction(function () use ($existing, $data, $silabusPath, $id) {
                 $model = $existing ?? new ProgramMagang();
                 $model->fill([
-                    'nama_program' => $data['judul'],
-                    'deskripsi'    => $data['deskripsi'],
-                    'silabus'      => $silabusPath,
-                    'kuota'        => $data['kuota'],
-                    'tgl_buka'     => $data['tgl_buka'],
-                    'tgl_tutup'    => $data['tgl_tutup'],
-                    'tgl_mulai'    => $data['tgl_mulai'],
-                    'tgl_selesai'  => $data['tgl_selesai'],
-                    'status'       => $data['status'],
-                    // durasi dihitung otomatis dari tanggal mulai sampai selesai
-                    'durasi_hari'  => (int) Carbon::parse($data['tgl_mulai'])->startOfDay()
-                                        ->diffInDays(Carbon::parse($data['tgl_selesai'])->startOfDay()) + 1,
-                ]);
+    'nama_program' => $data['judul'],
+    'nama_mentor'  => trim($data['nama_mentor']),
+    'deskripsi'    => $data['deskripsi'],
+    'silabus'      => $silabusPath,
+    'kuota'        => $data['kuota'],
+    'tgl_buka'     => $data['tgl_buka'],
+    'tgl_tutup'    => $data['tgl_tutup'],
+    'tgl_mulai'    => $data['tgl_mulai'],
+    'tgl_selesai'  => $data['tgl_selesai'],
+    'status'       => $data['status'],
+    // durasi dihitung otomatis dari tanggal mulai sampai selesai
+    'durasi_hari'  => (int) Carbon::parse($data['tgl_mulai'])->startOfDay()
+                        ->diffInDays(Carbon::parse($data['tgl_selesai'])->startOfDay()) + 1,
+]);
 
                 if (! $id) {
                     $model->id_admin = auth()->id();
@@ -351,6 +362,7 @@ private function mapMagang($p, bool $detail = false): array
         'id'             => $p->id_program,
         'jenis'          => 'Magang',
         'judul'          => $p->nama_program,
+        'nama_mentor'    => $p->nama_mentor ?? '',
         'deskripsi'      => $p->deskripsi,
         'kualifikasi'    => '',
         'silabus'        => $p->silabus ?? '',
@@ -414,6 +426,8 @@ private function mapMagang($p, bool $detail = false): array
         return [
             'required'                   => ':attribute wajib diisi.',
             'max.string'                 => ':attribute maksimal :max karakter.',
+            'nama_mentor.required' => 'Nama mentor wajib diisi.',
+'nama_mentor.max'      => 'Nama mentor maksimal 100 karakter.',
             'date'                       => ':attribute tidak valid.',
             'in'                         => ':attribute tidak valid.',
             'kuota.integer'              => 'Kuota harus berupa angka bulat.',
@@ -450,6 +464,7 @@ private function mapMagang($p, bool $detail = false): array
     {
         return [
             'judul'       => $jenis === 'Magang' ? 'Nama program magang' : 'Judul lowongan',
+            'nama_mentor' => 'Nama mentor',
             'deskripsi'   => 'Deskripsi',
             'kualifikasi' => 'Kualifikasi',
             'gaji_min'    => 'Gaji minimum',

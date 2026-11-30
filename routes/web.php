@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\AdminLowonganController;
 use App\Http\Controllers\Admin\AdminKontenController;
 use App\Http\Controllers\Admin\AdminJadwalController;
 use App\Http\Controllers\Admin\SeleksiController;
+use App\Http\Controllers\Admin\SertifikatMagangController;
 use App\Http\Controllers\Admin\AdminProfilController;
 use App\Http\Controllers\Admin\KelolaAdminController;
 use App\Http\Controllers\Admin\LogAktivitasController;
@@ -186,6 +187,13 @@ Route::post(
     [SuratPenerimaanMagangController::class, 'terbitkan']
 )->name('pelamar.loa.terbitkan');
 
+// Sertifikat Magang
+Route::post('/pelamar/{id}/sertifikat', [SertifikatMagangController::class, 'store'])
+    ->name('sertifikat.store');
+
+Route::get('/sertifikat/{id}/download', [SertifikatMagangController::class, 'download'])
+    ->name('sertifikat.download');
+
     // Log aktivitas (hanya-baca, khusus admin)
     Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])
     ->name('log');
@@ -296,5 +304,9 @@ Route::get('/lamaran', [PelamarLamaranController::class, 'index'])
 Route::get('/lamaran/{id}', [PelamarLamaranController::class, 'show'])
     ->whereNumber('id')
     ->name('pelamar.profil.lamaran.show');
+
+    Route::get('/lamaran/{id}/sertifikat/download', [PelamarLamaranController::class, 'downloadSertifikat'])
+    ->whereNumber('id')
+    ->name('pelamar.profil.lamaran.sertifikat.download');
     });
 });

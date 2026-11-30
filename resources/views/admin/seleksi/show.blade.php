@@ -106,6 +106,12 @@
           </div>
         @endif
 
+        @if(session('error'))
+    <div class="scroll-rv rounded-2xl bg-rose-50 border border-rose-100 text-rose-700 text-xs font-medium px-5 py-3">
+        {{ session('error') }}
+    </div>
+@endif  
+
         @if($errors->any())
           <div class="rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 text-xs px-5 py-3 space-y-0.5">
             @foreach($errors->all() as $err)
@@ -380,6 +386,23 @@
             {{ $b->status_verifikasi }}
         </span>
 
+        {{-- Status integritas SHA-256 --}}
+@php
+    $integritas = $hasilIntegritas[$b->id_berkas] ?? 'gagal_diperiksa';
+@endphp
+
+<span class="px-2.5 py-1 rounded-full font-semibold text-[10px]
+    {{ $integritas === 'sesuai' ? 'bg-emerald-50 text-emerald-600' :
+       ($integritas === 'tidak sesuai' || $integritas === 'file_tidak_ditemukan' ? 'bg-rose-50 text-rose-500' : 'bg-amber-50 text-amber-600') }}">
+    {{ match($integritas) {
+        'sesuai' => '✓ Integritas cocok',
+        'tidak sesuai' => '⚠ Hash tidak cocok',
+        'hash_tidak_tersedia' => 'Hash belum tersedia',
+        'file_tidak_ditemukan' => 'File tidak ditemukan',
+        'gagal_diperiksa' => 'Gagal diperiksa',
+        default => 'Gagal diperiksa'
+    } }}
+</span>
     </div>
 @else
                     <span class="self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-full font-semibold text-[10px] {{ $s->wajib ? 'bg-rose-50 text-rose-500' : 'bg-zinc-100 text-zinc-500' }}">
@@ -423,6 +446,24 @@
     <span class="px-2.5 py-1 rounded-full font-semibold text-[10px] capitalize {{ $verifClass($b->status_verifikasi) }}">
         {{ $b->status_verifikasi }}
     </span>
+
+    {{-- Status integritas SHA-256 --}}
+@php
+    $integritas = $hasilIntegritas[$b->id_berkas] ?? 'gagal_diperiksa';
+@endphp
+
+<span class="px-2.5 py-1 rounded-full font-semibold text-[10px]
+    {{ $integritas === 'sesuai' ? 'bg-emerald-50 text-emerald-600' :
+       ($integritas === 'tidak sesuai' || $integritas === 'file_tidak_ditemukan' ? 'bg-rose-50 text-rose-500' : 'bg-amber-50 text-amber-600') }}">
+    {{ match($integritas) {
+        'sesuai' => '✓ Integritas cocok',
+        'tidak sesuai' => '⚠ Hash tidak cocok',
+        'hash_tidak_tersedia' => 'Hash belum tersedia',
+        'file_tidak_ditemukan' => 'File tidak ditemukan',
+        'gagal_diperiksa' => 'Gagal diperiksa',
+        default => 'Gagal diperiksa'
+    } }}
+</span>
 
 </div>
                 </div>
@@ -550,6 +591,104 @@
                class="inline-flex w-full justify-center items-center gap-2 px-4 py-3 rounded-full bg-ewforange hover:bg-orange-600 text-white text-xs font-bold shadow-lg shadow-orange-500/20 transition">
                 Buat LOA Magang
             </a>
+        @endif
+
+    </section>
+@endif
+
+
+{{-- SERTIFIKAT MAGANG --}}
+@if($isMagang && $status === 'diterima')
+    <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 shadow-sm space-y-4">
+
+        <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase pb-3 border-b border-black/5">
+            Sertifikat Magang
+        </h3>
+
+        @if($lamaran->sertifikat)
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 space-y-2">
+                <p class="text-xs font-bold text-emerald-700">
+                    ✓ Sertifikat Sudah Diterbitkan
+                </p>
+
+                <p class="text-[11px] text-emerald-600 break-all">
+                    Nomor: {{ $lamaran->sertifikat->nomor_sertifikat }}
+                </p>
+
+                <p class="text-[11px] text-emerald-600">
+                    Tanggal terbit:
+                    {{ $fmt($lamaran->sertifikat->tgl_terbit) }}
+                </p>
+
+                @if(filled($lamaran->sertifikat->file_sertifikat) &&
+                    \Illuminate\Support\Facades\Storage::disk('public')->exists($lamaran->sertifikat->file_sertifikat))
+
+                    <a href="{{ route('admin.sertifikat.download', $lamaran->sertifikat->id_sertifikat) }}"
+                       class="inline-flex w-full justify-center items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                             stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
+                        </svg>
+
+                        Download Sertifikat PDF
+                    </a>
+                @else
+                    <p class="text-[11px] text-rose-500 font-medium">
+                        File sertifikat tidak ditemukan.
+                    </p>
+                @endif
+            </div>
+
+        @elseif($sertifikatBisaDiterbitkan)
+            <div class="rounded-2xl bg-orange-50 border border-orange-100 p-4 space-y-2">
+                <p class="text-xs font-bold text-orange-700">
+                    Periode Magang Telah Selesai
+                </p>
+
+                <p class="text-[11px] text-orange-600">
+                    Peserta telah menyelesaikan periode magang dan sertifikat dapat diterbitkan.
+                </p>
+            </div>
+
+            <form method="POST"
+                  action="{{ route('admin.sertifikat.store', $lamaran->id_lamaran) }}"
+                  onsubmit="return confirm('Terbitkan sertifikat magang untuk {{ addslashes($nama) }}? Sertifikat yang sudah diterbitkan tidak dapat diterbitkan ulang.')">
+                @csrf
+
+                <button type="submit"
+                        class="inline-flex w-full justify-center items-center gap-2 px-4 py-3 rounded-full bg-ewforange hover:bg-orange-600 text-white text-xs font-bold shadow-lg shadow-orange-500/20 transition">
+
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                         stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
+                    </svg>
+
+                    Terbitkan Sertifikat
+                </button>
+            </form>
+
+        @else
+            <div class="rounded-2xl bg-amber-50 border border-amber-100 p-4 space-y-2">
+                <p class="text-xs font-bold text-amber-700">
+                    Sertifikat Belum Dapat Diterbitkan
+                </p>
+
+                <p class="text-[11px] text-amber-600">
+                    Sertifikat dapat diterbitkan setelah peserta menyelesaikan seluruh periode magang.
+                </p>
+
+                <div class="pt-2 border-t border-amber-100">
+                    <p class="text-[10px] font-semibold text-amber-600">
+                        Tanggal selesai magang
+                    </p>
+                    <p class="text-xs font-bold text-amber-700">
+                        {{ $fmt($tanggalSelesaiMagang) }}
+                    </p>
+                </div>
+            </div>
         @endif
 
     </section>

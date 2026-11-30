@@ -45,6 +45,7 @@
 
     'values' => [
       'judul'       => (string) $val('judul'),
+      'nama_mentor'=> (string) $val('nama_mentor'),
       'deskripsi'   => (string) $val('deskripsi'),
       'kualifikasi' => (string) $val('kualifikasi'),
       'kuota'       => (string) $val('kuota', 1),
@@ -230,6 +231,28 @@
                     <p x-show="errors.judul" x-cloak x-text="errors.judul" class="err"></p>
                   </div>
 
+                  <!-- Nama Mentor (Magang) -->
+<div x-show="jenis === 'Magang'" x-cloak>
+    <label for="field-nama_mentor" class="lbl">
+        Nama Mentor <span class="text-rose-500">*</span>
+    </label>
+
+    <input
+        type="text"
+        id="field-nama_mentor"
+        name="nama_mentor"
+        x-model="f.nama_mentor"
+        maxlength="100"
+        placeholder="Masukkan nama mentor program magang"
+        :disabled="jenis !== 'Magang'"
+        class="field"
+    >
+
+    <p class="hint">
+        Nama mentor yang akan dicantumkan pada sertifikat peserta magang.
+    </p>
+</div>
+
                   <!-- Deskripsi -->
                   <div>
                     <label for="field-deskripsi" class="lbl">
@@ -331,8 +354,10 @@
               <!-- 3. SILABUS (Magang) -->
               <section class="card" x-show="jenis === 'Magang'">
                 <div class="card-head">
-                  <h2 class="text-sm font-bold text-zinc-900">3. Silabus <span class="text-rose-500">*</span></h2>
-                  <p class="text-[11px] text-zinc-400 mt-0.5">Materi program yang bisa diunduh calon peserta. PDF, DOC, atau DOCX, maksimal 5 MB.</p>
+                  <h2 class="text-sm font-bold text-zinc-900">3. Silabus <span class="text-zinc-400 font-medium">(Opsional)</span></h2>
+                  <p class="text-[11px] text-zinc-400 mt-0.5">
+    Materi program yang bisa diunduh calon peserta. Opsional diunggah dalam format PDF, DOC, atau DOCX, maksimal 5 MB.
+</p>
                 </div>
                 <div class="card-body">
                   <input type="file" name="silabus" accept=".pdf,.doc,.docx" x-ref="fileInput" @change="onFile($event)" class="hidden">
@@ -361,19 +386,39 @@
                       </div>
                     </template>
 
-                    <!-- File lama (edit) -->
-                    <template x-if="!file && hasExisting">
-                      <div class="flex flex-wrap items-center justify-between gap-3 text-left">
-                        <div class="flex items-center gap-3 min-w-0">
-                          <div class="w-11 h-11 rounded-xl bg-orange-50 text-ewforange grid place-items-center text-lg shrink-0">📄</div>
-                          <div class="min-w-0">
-                            <p class="text-sm font-semibold truncate" x-text="existingName"></p>
-                            <a :href="existingUrl" target="_blank" class="text-[11px] text-ewforange font-semibold hover:underline">Lihat file saat ini ↗</a>
-                          </div>
-                        </div>
-                        <button type="button" @click="$refs.fileInput.click()" class="chip">Ganti file</button>
-                      </div>
-                    </template>
+                    
+<!-- File lama (edit) -->
+<template x-if="!file && hasExisting">
+  <div class="w-full text-left space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-orange-50 text-ewforange grid place-items-center text-lg shrink-0">📄</div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold truncate" x-text="existingName"></p>
+          <a :href="existingUrl" target="_blank" class="text-[11px] text-ewforange font-semibold hover:underline">Lihat file saat ini ↗</a>
+        </div>
+      </div>
+      <button type="button" @click="$refs.fileInput.click()" class="chip">Ganti file</button>
+    </div>
+
+    <label class="flex items-center gap-2 pt-3 border-t border-black/5 cursor-pointer">
+      <input
+        type="checkbox"
+        name="hapus_silabus"
+        value="1"
+        class="rounded border-zinc-300 text-rose-500 focus:ring-rose-500"
+      >
+      <span class="text-xs font-semibold text-rose-600">
+        Hapus silabus saat ini
+      </span>
+    </label>
+
+    <p class="text-[11px] text-zinc-400">
+      File akan dihapus setelah perubahan disimpan.
+    </p>
+  </div>
+</template>
+
 
                     <!-- Kosong -->
                     <template x-if="!file && !hasExisting">
@@ -902,7 +947,6 @@
             list.push({ key: 'gaji_min', label: 'Gaji minimum', ok: /^[0-9]+$/.test(String(f.gaji_min)) && Number(f.gaji_min) > 0 });
             list.push({ key: 'gaji_max', label: 'Gaji maksimum', ok: /^[0-9]+$/.test(String(f.gaji_max)) && Number(f.gaji_max) > 0 && Number(f.gaji_max) >= Number(f.gaji_min) });
           }
-          if (m) list.push({ key: 'silabus', label: 'Silabus', ok: !!this.file || this.hasExisting });
           list.push({ key: 'persyaratan', label: 'Persyaratan berkas', ok: this.persyaratan.length > 0 && this.persyaratan.every((p) => ok(p.nama_berkas)) });
           list.push({ key: 'kuota', label: 'Kuota', ok: /^[0-9]+$/.test(String(f.kuota)) && parseInt(f.kuota, 10) >= 1 });
           list.push({ key: 'tgl_buka', label: 'Periode pendaftaran', ok: ok(f.tgl_buka) && ok(f.tgl_tutup) });
@@ -945,7 +989,6 @@
               e.gaji_max = 'Gaji maksimum tidak boleh lebih kecil dari gaji minimum.';
             }
           }
-          if (magang && !this.file && !this.hasExisting) e.silabus = 'Silabus wajib diunggah.';
 
           if (kosong(f.kuota)) {
             e.kuota = this.kuotaNol ? 'Kuota tidak boleh 0. Isi angka positif (minimal 1).' : 'Kuota wajib diisi.';

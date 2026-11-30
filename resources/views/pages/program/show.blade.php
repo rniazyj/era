@@ -218,6 +218,46 @@
 
                 </section>
 
+                                {{-- MENTOR PROGRAM --}}
+                @if($program->nama_mentor)
+                    <section>
+
+                        <h2 class="font-head text-2xl font-medium tracking-tight">
+                            Mentor Program
+                        </h2>
+
+                        <div class="mt-4 flex items-center gap-4 rounded-2xl border border-black/10 p-5">
+
+                            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sand text-ewforange">
+                                <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-semibold text-zinc-500">
+                                    Mentor Magang
+                                </p>
+
+                                <p class="mt-1 break-words text-sm font-semibold text-ink">
+                                    {{ $program->nama_mentor }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </section>
+                @endif
+                
                 {{-- DESKRIPSI --}}
                 <section>
 

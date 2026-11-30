@@ -55,10 +55,26 @@ class SeleksiController extends Controller
             'berkas.persyaratan',
             'jadwal',
             'surat',
+            'sertifikat',
         ])->findOrFail($id);
 
         $profil = $lamaran->pelamar?->profilPelamar;
         $cv = $profil?->cv;
+
+                // ---------- SERTIFIKAT MAGANG ----------
+        $sertifikat = $lamaran->sertifikat;
+
+        $tanggalSelesaiMagang = $lamaran->tgl_selesai_magang
+            ?? $lamaran->program?->tgl_selesai;
+
+        $sertifikatBisaDiterbitkan =
+            $lamaran->id_program !== null
+            && $lamaran->status_lamaran === 'diterima'
+            && $tanggalSelesaiMagang !== null
+            && Carbon::parse($tanggalSelesaiMagang)
+                ->startOfDay()
+                ->lte(now()->startOfDay())
+            && $sertifikat === null;
 
         // Riwayat pendidikan dari CV
         $idCv     = $profil?->cv?->id_cv;
@@ -70,6 +86,36 @@ class SeleksiController extends Controller
         $sumber  = $lamaran->id_program ? $lamaran->program : $lamaran->lowongan;
         $syarat  = $sumber?->persyaratan ?? collect();
         $berkas  = $lamaran->berkas;
+
+        // ---------- CEK INTEGRITAS BERKAS SHA-256 ----------
+$hasilIntegritas = $berkas->mapWithKeys(function ($b) {
+
+    // Hash belum tersedia (berkas lama)
+    if (empty($b->hash_sha256)) {
+        return [$b->id_berkas => 'hash_tidak_tersedia'];
+    }
+
+    // File tidak ditemukan di storage
+    if (!Storage::disk('public')->exists($b->path_file)) {
+        return [$b->id_berkas => 'file_tidak_ditemukan'];
+    }
+
+    // Hitung ulang hash dari file yang tersimpan
+    $pathAktual = Storage::disk('public')->path($b->path_file);
+    $hashAktual = hash_file('sha256', $pathAktual);
+
+    // Jika proses perhitungan hash gagal
+    if ($hashAktual === false) {
+        return [$b->id_berkas => 'gagal_diperiksa'];
+    }
+
+    // Bandingkan hash database dengan hash aktual
+    return [
+        $b->id_berkas => hash_equals($b->hash_sha256, $hashAktual)
+            ? 'sesuai'
+            : 'tidak sesuai'
+    ];
+});
 
         $daftarBerkas = $syarat->map(fn ($s) => [
             'syarat' => $s,
@@ -87,8 +133,12 @@ class SeleksiController extends Controller
             'cv'           => $cv,
             'akademik'     => $akademik,
             'daftarBerkas' => $daftarBerkas,
+            'hasilIntegritas' => $hasilIntegritas,
             'berkasLain'   => $berkasLain,
             'jadwal'       => $lamaran->jadwal,
+            'sertifikat' => $sertifikat,
+'sertifikatBisaDiterbitkan' => $sertifikatBisaDiterbitkan,
+'tanggalSelesaiMagang' => $tanggalSelesaiMagang,
         ]);
     }
 

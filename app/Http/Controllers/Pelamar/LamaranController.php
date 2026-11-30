@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pelamar\Concerns\MemuatProfil;
 use App\Models\Lamaran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LamaranController extends Controller
 {
@@ -64,6 +65,7 @@ class LamaranController extends Controller
             'berkas',
             'jadwal',
             'surat',
+            'sertifikat'
         ])
             ->where('id_pelamar', $request->user()->id)
             ->findOrFail($id);
@@ -75,4 +77,35 @@ class LamaranController extends Controller
             ]
         ));
     }
+
+    /**
+ * Download sertifikat magang milik pelamar yang sedang login.
+ */
+public function downloadSertifikat(Request $request, $id)
+{
+    $lamaran = Lamaran::with('sertifikat')
+        ->where('id_pelamar', $request->user()->id)
+        ->findOrFail($id);
+
+    $sertifikat = $lamaran->sertifikat;
+
+    if (!$sertifikat || !$sertifikat->file_sertifikat) {
+        return back()->with('error', 'Sertifikat magang belum tersedia.');
+    }
+
+    if (!Storage::disk('public')->exists($sertifikat->file_sertifikat)) {
+        return back()->with('error', 'File sertifikat tidak ditemukan.');
+    }
+
+    $namaFile = 'Sertifikat-Magang-' . str_replace(
+        ['/', '\\'],
+        '-',
+        $sertifikat->nomor_sertifikat
+    ) . '.pdf';
+
+    return Storage::disk('public')->download(
+        $sertifikat->file_sertifikat,
+        $namaFile
+    );
+}
 }

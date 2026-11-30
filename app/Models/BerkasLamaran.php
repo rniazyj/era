@@ -15,6 +15,7 @@ class BerkasLamaran extends Model
     'id_persyaratan',
     'nama_file',
     'path_file',
+    'hash_sha256',
     'status_verifikasi',
     'catatan_verifikasi',
     'algoritma_enkripsi',
