@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pelamar;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pelamar\Concerns\MemuatProfil;
 use App\Models\ProfilPelamar;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -164,6 +165,7 @@ public function updateEmail(Request $request)
 }
 
 // Mengubah password akun pelamar
+// Mengubah password akun pelamar
 public function updatePassword(Request $request)
 {
     $user = $request->user();
@@ -173,20 +175,29 @@ public function updatePassword(Request $request)
             'required',
             'current_password',
         ],
+
         'password_baru' => [
             'required',
             'string',
-            'min:8',
             'confirmed',
             'different:password_lama',
+            PasswordRule::min(8)
+                ->mixedCase()
+                ->numbers()
+                ->symbols(),
         ],
     ], [
         'password_lama.required' => 'Password saat ini wajib diisi.',
         'password_lama.current_password' => 'Password saat ini tidak sesuai.',
+
         'password_baru.required' => 'Password baru wajib diisi.',
-        'password_baru.min' => 'Password baru minimal 8 karakter.',
         'password_baru.confirmed' => 'Konfirmasi password baru tidak cocok.',
         'password_baru.different' => 'Password baru harus berbeda dari password saat ini.',
+
+        'password_baru.min' => 'Password baru minimal 8 karakter.',
+        'password_baru.mixed' => 'Password harus mengandung huruf besar dan huruf kecil.',
+        'password_baru.numbers' => 'Password harus mengandung minimal satu angka.',
+        'password_baru.symbols' => 'Password harus mengandung minimal satu simbol.',
     ]);
 
     $user->forceFill([

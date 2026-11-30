@@ -145,7 +145,7 @@
                         type="password"
                         id="password_baru"
                         name="password_baru"
-                        placeholder="Minimal 8 karakter"
+                        placeholder="Min. 8 karakter, kapital, angka, dan simbol"
                         required
                         minlength="8"
                         autocomplete="new-password">
@@ -164,9 +164,9 @@
                 </div>
 
                 <div class="account-note">
-                    Gunakan password minimal 8 karakter dan jangan membagikannya
-                    kepada siapa pun.
-                </div>
+    Password harus minimal 8 karakter, mengandung huruf besar,
+    huruf kecil, angka, dan simbol. Jangan membagikannya kepada siapa pun.
+</div>
 
                 <button type="submit" class="account-submit">
                     Perbarui Password

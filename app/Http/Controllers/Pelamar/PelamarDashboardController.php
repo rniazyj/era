@@ -9,6 +9,6 @@ class PelamarDashboardController extends Controller
 {
     public function index()
     {
-        return view('pelamar.dashboard');
+        return view('home');
     }
 }

@@ -648,7 +648,7 @@ $ketua = AnggotaTimLamaran::create([
     }
 
     return redirect()
-        ->route('pelamar.dashboard')
+        ->route('home')
         ->with('success', 'Pendaftaran magang beserta seluruh anggota tim berhasil dikirim!');
 }
 

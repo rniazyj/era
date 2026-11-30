@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LowonganKerja extends Model
 {
-    public const STATUS_BUKA = 'dibuka'; // sesuaikan dgn nilai di DB-mu
+    public const STATUS_BUKA = 'dibuka';
 
     protected $table = 'lowongan_kerja';
     protected $primaryKey = 'id_lowongan';
 
     protected $fillable = [
-        'id_admin', 'judul', 'deskripsi', 'kualifikasi', 'kategori',
+        'id_admin', 'judul', 'deskripsi', 'kualifikasi',
         'kuota', 'gaji_min', 'gaji_max', 'urgent',
         'tgl_buka', 'tgl_tutup', 'status',
     ];
@@ -69,11 +69,6 @@ class LowonganKerja extends Model
     public function getHurufAttribute(): string
     {
         return mb_strtoupper(mb_substr($this->judul, 0, 1));
-    }
-
-    public function getKategoriLabelAttribute(): string
-    {
-        return filled($this->kategori) ? $this->kategori : 'Umum';
     }
 
     public function getGajiLabelAttribute(): string

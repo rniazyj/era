@@ -82,10 +82,10 @@
                 Program Magang · PT Equityworld Futures
             </p>
         @else
-            <p class="mt-3 text-sm text-zinc-500">
-                {{ $itemLamaran->kategori_label }} · Surabaya, On-Site · {{ $itemLamaran->status_label }}
-            </p>
-        @endif
+    <p class="mt-3 text-sm text-zinc-500">
+        Surabaya, On-Site · {{ $itemLamaran->status_label }}
+    </p>
+@endif
 
         {{-- Pesan error --}}
         @if(session('error'))

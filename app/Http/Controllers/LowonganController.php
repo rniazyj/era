@@ -40,7 +40,6 @@ class LowonganController extends Controller
                     'id' => $lowongan->id_lowongan,
                     'judul' => $lowongan->judul,
                     'huruf' => strtoupper(mb_substr($lowongan->judul, 0, 1)),
-                    'kategori' => $lowongan->kategori ?: 'Umum',
                     'posisi' => max(
     0,
     (int) ($lowongan->kuota ?? 0) - (int) $lowongan->kuota_terpakai

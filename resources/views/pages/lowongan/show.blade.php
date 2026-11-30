@@ -42,12 +42,9 @@
     <header class="mt-6 flex flex-col gap-6 md:flex-row md:items-center">
       <div class="grid h-20 w-20 shrink-0 place-items-center rounded-3xl font-head text-4xl font-medium {{ $lowongan->is_mendesak ? 'bg-ewforange text-ink' : 'bg-ink text-white' }}">{{ $lowongan->huruf }}</div>
       <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <p class="text-[11px] font-bold uppercase tracking-[.14em] text-orange-700">{{ $lowongan->kategori_label }}</p>
-          @if($lowongan->is_mendesak && $lowongan->sedang_buka)
-            <span class="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold tracking-wider text-ewforange">URGENT</span>
-          @endif
-        </div>
+        @if($lowongan->is_mendesak && $lowongan->sedang_buka)
+  <span class="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold tracking-wider text-ewforange">URGENT</span>
+@endif
         <h1 class="mt-1 font-head text-4xl font-medium tracking-tight md:text-6xl">{{ $lowongan->judul }}</h1>
         <div class="mt-3 flex flex-wrap gap-2 text-[12px] font-semibold">
           <span class="rounded-full bg-sand px-3 py-1.5">Surabaya · On-Site</span>
@@ -104,7 +101,7 @@
                     <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ $p->wajib ? 'bg-ink text-ewforange' : 'bg-sand text-zinc-500' }}">{{ $p->wajib ? 'WAJIB' : 'OPSIONAL' }}</span>
                   </div>
                   <p class="mt-1 text-xs text-zinc-500">
-                    {{ $p->keterangan ?: 'Format ' . strtoupper(implode(', ', $formatList($p))) }} · maks {{ number_format($p->maks_kb_attr / 1024, 1, ',', '.') }} MB
+                    {{ $p->keterangan ?: 'Format ' . strtoupper(implode(', ', $formatList($p))) }} · maks 5,0 MB
                   </p>
                 </div>
               @endforeach

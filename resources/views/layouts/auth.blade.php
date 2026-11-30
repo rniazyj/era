@@ -358,33 +358,63 @@
     const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg>';
     document.querySelectorAll('.go .a').forEach(a => { a.innerHTML = CHEV; });
 
-    /* 6. Indikator kekuatan password + cek kecocokan */
-    const HINTS = ['Minimal 8 karakter', 'Masih lemah', 'Lumayan', 'Bagus', 'Kuat banget'];
+        /* 6. Indikator syarat password + cek kecocokan */
+    const HINTS = {
+      empty: 'Minimal 8 karakter, kapital, angka, dan simbol',
+      length: 'Password minimal 8 karakter',
+      case: 'Tambahkan huruf kapital dan huruf kecil',
+      number: 'Tambahkan minimal 1 angka',
+      symbol: 'Tambahkan minimal 1 simbol',
+      valid: 'Semua syarat password terpenuhi ✓'
+    };
+
     document.querySelectorAll('.pwmeter').forEach(meter => {
       const form = meter.closest('form');
       const pw = form.querySelector('input[name="password"]');
       const cf = form.querySelector('input[name="password_confirmation"]');
       const txt = meter.querySelector('[data-hint]');
       const match = meter.querySelector('[data-match]');
-      const score = v => {
-        if (!v) return 0;
-        let s = 0;
-        if (v.length >= 8) s++;
-        if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++;
-        if (/\d/.test(v)) s++;
-        if (/[^A-Za-z0-9]/.test(v)) s++;
-        return v.length < 8 ? Math.min(s, 1) : Math.max(s, 1);
-      };
+
+      const check = v => ({
+        length: v.length >= 8,
+        case: /[a-z]/.test(v) && /[A-Z]/.test(v),
+        number: /\d/.test(v),
+        symbol: /[\p{P}\p{S}]/u.test(v)
+      });
+
       const update = () => {
-        const s = score(pw.value);
-        meter.dataset.s = s;
-        txt.textContent = HINTS[s];
+        const v = pw.value;
+        const c = check(v);
+
+        const s = [c.length, c.case, c.number, c.symbol].filter(Boolean).length;
+        meter.dataset.s = v ? s : 0;
+
+        if (!v) {
+          txt.textContent = HINTS.empty;
+        } else if (!c.length) {
+          txt.textContent = HINTS.length;
+        } else if (!c.case) {
+          txt.textContent = HINTS.case;
+        } else if (!c.number) {
+          txt.textContent = HINTS.number;
+        } else if (!c.symbol) {
+          txt.textContent = HINTS.symbol;
+        } else {
+          txt.textContent = HINTS.valid;
+        }
+
         if (!match || !cf) return;
-        if (!cf.value) { match.textContent = ''; match.className = 'match'; return; }
-        const ok = cf.value === pw.value;
-        match.textContent = ok ? 'Cocok ✓' : 'Belum sama';
-        match.className = 'match ' + (ok ? 'ok' : 'no');
+
+        if (!cf.value) {
+          match.textContent = '';
+          match.className = 'match';
+        } else {
+          const ok = cf.value === v;
+          match.textContent = ok ? 'Cocok ✓' : 'Belum sama';
+          match.className = 'match ' + (ok ? 'ok' : 'no');
+        }
       };
+
       pw.addEventListener('input', update);
       if (cf) cf.addEventListener('input', update);
       update();

@@ -42,7 +42,7 @@ class LoginController extends Controller
         if ($user) {
             // Cek apakah akun sedang dikunci karena terlalu banyak percobaan gagal
             if ($user->terkunci_sampai && Carbon::now()->lt($user->terkunci_sampai)) {
-                $sisaMenit = (int) ceil(Carbon::now()->diffInMinutes($user->terkunci_sampai, true));
+                $sisaMenit = (int) ceil(Carbon::now()->diffInSeconds($user->terkunci_sampai) / 60);
                 return back()->withErrors(['email' => "Akun Anda terkunci sementara karena salah password berkali-kali. Coba lagi dalam {$sisaMenit} menit."]);
             }
         }
@@ -83,7 +83,7 @@ class LoginController extends Controller
     $default = match (true) {
     $authUser->isAdmin()    => route('admin.dashboard'),
     $authUser->isPimpinan() => route('pimpinan.dashboard'),
-    $authUser->isPelamar()  => route('pelamar.dashboard'),
+    $authUser->isPelamar()  => route('home'),
     default                 => route('home'),
 };
 

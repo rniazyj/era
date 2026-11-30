@@ -245,7 +245,7 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pimpinan'])
 
 // 5. RUTE ROLE: PELAMAR
 Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pelamar'])->group(function () {
-    Route::get('/dashboard', [PelamarDashboardController::class, 'index'])->name('pelamar.dashboard');
+    Route::get('/dashboard', [PelamarDashboardController::class, 'index'])->name('home');
 
     // Pengaturan Akun Pelamar
 Route::get('/pengaturan-akun', [PelamarProfilController::class, 'pengaturanAkun'])

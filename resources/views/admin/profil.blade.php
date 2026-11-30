@@ -813,7 +813,7 @@
                                         id="password_baru"
                                         name="password_baru"
                                         class="input password-input"
-                                        placeholder="Minimal 8 karakter"
+                                        placeholder="Min. 8 karakter, kapital, angka, dan simbol"
                                         required
                                     >
 
@@ -864,6 +864,12 @@
 
                         </div>
 
+                        <div class="field full">
+    <span class="hint">
+        Password harus minimal 8 karakter, mengandung huruf besar,
+        huruf kecil, angka, dan simbol.
+    </span>
+</div>
 
                         <div class="card-footer">
 

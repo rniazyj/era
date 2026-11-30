@@ -59,10 +59,10 @@
       </div>
 
       <div class="pwmeter rise" style="--d:6" data-s="0">
-        <div class="bars"><i></i><i></i><i></i><i></i></div>
-        <span data-hint>Minimal 8 karakter</span>
-        <em class="match" data-match></em>
-      </div>
+    <div class="bars"><i></i><i></i><i></i><i></i></div>
+    <span data-hint>Min. 8 karakter, huruf kapital, angka, dan simbol</span>
+    <em class="match" data-match></em>
+</div>
 
       <div class="row rise" style="--d:7">
         <button type="submit" class="go" data-busy="Bikin akunmu…"><span class="t">Buat akun</span><span class="a"><span>→</span></span></button>

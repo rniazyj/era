@@ -54,7 +54,7 @@
 
       <div class="pwmeter rise" style="--d:5" data-s="0">
         <div class="bars"><i></i><i></i><i></i><i></i></div>
-        <span data-hint>Minimal 8 karakter</span>
+        <span data-hint>Min. 8 karakter, kapital, angka, dan simbol</span>
         <em class="match" data-match></em>
       </div>
 

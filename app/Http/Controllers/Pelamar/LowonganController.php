@@ -45,7 +45,6 @@ class LowonganController extends Controller
                 'id'       => $l->id_lowongan,
                 'judul'    => $l->judul,
                 'huruf'    => $l->huruf,
-                'kategori' => $l->kategori_label,
                 'posisi'   => max(0, (int) $l->kuota - (int) $l->kuota_terpakai),
                 'urgent'   => $l->is_mendesak,
                 'status'   => $l->status_label,

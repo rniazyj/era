@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AdminProfilController extends Controller
 {
@@ -48,39 +49,62 @@ class AdminProfilController extends Controller
     }
 
     // Mengubah password admin
-    public function updatePassword(Request $request)
-    {
-        $user = Auth::user();
+    // Mengubah password admin
+public function updatePassword(Request $request)
+{
+    $user = Auth::user();
 
-        $validated = $request->validate([
-            'password_lama' => [
-                'required',
-                'current_password',
-            ],
+    $validated = $request->validate([
+        'password_lama' => [
+            'required',
+            'current_password',
+        ],
 
-            'password_baru' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-        ], [
-            'password_lama.current_password' =>
-                'Password saat ini tidak sesuai.',
+        'password_baru' => [
+            'required',
+            'string',
+            'confirmed',
+            'different:password_lama',
+            PasswordRule::min(8)
+                ->mixedCase()
+                ->numbers()
+                ->symbols(),
+        ],
+    ], [
+        'password_lama.required' =>
+            'Password saat ini wajib diisi.',
 
-            'password_baru.min' =>
-                'Password baru minimal 8 karakter.',
+        'password_lama.current_password' =>
+            'Password saat ini tidak sesuai.',
 
-            'password_baru.confirmed' =>
-                'Konfirmasi password baru tidak cocok.',
-        ]);
+        'password_baru.required' =>
+            'Password baru wajib diisi.',
 
-        $user->update([
-            'password' => Hash::make($validated['password_baru']),
-        ]);
+        'password_baru.confirmed' =>
+            'Konfirmasi password baru tidak cocok.',
 
-        return redirect()
-            ->route('admin.profil')
-            ->with('success_password', 'Password berhasil diperbarui.');
-    }
+        'password_baru.different' =>
+            'Password baru harus berbeda dari password saat ini.',
+
+        'password_baru.min' =>
+            'Password baru minimal 8 karakter.',
+
+        'password_baru.mixed' =>
+            'Password harus mengandung huruf besar dan huruf kecil.',
+
+        'password_baru.numbers' =>
+            'Password harus mengandung minimal satu angka.',
+
+        'password_baru.symbols' =>
+            'Password harus mengandung minimal satu simbol.',
+    ]);
+
+    $user->update([
+        'password' => Hash::make($validated['password_baru']),
+    ]);
+
+    return redirect()
+        ->route('admin.profil')
+        ->with('success_password', 'Password berhasil diperbarui.');
+}
 }

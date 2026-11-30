@@ -13,7 +13,6 @@
 
 
   $totalPosisi = array_sum(array_column($daftarLowongan, 'posisi'));
-  $kategoriHitung = collect($daftarLowongan)->groupBy('kategori')->map->count();
 
   $panah = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 @endphp
@@ -128,14 +127,6 @@
             <input type="text" id="q" class="w-full bg-transparent text-sm outline-none placeholder:text-black/30" placeholder="Cari posisi / keahlian..." autocomplete="off">
           </label>
 
-          <p class="mb-2 text-[11px] font-bold uppercase tracking-[.12em] text-zinc-500">Kategori</p>
-          <div class="grid gap-2" id="katList">
-            <button type="button" class="chip press dk on" data-kat="semua">Semua posisi <small>{{ count($daftarLowongan) }}</small></button>
-            @foreach($kategoriHitung as $nama => $jml)
-              <button type="button" class="chip press dk" data-kat="{{ $nama }}">{{ $nama }} <small>{{ $jml }}</small></button>
-            @endforeach
-          </div>
-
           <div class="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3">
             <span class="text-sm font-semibold">Hanya yang urgent</span>
             <button type="button" id="swUrgent" class="switch press dk" role="switch" aria-checked="false" aria-label="Hanya yang urgent"></button>
@@ -171,7 +162,6 @@
                      tabindex="0" role="button" aria-label="Lihat ringkasan {{ $j['judul'] }}"
                      data-id="{{ $j['id'] }}" data-idx="{{ $loop->index }}"
                      data-judul="{{ Str::lower($j['judul']) }}" data-desk="{{ Str::lower($j['deskripsi']) }}"
-                     data-kat="{{ $j['kategori'] }}" data-urgent="{{ $j['urgent'] ? 1 : 0 }}"
                      data-gaji="{{ $j['gaji_max'] }}" data-posisi="{{ $j['posisi'] }}">
               <div class="flex items-center gap-4 p-4 sm:gap-6 sm:p-5">
                 <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl font-head text-xl font-medium sm:h-14 sm:w-14 {{ $j['urgent'] ? 'bg-ink text-white' : 'bg-ewforange text-ink' }}">{{ $j['huruf'] }}</div>
@@ -185,7 +175,6 @@
                   </div>
                   <p class="j-muted mt-1 line-clamp-1 text-sm {{ $j['urgent'] ? 'text-ink/70' : 'text-zinc-500' }}">{{ $j['deskripsi'] }}</p>
                   <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                    <span class="j-chip rounded-full border border-ink/15 bg-white/70 px-2.5 py-1">{{ $j['kategori'] }}</span>
                     <span class="j-chip rounded-full border border-ink/15 bg-white/70 px-2.5 py-1">Surabaya · On-Site</span>
                     <span class="j-chip rounded-full border border-ink/15 bg-white/70 px-2.5 py-1">Full-Time</span>
                   </div>
@@ -412,7 +401,6 @@
         <div>
           <span id="dwUrgent" class="mb-1 hidden rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold tracking-wider text-ewforange">URGENT</span>
           <h3 id="dwJudul" class="font-head text-2xl font-medium tracking-tight"></h3>
-          <p id="dwKat" class="text-xs font-semibold text-zinc-500"></p>
         </div>
       </div>
 
@@ -455,15 +443,14 @@
 
   /* ===== Filter, cari, urutkan ===== */
   const list = $('#jobList'), rows = $$('.job', list), empty = $('#emptyState'), jml = $('#jmlTampil');
-  const state = { q: '', kat: 'semua', urgent: false, sort: 'rek' };
+  const state = { q: '', urgent: false, sort: 'rek' };
   let shown = rows.length;
 
   function apply(animate = true) {
     const q = state.q.trim().toLowerCase();
     const vis = rows.filter(r =>
-      (!q || r.dataset.judul.includes(q) || r.dataset.desk.includes(q)) &&
-      (state.kat === 'semua' || r.dataset.kat === state.kat) &&
-      (!state.urgent || r.dataset.urgent === '1'));
+  (!q || r.dataset.judul.includes(q) || r.dataset.desk.includes(q)) &&
+  (!state.urgent || r.dataset.urgent === '1'));
     const val = { rek: r => +r.dataset.idx, gaji: r => -r.dataset.gaji, posisi: r => -r.dataset.posisi }[state.sort];
     vis.sort((a, b) => (val(a) - val(b)) || (a.dataset.idx - b.dataset.idx));
 
@@ -485,20 +472,17 @@
 
   $('#q').addEventListener('input', e => { state.q = e.target.value; apply(); });
 
-  $$('#katList .chip').forEach(b => b.addEventListener('click', () => {
-    $$('#katList .chip').forEach(x => x.classList.toggle('on', x === b));
-    state.kat = b.dataset.kat; apply();
-  }));
   const sw = $('#swUrgent');
   sw.addEventListener('click', () => { state.urgent = !state.urgent; sw.setAttribute('aria-checked', state.urgent); apply(); });
   $('#sortSel').addEventListener('change', e => { state.sort = e.target.value; apply(); });
 
   const reset = () => {
-    Object.assign(state, { q: '', kat: 'semua', urgent: false, sort: 'rek' });
-    $('#q').value = '';
-    $$('#katList .chip').forEach(x => x.classList.toggle('on', x.dataset.kat === 'semua'));
-    sw.setAttribute('aria-checked', 'false'); $('#sortSel').value = 'rek'; apply();
-  };
+  Object.assign(state, { q: '', urgent: false, sort: 'rek' });
+  $('#q').value = '';
+  sw.setAttribute('aria-checked', 'false');
+  $('#sortSel').value = 'rek';
+  apply();
+};
   $('#btnReset').addEventListener('click', reset);
   $('#btnReset2').addEventListener('click', reset);
 
@@ -509,7 +493,6 @@
     lastTrigger = trigger;
     $('#dwHuruf').textContent = j.huruf;
     $('#dwJudul').textContent = j.judul;
-    $('#dwKat').textContent   = j.kategori;
     $('#dwDesk').textContent  = j.deskripsi;
     $('#dwGaji').textContent  = j.gaji + ' / bulan';
     $('#dwPosisi').textContent = j.posisi + ' posisi';

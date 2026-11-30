@@ -192,7 +192,9 @@ body.lock{overflow:hidden}
       <p class="text-[10px] tracking-[.2em] font-semibold mb-3">PROSES <span class="text-orange-500">REKRUTMEN</span></p>
       <h2 class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">Alur Seleksi yang<br><span class="text-black/25">Terstruktur &amp; Cepat</span></h2>
       <p class="mt-4 text-sm text-black/60 max-w-xl mx-auto lg:mx-0">Kami menghargai waktu dan komitmen Anda. Nikmati proses rekrutmen yang terstandarisasi, transparan, dan komunikatif dari awal hingga akhir.</p>
-      <a href="{{ route('register') }}" class="inline-block mt-6 px-6 py-2.5 rounded-full bg-orange-500 text-white text-xs font-medium hover:scale-105 transition">Daftar</a>
+      @guest
+<a href="{{ route('register') }}" class="inline-block mt-6 px-6 py-2.5 rounded-full bg-orange-500 text-white text-xs font-medium hover:scale-105 transition">Daftar</a>
+@endguest
     </div>
 
     <!-- Kanan: peta -->
@@ -242,7 +244,13 @@ body.lock{overflow:hidden}
   <div class="relative z-10 text-center bg-paper/85 backdrop-blur px-8 py-8 rounded-3xl rv">
     <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">Siap Melangkah Menuju<br>Babak Baru Perjalanan<br>Karier Anda?</h2>
     <p class="mt-3 text-xs text-black/60 max-w-sm mx-auto">Bergabunglah dengan ribuan talenta yang telah menemukan ruang bertumbuh dan memberikan kontribusi nyata bagi ekosistem industri Indonesia.</p>
-    <div class="mt-5 flex justify-center gap-3"><a href="{{ route('register') }}" class="px-5 py-2 rounded-full bg-orange-500 text-white text-xs font-medium">Daftar Sekarang</a><a href="{{ route('lowongan.index') }}" class="px-5 py-2 rounded-full bg-black text-white text-xs font-medium">Jelajahi Posisi</a></div>
+    <div class="mt-5 flex justify-center gap-3">
+    @guest
+    <a href="{{ route('register') }}" class="px-5 py-2 rounded-full bg-orange-500 text-white text-xs font-medium">Daftar Sekarang</a>
+    @endguest
+
+    <a href="{{ route('lowongan.index') }}" class="px-5 py-2 rounded-full bg-black text-white text-xs font-medium">Jelajahi Posisi</a>
+</div>
   </div>
 </section>
 
