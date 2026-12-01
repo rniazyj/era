@@ -6,6 +6,7 @@
   <title>Pusat Bantuan - Galeri Magang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{ --paper:#faf9fc; --ink:#111; --orange:#f97316; --orange-d:#ea580c; --line:rgba(0,0,0,.12); --field:#f2f2f2; }
@@ -105,5 +106,6 @@
   @endif
 </main>
 
+@include('partials.footer')
 </body>
 </html>

@@ -365,8 +365,7 @@
         <p class="mt-1 text-sm text-zinc-500">Tim Rekrutmen EWF siap membantu menanyakan status aplikasi atau informasi lainnya.</p>
       </div>
       <div class="flex gap-2">
-        <a href="#" class="press dk rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white">Konsultasi via WhatsApp</a>
-        <a href="#" class="press dk rounded-full border border-black/15 px-6 py-3 text-xs font-semibold">Kirim email</a>
+        <a href="https://wa.me/6289673014646" class="press dk rounded-full bg-ink px-6 py-3 text-xs font-semibold text-white">Konsultasi via WhatsApp</a>
       </div>
     </div>
   </section>

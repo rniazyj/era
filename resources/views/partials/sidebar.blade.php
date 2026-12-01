@@ -246,6 +246,116 @@
     </div>
   @endif
 
+    {{-- Profil Pimpinan --}}
+  @if($isPimpinan)
+    @php
+      $namaPimpinan = $user->name ?? 'Pimpinan';
+      $inisialPimpinan = mb_strtoupper(
+          mb_substr(trim($namaPimpinan), 0, 1)
+      );
+    @endphp
+
+    <div
+      class="fixed top-4 right-4 z-[60] lg:top-6"
+      x-data="{ profileOpen: false }"
+      @click.outside="profileOpen = false"
+      @keydown.escape.window="profileOpen = false">
+
+      <div class="relative">
+        <button
+          type="button"
+          @click="profileOpen = !profileOpen"
+          class="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white/90 py-1 pl-1 pr-3 text-zinc-900 shadow-sm backdrop-blur-xl transition hover:bg-white"
+          aria-label="Menu profil pimpinan"
+          :aria-expanded="profileOpen">
+
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-sm font-extrabold text-white shadow-sm">
+            {{ $inisialPimpinan }}
+          </span>
+
+          <span class="hidden max-w-32 truncate text-sm font-semibold sm:block">
+            {{ $namaPimpinan }}
+          </span>
+
+          <svg
+            class="h-3 w-3 transition-transform"
+            :class="profileOpen && 'rotate-180'"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/>
+          </svg>
+        </button>
+
+        {{-- Dropdown Profil --}}
+        <div
+          x-show="profileOpen"
+          x-transition
+          class="absolute right-0 mt-2 w-60 rounded-2xl border border-black/10 bg-white p-1.5 shadow-lg shadow-black/10"
+          style="display:none">
+
+          {{-- Identitas --}}
+          <div class="mb-1 border-b border-zinc-100 px-3 py-2.5">
+            <p class="truncate text-sm font-bold text-zinc-900">
+              {{ $namaPimpinan }}
+            </p>
+            <p class="truncate text-xs text-zinc-500">
+              {{ $user->email ?? '' }}
+            </p>
+          </div>
+
+          {{-- Website Utama --}}
+          @if($has('home'))
+            <a
+              href="{{ route('home') }}"
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100">
+
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/>
+              </svg>
+
+              Website Utama
+            </a>
+          @endif
+
+          {{-- Profil Saya --}}
+          @if($has('pimpinan.profil'))
+            <a
+              href="{{ route('pimpinan.profil') }}"
+              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-orange-600">
+
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['profile'] }}"/>
+              </svg>
+
+              Profil Saya
+            </a>
+          @endif
+
+          {{-- Keluar --}}
+          @if($has('logout'))
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+
+              <button
+                type="submit"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['logout'] }}"/>
+                </svg>
+
+                Keluar
+              </button>
+            </form>
+          @endif
+
+        </div>
+      </div>
+    </div>
+  @endif
+
   <!-- Overlay Mobile -->
   <div
     x-show="mobileOpen"

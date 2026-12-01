@@ -47,8 +47,6 @@
 
 <body class="overflow-x-hidden bg-white font-sans text-ink antialiased">
 
-@include('partials.navbar')
-
 <main class="relative z-10 bg-white pt-28">
     <section class="mx-auto max-w-5xl px-6 pb-24 md:px-10">
 

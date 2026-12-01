@@ -81,14 +81,6 @@ body.lock{overflow:hidden}
 @keyframes ripple{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(12deg) scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.map-pin.current::before,.map-pin.current::after,.map-pin.current .ic{animation:none}}
-
-/* ===== FOOTER INTERAKTIF (foto saja) ===== */
-.ft-item{position:absolute;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.ft-item.drag{cursor:grabbing}
-.polaroid{background:#fff;padding:.4rem;border-radius:.25rem;border:1px solid rgba(0,0,0,.07);box-shadow:0 16px 36px -14px rgba(0,0,0,.35)}
-.polaroid img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.ft-link{display:inline-block;color:rgba(255,255,255,.8);transition:transform .25s,color .25s}
-.ft-link:hover{color:#fb923c;transform:translateX(3px)}
 </style>
 </head>
 <body class="bg-paper text-zinc-900 font-sans antialiased overflow-x-hidden">
@@ -256,38 +248,7 @@ body.lock{overflow:hidden}
 
 </main>
 
-<!-- 11. FOOTER: area foto putih (foto semua), bagian hitam full lebar tanpa lengkungan -->
-<footer class="bg-paper">
-  <div id="ft-top" class="relative z-0 h-[15rem] overflow-hidden bg-paper">
-    <div class="ft-item polaroid" data-rot="-5" style="left:1%;bottom:-1.5rem;width:9.5rem;height:11rem"><img src="https://picsum.photos/seed/ft1/500/560" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="3" style="left:12.5%;bottom:-.5rem;width:10rem;height:12.5rem"><img src="https://picsum.photos/seed/ft2/500/640" alt=""></div>
-    <div class="ft-item polaroid" data-rot="-2" style="left:36%;bottom:-1.5rem;width:10.5rem;height:10.5rem"><img src="https://picsum.photos/seed/ft6/560/520" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="4" style="left:25%;bottom:-2rem;width:9.5rem;height:10.5rem"><img src="https://picsum.photos/seed/ft7/500/560" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="-3" style="left:48%;bottom:-.5rem;width:10rem;height:12.5rem"><img src="https://picsum.photos/seed/ft8/500/640" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="3" style="left:60%;bottom:-1.5rem;width:10.5rem;height:10.5rem"><img src="https://picsum.photos/seed/ft3/520/520" alt=""></div>
-    <div class="ft-item polaroid" data-rot="-4" style="left:71%;bottom:-.5rem;width:10rem;height:12.5rem"><img src="https://picsum.photos/seed/ft4/500/640" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="5" style="left:85%;bottom:-1.5rem;width:9.5rem;height:11rem"><img src="https://picsum.photos/seed/ft5/500/560" alt=""></div>
-  </div>
-
-  <div class="relative z-10 bg-[#161616] text-white">
-    <div class="max-w-[90rem] mx-auto px-6 md:px-10 py-6 md:py-8 grid md:grid-cols-2 gap-6 md:gap-8">
-      <div class="flex flex-col justify-between gap-4">
-        <span class="inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight">Galeri Magang<i class="w-1.5 h-1.5 rounded-full bg-orange-500"></i></span>
-        <p class="text-sm font-semibold leading-snug tracking-tight">Pilih. Kirim. Seleksi. <span class="text-white/45">Berkarya.</span></p>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-5 text-xs">
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">NAVIGASI CEPAT</p><ul class="space-y-1.5"><li><a href="#" class="ft-link">Tentang KarierHub</a></li><li><a href="#" class="ft-link">Pusat Akun Kandidat</a></li><li><a href="#" class="ft-link">Panduan Seleksi &amp; Asesmen</a></li><li><a href="#" class="ft-link">Kebijakan Privasi</a></li></ul></div>
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">PELUANG KARIR</p><ul class="space-y-1.5"><li><a href="#" class="ft-link">Lowongan Kerja Profesional</a></li><li><a href="#" class="ft-link">Program Magang Bersertifikat</a></li><li><a href="#" class="ft-link">Eksplorasi Perusahaan Mitra</a></li><li><a href="#" class="ft-link">Jalur Fresh Graduate</a></li></ul></div>
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">HUBUNGI KAMI</p><ul class="space-y-1.5"><li><a href="#" class="ft-link">karir@karierhub.co.id</a></li><li><a href="#" class="ft-link">+62 (021) 5088-7200</a></li><li><a href="#" class="ft-link">Helpdesk Talenta</a></li><li><a href="#" class="ft-link">Kirim Email</a></li></ul></div>
-      </div>
-      <div class="md:col-span-2 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/40">
-        <span>© 2024 KarierHub Nusantara. Seluruh hak cipta dilindungi.</span>
-        <a href="#" class="ft-link !text-white/40 hover:!text-orange-400">Kembali ke atas ↑</a>
-      </div>
-    </div>
-  </div>
-</footer>
-
+@include('partials.footer')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <script>
@@ -436,29 +397,6 @@ const startAuto = () => { stopAuto(); auto = setInterval(() => goStep(step + 1),
 renderMap(); setStep(0);
 ScrollTrigger.create({ trigger: '#alur', start: 'top 65%', once: true,
   onEnter: () => gsap.to(pins, { scale: 1, duration: .7, stagger: .14, ease: 'back.out(2)', onComplete: () => { burst(0); startAuto(); } }) });
-
-/* 12. Footer interaktif: foto masuk dari bawah, hover mengangkat, bisa diseret */
-const ftZone = $('#ft-top')[0], ftItems = $('.ft-item'); let zTop = 20;
-ftItems.forEach(el => {
-  const rot = parseFloat(el.dataset.rot || 0); let sx, sy, ox, oy, drag = false;
-  gsap.set(el, { rotation: rot, y: 300, opacity: 0 });
-  el.addEventListener('pointerenter', () => { if (drag) return; el.style.zIndex = ++zTop;
-    gsap.to(el, { scale: 1.06, rotation: rot * .25, yPercent: -5, duration: .35, ease: 'power3.out', overwrite: 'auto' }); });
-  el.addEventListener('pointerleave', () => { if (drag) return;
-    gsap.to(el, { scale: 1, rotation: rot, yPercent: 0, duration: .5, ease: 'power3.out', overwrite: 'auto' }); });
-  el.addEventListener('pointerdown', e => { drag = true; el.setPointerCapture(e.pointerId); el.classList.add('drag'); el.style.zIndex = ++zTop;
-    sx = e.clientX; sy = e.clientY; ox = gsap.getProperty(el, 'x'); oy = gsap.getProperty(el, 'y');
-    gsap.to(el, { scale: 1.1, rotation: 0, yPercent: 0, duration: .25, overwrite: 'auto' }); });
-  el.addEventListener('pointermove', e => { if (!drag) return;
-    const x = Math.min(ftZone.clientWidth - el.offsetLeft - el.offsetWidth * .5, Math.max(-el.offsetLeft - el.offsetWidth * .5, ox + e.clientX - sx));
-    const y = Math.min(ftZone.clientHeight - el.offsetTop - el.offsetHeight * .4, Math.max(-el.offsetTop, oy + e.clientY - sy));
-    gsap.set(el, { x, y }); });
-  const end = () => { if (!drag) return; drag = false; el.classList.remove('drag');
-    gsap.to(el, { scale: 1, rotation: rot, duration: .5, ease: 'back.out(2)', overwrite: 'auto' }); };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-});
-ScrollTrigger.create({ trigger: ftZone, start: 'top 90%', once: true,
-  onEnter: () => gsap.to(ftItems, { y: 0, opacity: 1, duration: 1, stagger: .1, ease: 'back.out(1.3)' }) });
 </script>
 </body>
 </html>

@@ -331,8 +331,7 @@
           <p class="font-head text-xl font-medium">Punya pertanyaan khusus?</p>
           <p class="mt-1.5 text-xs leading-relaxed text-white/60">Tim Rekrutmen EWF siap membantu menanyakan status aplikasi atau informasi lainnya.</p>
           <div class="mt-5 flex flex-wrap gap-2">
-            <a href="#" class="press rounded-full bg-ewforange px-5 py-2.5 text-xs font-semibold text-ink">WhatsApp</a>
-            <a href="#" class="press dk rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold text-white">Kirim email</a>
+            <a href="https://wa.me/6289673014646" class="press rounded-full bg-ewforange px-5 py-2.5 text-xs font-semibold text-ink">WhatsApp</a>
           </div>
         </div>
       </div>
