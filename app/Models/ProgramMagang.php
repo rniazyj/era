@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PersyaratanBerkas;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,16 +22,22 @@ class ProgramMagang extends Model
     }
 
     public function persyaratan(): HasMany
-{
-    return $this->hasMany(
-        PersyaratanBerkas::class,
-        'id_program',
-        'id_program'
-    );
-}
+    {
+        return $this->hasMany(
+            PersyaratanBerkas::class,
+            'id_program',
+            'id_program'
+        );
+    }
 
     public function lamaran()
     {
         return $this->hasMany(Lamaran::class, 'id_program', 'id_program');
+    }
+
+    // Program yang punya mentor/pembimbing (dipakai halaman Tim Kepompong untuk daftar mentor)
+    public function scopeAdaMentor(Builder $q): Builder
+    {
+        return $q->whereNotNull('nama_mentor')->where('nama_mentor', '!=', '');
     }
 }

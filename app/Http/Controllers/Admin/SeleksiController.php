@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use App\Services\NotifikasiService;
 
 
 class SeleksiController extends Controller
@@ -360,6 +361,14 @@ public function updateStatus(Request $request, int $id)
         }
 
         $lamaran->save();
+
+        app(NotifikasiService::class)->untukPelamar(
+            $lamaran->pelamar,
+            'Status lamaran diperbarui',
+            'Lamaran "' . ($lamaran->nama_posisi ?? '-') . '" sekarang berstatus ' . ucfirst($status) . '.',
+            'lamaran',
+            route('pelamar.profil.lamaran')
+        );
     });
 
     return back()->with(

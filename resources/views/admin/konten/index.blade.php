@@ -56,5 +56,27 @@
       </section>
     @endforeach
   </div>
+
+  <section style="display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.25rem;margin:1.25rem 0;padding:1.25rem;border:1px solid #e5e5e5;border-radius:1rem;background:#fff">
+    <img src="{{ $logoUrl }}" alt="Logo website saat ini" style="width:5rem;height:5rem;object-fit:contain;border-radius:.75rem;border:1px solid #eee;padding:.5rem">
+    <div>
+      <h2 style="margin:0 0 .25rem;font-size:1rem">Logo utama website</h2>
+      <p style="margin:0 0 .75rem;color:#71717a;font-size:.875rem">Logo ini digunakan pada navbar, sidebar, dan bagian identitas lainnya. PNG, JPG, WebP, atau SVG, maksimal 2 MB.</p>
+      <form action="{{ route('admin.konten.logo.update') }}" method="POST" enctype="multipart/form-data" style="display:flex;align-items:center;flex-wrap:wrap;gap:.5rem">
+        @csrf
+        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" required>
+        <button class="kw-btn" type="submit">Simpan logo</button>
+        @if($logo)
+          <button class="kw-btn ghost" type="button" onclick="if(confirm('Kembalikan logo bawaan?')) document.getElementById('hapus-logo').submit()">Hapus logo</button>
+        @endif
+      </form>
+      @if($logo)
+        <form id="hapus-logo" action="{{ route('admin.konten.logo.destroy') }}" method="POST" hidden>
+          @csrf
+          @method('DELETE')
+        </form>
+      @endif
+    </div>
+  </section>
 </div>
 @endsection

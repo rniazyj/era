@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
+use App\Services\NotifikasiService;
 
 class ProgramController extends Controller
 {
@@ -625,6 +626,21 @@ $ketua = AnggotaTimLamaran::create([
                     ]);
                 }
             }
+
+            app(NotifikasiService::class)->untukAdmin(
+                'Lamaran magang baru',
+                ($user->name ?? 'Pelamar') . ' mengajukan program ' . ($program->nama_program ?? 'Magang') . '.',
+                'lamaran',
+                route('admin.pelamar.index')
+            );
+
+            app(NotifikasiService::class)->untukPelamar(
+                $user,
+                'Lamaran berhasil dikirim',
+                'Lamaran program "' . ($program->nama_program ?? 'Magang') . '" telah masuk dan menunggu proses seleksi.',
+                'lamaran',
+                route('pelamar.profil.lamaran')
+            );
         });
 
     } catch (\Throwable $e) {

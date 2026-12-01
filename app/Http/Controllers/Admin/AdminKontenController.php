@@ -19,8 +19,12 @@ class AdminKontenController extends Controller
     // /admin/konten -> halaman depan: 3 halaman situs beserta bagian-bagiannya
     public function index()
     {
+        $logo = ProfilPerusahaan::where('tipe', 'logo')->first();
+
         return view('admin.konten.index', [
             'halaman' => ProfilPerusahaan::navigasi(),
+            'logo'    => $logo,
+            'logoUrl' => ProfilPerusahaan::logoUrl(),
         ]);
     }
 
@@ -103,6 +107,44 @@ class AdminKontenController extends Controller
         $row->delete();
 
         return redirect()->route('admin.konten.daftar', $tipe)->with('success', 'Data berhasil dihapus.');
+    }
+
+    public function logo(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'logo' => ['required', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+        ], [
+            'logo.required' => 'Pilih file logo terlebih dahulu.',
+            'logo.image'    => 'File harus berupa gambar.',
+            'logo.max'      => 'Ukuran logo maksimal 2 MB.',
+        ]);
+
+        $row = ProfilPerusahaan::firstOrNew(['tipe' => 'logo']);
+        $lama = $row->foto;
+
+        $row->foto = $request->file('logo')->store('identitas', 'public');
+        $row->aktif = true;
+        $row->save();
+
+        if (filled($lama)) {
+            $this->hapusFile($lama);
+        }
+
+        return redirect()->route('admin.konten.index')
+            ->with('success', 'Logo website berhasil diperbarui.');
+    }
+
+    public function hapusLogo(): RedirectResponse
+    {
+        $row = ProfilPerusahaan::where('tipe', 'logo')->first();
+
+        if ($row) {
+            $this->hapusFile($row->foto);
+            $row->delete();
+        }
+
+        return redirect()->route('admin.konten.index')
+            ->with('success', 'Logo tambahan dihapus. Logo bawaan kembali digunakan.');
     }
 
     /* ------------------------------------------------------------------ */

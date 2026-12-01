@@ -1,803 +1,193 @@
 @php
     $user = auth()->user();
-
     $nama = $user->name ?? 'Admin';
-    $inisial = mb_strtoupper(mb_substr($nama, 0, 1));
-
+    $inisial = mb_strtoupper(mb_substr(trim($nama), 0, 1));
+    $namaDepan = \Illuminate\Support\Str::of(trim($nama))->before(' ');
     $role = optional($user->role)->nama_role ?? 'Admin HR';
+    $statusAkun = ucfirst($user->status_akun ?? 'aktif');
+    $bergabung = $user->created_at ? $user->created_at->locale('id')->translatedFormat('M Y') : '-';
+    $terverifikasi = !is_null($user->email_verified_at ?? null);
+    $tabAwal = ($errors->has('password_lama') || $errors->has('password_baru') || session('success_password')) ? 'password' : 'akun';
+    $inp = 'w-full rounded-2xl border-[1.5px] border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-900 outline-none transition placeholder:font-normal placeholder:text-zinc-400 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/15 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400';
+    $lbl = 'text-xs font-bold text-zinc-600';
 @endphp
-
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
-
 <head>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <title>Profil Admin - Galeri Magang</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    {{-- Tailwind CDN, tanpa Vite --}}
     <script src="https://cdn.tailwindcss.com"></script>
-
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
-                    },
-                    colors: {
-                        paper: '#faf9fc',
-                        ewforange: '#f97316'
-                    }
-                }
-            }
-        };
+        tailwind.config = { theme: { extend: {
+            fontFamily: { sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+            colors: { paper: '#faf9fc', ewforange: '#f97316' }
+        } } };
     </script>
-
     <style>
-        :root {
-            --bg: #f5f5f7;
-            --card: #ffffff;
-            --ink: #171717;
-            --ink-soft: #45454d;
-            --muted: #858590;
-
-            --orange: #f97316;
-            --orange-dark: #ea580c;
-            --orange-soft: #fff4ea;
-
-            --line: rgba(15, 15, 17, .08);
-            --radius: 22px;
-
-            --shadow:
-                0 1px 2px rgba(15,15,17,.04),
-                0 8px 30px rgba(15,15,17,.04);
-        }
-
-        body {
-            min-height: 100vh;
-            background: var(--bg);
-            color: var(--ink);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        button,
-        input {
-            font: inherit;
-        }
-
-        /* =========================
-           KONTEN UTAMA
-        ========================= */
-
-        .profile-content {
-            width: 100%;
-            max-width: 1320px;
-            margin: 0 auto;
-
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-
-            min-width: 0;
-        }
-
-        /* =========================
-           HEADER PROFIL
-        ========================= */
-
-        .profile-head {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-
-        .banner {
-            height: 190px;
-
-            background: linear-gradient(
-                115deg,
-                #ffb366,
-                #f97316,
-                #ea580c,
-                #7c2d12,
-                #171717,
-                #ea580c,
-                #ffb366
-            );
-
-            background-size: 400% 400%;
-            animation: gradientMove 14s ease infinite;
-        }
-
-        @keyframes gradientMove {
-            0% {
-                background-position: 0 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-
-            100% {
-                background-position: 0 50%;
-            }
-        }
-
-        .head-inner {
-            display: flex;
-            align-items: flex-start;
-            gap: 1.5rem;
-            padding: 0 1.75rem 1.75rem;
-        }
-
-        .avatar-wrap {
-            width: 120px;
-            height: 120px;
-            flex: none;
-            margin-top: -3.8rem;
-        }
-
-        .avatar {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 5px solid white;
-
-            display: grid;
-            place-items: center;
-
-            background: var(--orange);
-            color: white;
-
-            font-size: 3rem;
-            font-weight: 800;
-
-            box-shadow: 0 10px 30px rgba(15,15,17,.18);
-        }
-
-        .hero-info {
-            flex: 1;
-            min-width: 0;
-            padding-top: 1rem;
-        }
-
-        .hero-info h1 {
-            font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-            font-weight: 800;
-            letter-spacing: -.03em;
-            line-height: 1.2;
-            overflow-wrap: anywhere;
-        }
-
-        .badges {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: .5rem 1rem;
-            margin-top: .65rem;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-
-            font-size: .78rem;
-            font-weight: 600;
-            color: var(--muted);
-            overflow-wrap: anywhere;
-        }
-
-        .badge svg {
-            width: 15px;
-            height: 15px;
-            flex-shrink: 0;
-        }
-
-        .role-badge {
-            background: var(--orange-soft);
-            color: var(--orange-dark);
-            border-radius: 99px;
-            padding: .3rem .7rem;
-        }
-
-        .hero-description {
-            margin-top: .8rem;
-            color: var(--muted);
-            font-size: .88rem;
-        }
-
-        /* =========================
-           CARD
-        ========================= */
-
-        .profile-card {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: 1.7rem;
-            min-width: 0;
-        }
-
-        .card-head {
-            display: flex;
-            align-items: center;
-            gap: .8rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .card-icon {
-            width: 42px;
-            height: 42px;
-            flex: none;
-
-            display: grid;
-            place-items: center;
-
-            border-radius: 13px;
-            background: var(--orange-soft);
-            color: var(--orange);
-        }
-
-        .card-icon svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        .card-head h3 {
-            font-size: 1rem;
-            font-weight: 800;
-        }
-
-        .card-head p {
-            font-size: .76rem;
-            color: var(--muted);
-        }
-
-        /* =========================
-           FORM
-        ========================= */
-
-        .fields {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1.1rem;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: .4rem;
-            min-width: 0;
-        }
-
-        .field.full {
-            grid-column: 1 / -1;
-        }
-
-        .field label {
-            font-size: .75rem;
-            font-weight: 700;
-            color: var(--ink-soft);
-        }
-
-        .input-wrap {
-            position: relative;
-        }
-
-        .input {
-            width: 100%;
-            padding: .75rem .9rem;
-
-            background: #fafafb;
-            border: 1.5px solid #ececf0;
-            border-radius: 13px;
-
-            color: var(--ink);
-            font-size: .88rem;
-            font-weight: 500;
-
-            transition: .2s;
-        }
-
-        .input:focus {
-            outline: none;
-            background: white;
-            border-color: var(--orange);
-            box-shadow: 0 0 0 4px rgba(249,115,22,.14);
-        }
-
-        .input:disabled {
-            background: #f4f4f6;
-            color: var(--muted);
-            cursor: not-allowed;
-        }
-
-        .input::placeholder {
-            color: #a9a9b4;
-            font-weight: 400;
-        }
-
-        .password-input {
-            padding-right: 5rem;
-        }
-
-        .toggle-password {
-            position: absolute;
-            top: 50%;
-            right: .8rem;
-            transform: translateY(-50%);
-
-            border: none;
-            background: transparent;
-
-            color: var(--muted);
-            cursor: pointer;
-
-            font-size: .75rem;
-            font-weight: 700;
-        }
-
-        .hint {
-            font-size: .7rem;
-            color: var(--muted);
-        }
-
-        .error {
-            font-size: .72rem;
-            color: #dc2626;
-            font-weight: 600;
-        }
-
-        /* =========================
-           ALERT
-        ========================= */
-
-        .alert {
-            border-radius: 15px;
-            padding: .9rem 1.1rem;
-            font-size: .84rem;
-            font-weight: 600;
-        }
-
-        .alert-success {
-            background: #f0fdf4;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-        }
-
-        .alert-error {
-            background: #fef2f2;
-            color: #991b1b;
-            border: 1px solid #fecaca;
-        }
-
-        /* =========================
-           FOOTER FORM
-        ========================= */
-
-        .card-footer {
-            display: flex;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-            gap: .7rem;
-
-            margin-top: 1.5rem;
-            padding-top: 1.2rem;
-
-            border-top: 1px solid var(--line);
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: .5rem;
-
-            padding: .7rem 1.3rem;
-
-            border: none;
-            border-radius: 99px;
-
-            font-size: .82rem;
-            font-weight: 700;
-
-            cursor: pointer;
-            text-decoration: none;
-
-            transition: .2s;
-        }
-
-        .btn-primary {
-            background: var(--orange);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--orange-dark);
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: #f4f4f6;
-            color: var(--ink-soft);
-        }
-
-        .btn-secondary:hover {
-            background: #e9e9ed;
-        }
-
-        .btn svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
-
-        @media (max-width: 1023px) {
-            .profile-content {
-                max-width: 100%;
-            }
-        }
-
-        @media (max-width: 650px) {
-            .banner {
-                height: 135px;
-            }
-
-            .head-inner {
-                flex-direction: column;
-                gap: .3rem;
-                padding: 0 1.1rem 1.2rem;
-            }
-
-            .avatar-wrap {
-                width: 90px;
-                height: 90px;
-                margin-top: -2.8rem;
-            }
-
-            .hero-info {
-                padding-top: .5rem;
-            }
-
-            .fields {
-                grid-template-columns: 1fr;
-            }
-
-            .profile-card {
-                padding: 1.2rem;
-            }
-
-            .card-footer {
-                flex-direction: column-reverse;
-            }
-
-            .card-footer .btn {
-                width: 100%;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .banner {
-                animation: none;
-            }
-        }
+        .soft-card { background: #fff; border: 1px solid rgba(24,24,27,.06); box-shadow: 0 8px 28px rgba(24,24,27,.05); }
+        .hero-float { animation: floaty 7s ease-in-out infinite alternate; }
+        @keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+        @media (prefers-reduced-motion: reduce) { .hero-float { animation: none; } }
     </style>
 </head>
 
 <body class="bg-paper text-zinc-900 font-sans antialiased overflow-x-hidden">
+<div class="min-h-screen w-full">
 
-    {{-- WRAPPER UTAMA: SAMA SEPERTI HALAMAN HOME --}}
-    <div class="flex min-h-screen flex-col lg:flex-row">
+    <main class="min-w-0 w-full px-4 pb-16 pt-6 sm:px-6 md:px-8 lg:px-10"
+          x-data="{ tab: '{{ $tabAwal }}', logOpen: false }">
 
-        {{-- MEMANGGIL SIDEBAR ADMIN --}}
-        @include('partials.sidebar')
+        <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-10">
 
-        {{-- KONTEN UTAMA --}}
-        <main class="min-w-0 w-full flex-1 px-4 sm:px-6 md:px-8 lg:px-10 pt-20 sm:pt-24 lg:pt-10 pb-20">
+            {{-- ============ KOLOM KIRI ============ --}}
+            <div class="min-w-0 space-y-5">
 
-            <div class="profile-content">
+                <div>
+                    <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-ewforange transition hover:-translate-x-0.5 hover:bg-orange-100" aria-label="Kembali ke halaman utama admin">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>
+                        Kembali ke halaman utama admin
+                    </a>
+                    <h1 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Profil Saya</h1>
+                </div>
 
-                {{-- =========================
-                     HEADER PROFIL
-                ========================== --}}
-                <header class="profile-head">
-
-                    <div class="banner"></div>
-
-                    <div class="head-inner">
-
-                        <div class="avatar-wrap">
-                            <div class="avatar">
-                                {{ $inisial }}
-                            </div>
+                {{-- Hero + kartu status --}}
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
+                    <section class="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-orange-400 to-orange-500 p-6 text-white">
+                        <div class="absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/20"></div>
+                        <div class="absolute -bottom-14 right-16 h-32 w-32 rounded-full bg-amber-200/30"></div>
+                        <div class="hero-float absolute bottom-5 right-6 grid h-16 w-16 place-items-center rounded-2xl bg-white/25 text-3xl font-extrabold backdrop-blur">{{ $inisial }}</div>
+                        <div class="relative max-w-[70%]">
+                            <p class="text-xl font-extrabold leading-tight">Halo kembali, {{ $namaDepan }}!</p>
+                            <p class="mt-2 text-xs leading-relaxed text-white/85">Kelola informasi akun dan jaga keamanan akun administrator kamu tetap terkini.</p>
                         </div>
+                    </section>
 
-                        <div class="hero-info">
+                    <section class="rounded-[1.75rem] bg-gradient-to-br from-sky-100 to-indigo-100 p-6">
+                        <p class="text-base font-extrabold text-zinc-800">Status Akun</p>
+                        <p class="mt-1 text-[11px] text-zinc-500">Ringkasan keamanan akun</p>
+                        <ul class="mt-4 space-y-2.5 text-xs font-semibold text-zinc-700">
+                            <li class="flex items-center justify-between"><span>Status</span><span class="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-bold {{ $statusAkun === 'Aktif' ? 'text-emerald-600' : 'text-red-600' }}">{{ $statusAkun }}</span></li>
+                            <li class="flex items-center justify-between"><span>Email</span><span class="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-bold {{ $terverifikasi ? 'text-emerald-600' : 'text-amber-600' }}">{{ $terverifikasi ? 'Terverifikasi' : 'Belum verifikasi' }}</span></li>
+                            <li class="flex items-center justify-between"><span>Role</span><span class="rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-bold text-orange-600">{{ $role }}</span></li>
+                        </ul>
+                    </section>
+                </div>
 
-                            <h1>{{ $nama }}</h1>
+                {{-- Kartu pintasan (juga berfungsi sebagai tab) --}}
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <button type="button" @click="tab = 'akun'"
+                            :class="tab === 'akun' ? 'ring-2 ring-orange-400' : 'ring-1 ring-zinc-100'"
+                            class="soft-card flex items-center gap-3 rounded-2xl p-4 text-left ring-inset transition hover:-translate-y-0.5">
+                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-orange-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                        </span>
+                        <span><span class="block text-sm font-extrabold">Akun Saya</span><span class="block text-[10px] text-zinc-400">Data diri & kontak</span></span>
+                    </button>
 
-                            <div class="badges">
+                    <button type="button" @click="tab = 'password'"
+                            :class="tab === 'password' ? 'ring-2 ring-orange-400' : 'ring-1 ring-zinc-100'"
+                            class="soft-card flex items-center gap-3 rounded-2xl p-4 text-left ring-inset transition hover:-translate-y-0.5">
+                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-sky-50 text-sky-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span>
+                        <span><span class="block text-sm font-extrabold">Keamanan</span><span class="block text-[10px] text-zinc-400">Ganti password</span></span>
+                    </button>
 
-                                <span class="badge">
-                                    <svg viewBox="0 0 24 24" fill="none"
-                                         stroke="currentColor" stroke-width="2"
-                                         stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="2" y="4" width="20" height="16" rx="2"/>
-                                        <path d="m22 7-10 6L2 7"/>
-                                    </svg>
+                    <button type="button" @click="logOpen = true"
+                            class="soft-card flex items-center gap-3 rounded-2xl p-4 text-left ring-1 ring-inset ring-zinc-100 transition hover:-translate-y-0.5">
+                        <span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-50 text-amber-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                        </span>
+                        <span><span class="block text-sm font-extrabold">Log Aktivitas</span><span class="block text-[10px] text-zinc-400">Riwayat akun ini</span></span>
+                    </button>
+                </div>
 
-                                    {{ $user->email }}
-                                </span>
-
-                                <span class="badge role-badge">
-                                    {{ $role }}
-                                </span>
-
-                            </div>
-
-                            <p class="hero-description">
-                                Kelola informasi akun dan keamanan akun admin kamu.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </header>
-
-
-                {{-- =========================
-                     ALERT
-                ========================== --}}
-
+                {{-- Alert --}}
                 @if(session('success'))
-                    <div class="alert alert-success">
-                        ✓ {{ session('success') }}
-                    </div>
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">✓ {{ session('success') }}</div>
                 @endif
-
                 @if(session('success_password'))
-                    <div class="alert alert-success">
-                        ✓ {{ session('success_password') }}
-                    </div>
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">✓ {{ session('success_password') }}</div>
                 @endif
-
                 @if($errors->any())
-                    <div class="alert alert-error">
-                        Ada {{ $errors->count() }} kesalahan yang perlu diperbaiki.
-                        Silakan periksa kembali isian formulir.
+                    <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                        Ada {{ $errors->count() }} kesalahan yang perlu diperbaiki. Silakan periksa kembali isian formulir.
                     </div>
                 @endif
 
-
-                {{-- =========================
-                     AKUN SAYA
-                ========================== --}}
-
-                <section class="profile-card" id="akun">
-
-                    <div class="card-head">
-
-                        <div class="card-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2"
-                                 stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="8" r="4"/>
-                                <path d="M4 21a8 8 0 0 1 16 0"/>
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h3>Akun Saya</h3>
-                            <p>Informasi akun admin yang terdaftar</p>
-                        </div>
-
+                {{-- ============ FORM AKUN ============ --}}
+                <section x-show="tab === 'akun'" x-transition.opacity class="soft-card rounded-[1.75rem] p-6 sm:p-7" id="akun">
+                    <div class="mb-6">
+                        <h3 class="text-base font-extrabold">Akun Saya</h3>
+                        <p class="text-xs text-zinc-400">Informasi akun admin yang terdaftar</p>
                     </div>
-
 
                     <form method="POST" action="{{ route('admin.profil.update') }}">
-
                         @csrf
                         @method('PUT')
-
-                        <div class="fields">
-
-                            {{-- Nama --}}
-                            <div class="field">
-
-                                <label for="name">Nama Lengkap</label>
-
-                                <input
-                                    type="text"
-                                    id="name"
-                                    name="name"
-                                    class="input"
-                                    value="{{ old('name', $user->name) }}"
-                                    placeholder="Masukkan nama lengkap"
-                                    required
-                                >
-
-                                @error('name')
-                                    <span class="error">{{ $message }}</span>
-                                @enderror
-
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="flex flex-col gap-1.5">
+                                <label for="name" class="{{ $lbl }}">Nama Lengkap</label>
+                                <input type="text" id="name" name="name" class="{{ $inp }}" value="{{ old('name', $user->name) }}" placeholder="Masukkan nama lengkap" required>
+                                @error('name')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
 
-
-                            {{-- Email --}}
-                            <div class="field">
-
-                                <label for="email">Email</label>
-
-                                <input
-                                    type="email"
-                                    id="email"
-                                    name="email"
-                                    class="input"
-                                    value="{{ old('email', $user->email) }}"
-                                    placeholder="Masukkan email"
-                                    required
-                                >
-
-                                @error('email')
-                                    <span class="error">{{ $message }}</span>
-                                @enderror
-
+                            <div class="flex flex-col gap-1.5">
+                                <label for="email" class="{{ $lbl }}">Email</label>
+                                <input type="email" id="email" name="email" class="{{ $inp }}" value="{{ old('email', $user->email) }}" placeholder="Masukkan email" required>
+                                @error('email')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
 
-
-                            {{-- Nomor Telepon --}}
-                            <div class="field">
-
-                                <label for="no_telepon">Nomor Telepon</label>
-
-                                <input
-                                    type="text"
-                                    id="no_telepon"
-                                    name="no_telepon"
-                                    class="input"
-                                    value="{{ old('no_telepon', $user->no_telepon) }}"
-                                    placeholder="Masukkan nomor telepon"
-                                >
-
-                                @error('no_telepon')
-                                    <span class="error">{{ $message }}</span>
-                                @enderror
-
+                            <div class="flex flex-col gap-1.5">
+                                <label for="no_telepon" class="{{ $lbl }}">Nomor Telepon</label>
+                                <input type="text" id="no_telepon" name="no_telepon" class="{{ $inp }}" value="{{ old('no_telepon', $user->no_telepon) }}" placeholder="Masukkan nomor telepon">
+                                @error('no_telepon')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
 
-
-                            {{-- Role --}}
-                            <div class="field">
-
-                                <label for="role">Role</label>
-
-                                <input
-                                    type="text"
-                                    id="role"
-                                    class="input"
-                                    value="{{ $role }}"
-                                    disabled
-                                >
-
-                                <span class="hint">
-                                    Role akun ditentukan oleh sistem.
-                                </span>
-
+                            <div class="flex flex-col gap-1.5">
+                                <label for="role" class="{{ $lbl }}">Role</label>
+                                <input type="text" id="role" class="{{ $inp }}" value="{{ $role }}" disabled>
+                                <span class="text-[11px] text-zinc-400">Role akun ditentukan oleh sistem.</span>
                             </div>
-
                         </div>
 
-
-                        <div class="card-footer">
-
-                            <button type="reset" class="btn btn-secondary">
-                                Reset
-                            </button>
-
-                            <button type="submit" class="btn btn-primary">
-
-                                <svg viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2.4"
-                                     stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 6 9 17l-5-5"/>
-                                </svg>
-
+                        <div class="mt-6 flex flex-col-reverse justify-end gap-3 border-t border-zinc-100 pt-5 sm:flex-row">
+                            <button type="reset" class="rounded-full bg-zinc-100 px-5 py-2.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-200">Reset</button>
+                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-orange-600">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                                 Simpan Perubahan
-
                             </button>
-
                         </div>
-
                     </form>
-
                 </section>
 
-
-                {{-- =========================
-                     GANTI PASSWORD
-                ========================== --}}
-
-                <section class="profile-card" id="password">
-
-                    <div class="card-head">
-
-                        <div class="card-icon">
-                            <svg viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2"
-                                 stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="10" rx="2"/>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h3>Ganti Password</h3>
-                            <p>Perbarui password untuk menjaga keamanan akun</p>
-                        </div>
-
+                {{-- ============ FORM PASSWORD ============ --}}
+                <section x-show="tab === 'password'" x-transition.opacity style="display:none" class="soft-card rounded-[1.75rem] p-6 sm:p-7" id="password">
+                    <div class="mb-6">
+                        <h3 class="text-base font-extrabold">Ganti Password</h3>
+                        <p class="text-xs text-zinc-400">Perbarui password untuk menjaga keamanan akun</p>
                     </div>
 
-
                     <form method="POST" action="{{ route('admin.profil.password') }}">
-
                         @csrf
                         @method('PUT')
-
-                        <div class="fields">
-
-                            {{-- Password lama --}}
-                            <div class="field full">
-
-                                <label for="password_lama">
-                                    Password Saat Ini
-                                </label>
-
-                                <div class="input-wrap">
-
-                                    <input
-                                        type="password"
-                                        id="password_lama"
-                                        name="password_lama"
-                                        class="input password-input"
-                                        placeholder="Masukkan password saat ini"
-                                        required
-                                    >
-
-                                    <button
-                                        type="button"
-                                        class="toggle-password"
-                                        data-target="password_lama">
-                                        Lihat
-                                    </button>
-
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="flex flex-col gap-1.5 sm:col-span-2">
+                                <label for="password_lama" class="{{ $lbl }}">Password Saat Ini</label>
+                                <div class="relative">
+                                    <input type="password" id="password_lama" name="password_lama" class="{{ $inp }} pr-24" placeholder="Masukkan password saat ini" required>
+                                    <button type="button" class="toggle-password absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 hover:text-orange-600" data-target="password_lama">Lihat</button>
                                 </div>
-
-                                @error('password_lama')
-                                    <span class="error">{{ $message }}</span>
-                                @enderror
-
+                                @error('password_lama')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
 
+<<<<<<< HEAD
 
                             {{-- Password baru --}}
                             <div class="field">
@@ -824,46 +214,27 @@
                                         Lihat
                                     </button>
 
+=======
+                            <div class="flex flex-col gap-1.5">
+                                <label for="password_baru" class="{{ $lbl }}">Password Baru</label>
+                                <div class="relative">
+                                    <input type="password" id="password_baru" name="password_baru" class="{{ $inp }} pr-24" placeholder="Minimal 8 karakter" required>
+                                    <button type="button" class="toggle-password absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 hover:text-orange-600" data-target="password_baru">Lihat</button>
+>>>>>>> vina
                                 </div>
-
-                                @error('password_baru')
-                                    <span class="error">{{ $message }}</span>
-                                @enderror
-
+                                @error('password_baru')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
 
-
-                            {{-- Konfirmasi password --}}
-                            <div class="field">
-
-                                <label for="password_baru_confirmation">
-                                    Konfirmasi Password Baru
-                                </label>
-
-                                <div class="input-wrap">
-
-                                    <input
-                                        type="password"
-                                        id="password_baru_confirmation"
-                                        name="password_baru_confirmation"
-                                        class="input password-input"
-                                        placeholder="Ulangi password baru"
-                                        required
-                                    >
-
-                                    <button
-                                        type="button"
-                                        class="toggle-password"
-                                        data-target="password_baru_confirmation">
-                                        Lihat
-                                    </button>
-
+                            <div class="flex flex-col gap-1.5">
+                                <label for="password_baru_confirmation" class="{{ $lbl }}">Konfirmasi Password Baru</label>
+                                <div class="relative">
+                                    <input type="password" id="password_baru_confirmation" name="password_baru_confirmation" class="{{ $inp }} pr-24" placeholder="Ulangi password baru" required>
+                                    <button type="button" class="toggle-password absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 hover:text-orange-600" data-target="password_baru_confirmation">Lihat</button>
                                 </div>
-
                             </div>
-
                         </div>
 
+<<<<<<< HEAD
                         <div class="field full">
     <span class="hint">
         Password harus minimal 8 karakter, mengandung huruf besar,
@@ -885,45 +256,128 @@
                                     <path d="M20 6 9 17l-5-5"/>
                                 </svg>
 
+=======
+                        <div class="mt-6 flex flex-col-reverse justify-end gap-3 border-t border-zinc-100 pt-5 sm:flex-row">
+                            <button type="reset" class="rounded-full bg-zinc-100 px-5 py-2.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-200">Reset</button>
+                            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-orange-600">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+>>>>>>> vina
                                 Perbarui Password
-
                             </button>
-
                         </div>
-
                     </form>
-
                 </section>
 
+                {{-- Popup log aktivitas akun ini saja --}}
+                <div x-show="logOpen"
+                     x-transition.opacity
+                     @keydown.escape.window="logOpen = false"
+                     class="fixed inset-0 z-[90] bg-zinc-950/25 backdrop-blur-sm"
+                     @click="logOpen = false"
+                     style="display:none">
+                    <section @click.stop
+                             class="absolute bottom-5 right-5 top-5 w-[min(28rem,calc(100vw-2.5rem))] overflow-hidden rounded-[1.75rem] border border-white/70 bg-white shadow-2xl"
+                             role="dialog" aria-modal="true" aria-label="Log aktivitas akun">
+                        <header class="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+                            <div>
+                                <p class="text-sm font-extrabold text-zinc-900">Log Aktivitas Akun</p>
+                                <p class="mt-0.5 text-[11px] text-zinc-400">Riwayat aktivitas {{ $nama }}</p>
+                            </div>
+                            <button type="button" @click="logOpen = false" class="grid h-9 w-9 place-items-center rounded-full bg-zinc-100 text-zinc-500 transition hover:bg-zinc-200" aria-label="Tutup log aktivitas">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+                            </button>
+                        </header>
+                        <div class="max-h-[calc(100%-4.5rem)] overflow-y-auto p-4">
+                            @forelse($logAkun ?? collect() as $log)
+                                <article class="mb-2 rounded-2xl border border-zinc-100 p-4">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <p class="text-xs font-extrabold text-zinc-800">{{ $log->aktivitas }}</p>
+                                            <p class="mt-1 text-[11px] text-zinc-400">{{ $log->modul }}</p>
+                                        </div>
+                                        <span class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold {{ $log->status_aksi === 'berhasil' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">{{ ucfirst($log->status_aksi) }}</span>
+                                    </div>
+                                    <div class="mt-3 flex items-center justify-between text-[10px] text-zinc-400">
+                                        <time>{{ $log->waktu ? $log->waktu->locale('id')->translatedFormat('d M Y • H:i') : '-' }}</time>
+                                        <span>{{ $log->alamat_ip ?: '-' }}</span>
+                                    </div>
+                                </article>
+                            @empty
+                                <div class="py-16 text-center">
+                                    <p class="text-sm font-bold text-zinc-700">Belum ada aktivitas</p>
+                                    <p class="mt-1 text-xs text-zinc-400">Aktivitas akun ini akan tampil di sini.</p>
+                                </div>
+                            @endforelse
+                        </div>
+                    </section>
+                </div>
             </div>
 
-        </main>
+            {{-- ============ PANEL PROFIL KANAN ============ --}}
+            <aside class="relative min-w-0 xl:sticky xl:top-24 xl:self-start">
 
-    </div>
+                {{-- Tab vertikal di tepi panel (desktop) --}}
+                <div class="absolute -left-7 top-24 hidden flex-col gap-1 xl:flex">
+                    <button type="button" @click="tab = 'akun'"
+                            :class="tab === 'akun' ? 'bg-orange-500 text-white' : 'bg-orange-200 text-orange-800'"
+                            class="rounded-l-xl px-1.5 py-4 text-[10px] font-bold tracking-wider transition [writing-mode:vertical-rl] rotate-180">Akun</button>
+                    <button type="button" @click="tab = 'password'"
+                            :class="tab === 'password' ? 'bg-sky-500 text-white' : 'bg-sky-200 text-sky-800'"
+                            class="rounded-l-xl px-1.5 py-4 text-[10px] font-bold tracking-wider transition [writing-mode:vertical-rl] rotate-180">Keamanan</button>
+                </div>
 
+                <div class="soft-card rounded-[1.75rem] p-6">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="grid h-24 w-24 place-items-center rounded-full bg-orange-100 ring-4 ring-orange-50">
+                            <span class="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full bg-orange-500 text-3xl font-extrabold text-white shadow-lg shadow-orange-500/30">{{ $inisial }}</span>
+                        </div>
+                        <p class="mt-3 text-base font-extrabold">{{ $nama }}</p>
+                        <p class="max-w-full truncate text-xs text-zinc-400">{{ $user->email }}</p>
+                    </div>
 
-    {{-- SCRIPT TOGGLE PASSWORD --}}
-    <script>
-        document.querySelectorAll('.toggle-password').forEach(button => {
+                    <div class="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-zinc-50 p-3 text-center">
+                        <div><p class="text-[9px] font-bold uppercase tracking-wide text-zinc-400">Role</p><p class="mt-1 truncate text-xs font-extrabold text-orange-600">{{ $role }}</p></div>
+                        <div><p class="text-[9px] font-bold uppercase tracking-wide text-zinc-400">Status</p><p class="mt-1 text-xs font-extrabold {{ $statusAkun === 'Aktif' ? 'text-emerald-600' : 'text-red-600' }}">{{ $statusAkun }}</p></div>
+                        <div><p class="text-[9px] font-bold uppercase tracking-wide text-zinc-400">Sejak</p><p class="mt-1 text-xs font-extrabold text-zinc-700">{{ $bergabung }}</p></div>
+                    </div>
 
-            button.addEventListener('click', function () {
+                    <div class="mt-4 rounded-2xl bg-zinc-50 p-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-zinc-400">Detail Akun</p>
+                        <dl class="mt-3 space-y-2.5 text-xs">
+                            <div class="flex justify-between gap-3"><dt class="text-zinc-400">Telepon</dt><dd class="truncate font-bold text-zinc-700">{{ $user->no_telepon ?: '-' }}</dd></div>
+                            <div class="flex justify-between gap-3"><dt class="text-zinc-400">Email</dt><dd class="font-bold {{ $terverifikasi ? 'text-emerald-600' : 'text-amber-600' }}">{{ $terverifikasi ? 'Terverifikasi' : 'Belum verifikasi' }}</dd></div>
+                            <div class="flex justify-between gap-3"><dt class="text-zinc-400">Diperbarui</dt><dd class="font-bold text-zinc-700">{{ $user->updated_at ? $user->updated_at->locale('id')->translatedFormat('d M Y') : '-' }}</dd></div>
+                        </dl>
+                    </div>
 
-                const target = document.getElementById(this.dataset.target);
+                    <div class="mt-4">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-zinc-400">Pengingat</p>
+                        <ul class="mt-3 space-y-2">
+                            <li class="flex items-start gap-3 rounded-2xl bg-orange-50/70 p-3">
+                                <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-orange-600"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                                <span class="text-[11px] leading-relaxed text-zinc-600">Ganti password secara berkala dan jangan bagikan ke siapa pun.</span>
+                            </li>
+                            <li class="flex items-start gap-3 rounded-2xl bg-sky-50/70 p-3">
+                                <span class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-sky-600"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+                                <span class="text-[11px] leading-relaxed text-zinc-600">Pastikan email aktif agar notifikasi rekrutmen sampai.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
 
-                if (!target) return;
-
-                if (target.type === 'password') {
-                    target.type = 'text';
-                    this.textContent = 'Sembunyikan';
-                } else {
-                    target.type = 'password';
-                    this.textContent = 'Lihat';
-                }
-
-            });
-
+<script>
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function () {
+            const target = document.getElementById(this.dataset.target);
+            if (!target) return;
+            if (target.type === 'password') { target.type = 'text'; this.textContent = 'Sembunyikan'; }
+            else { target.type = 'password'; this.textContent = 'Lihat'; }
         });
-    </script>
-
+    });
+</script>
 </body>
 </html>

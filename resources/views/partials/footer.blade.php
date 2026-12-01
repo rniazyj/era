@@ -27,6 +27,7 @@
 
 <footer id="footer" class="w-full bg-black text-white">
 
+<<<<<<< HEAD
     <div class="w-full bg-black">
 
         <div class="mx-auto max-w-7xl px-6 py-10 sm:px-10 sm:py-12">
@@ -201,6 +202,19 @@
                 </div>
 
             </div>
+=======
+    <!-- Brand -->
+    <div class="flex flex-col justify-between gap-6">
+      <div>
+        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <img src="{{ \App\Models\ProfilPerusahaan::logoUrl() }}" alt="Logo Galeri Magang" class="w-8 h-8 object-contain">
+          <span>Galeri Magang</span>
+        </a>
+        <p class="mt-3 text-xs text-white/45 leading-relaxed max-w-xs">Portal karir korporat resmi dan inkubasi talenta magang nasional. Menghubungkan potensi terbaik Indonesia dengan peluang industri terpercaya.</p>
+      </div>
+      <p class="text-sm font-semibold leading-snug tracking-tight">Pilih. Kirim. Seleksi. <span class="text-white/45">Berkarya.</span></p>
+    </div>
+>>>>>>> vina
 
         </div>
 

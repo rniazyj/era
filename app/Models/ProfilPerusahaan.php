@@ -8,11 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Satu model untuk seluruh konten halaman Tentang (menggantikan KontenWebsite, ProdukLayanan,
- * Legalitas, KantorCabang, TimPerusahaan, dan TonggakSejarah). Jenisnya dibedakan oleh kolom "tipe".
+ * Satu model untuk seluruh konten halaman Tentang. Jenisnya dibedakan oleh kolom "tipe".
  *
- * Kolom umum dipakai berbeda per tipe. Supaya tampilan lama tetap bisa memakai nama yang akrab
- * (mis. $cabang->kota, $tim->jabatan, $legalitas->nomor_izin), tersedia accessor alias di bawah.
+ *   Halaman "Galeri Magang"  (/tentang)          : hero, profil, visi, misi, nilai, tonggak, legalitas, cabang
+ *   Halaman "Tim Kepompong"  (/tentang/tim)      : hero, tim, mentor (profil tambahan)
+ *   Halaman "Kegiatan"       (/tentang/kegiatan) : hero, kegiatan
+ *
+ * Kolom umum dipakai berbeda per tipe. Supaya tampilan bisa memakai nama yang akrab
+ * (mis. $cabang->kota, $tim->jabatan, $kegiatan->waktu), tersedia accessor alias di bawah.
  */
 class ProfilPerusahaan extends Model
 {
@@ -28,23 +31,29 @@ class ProfilPerusahaan extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | HALAMAN: 3 halaman situs yang diedit lewat admin, beserta bagian-bagiannya
+    | HALAMAN: halaman situs yang diedit lewat admin, beserta bagian-bagiannya
     | (urutan = urutan tampil di halaman). Dipakai menu admin supaya jelas
     | "bagian ini ada di halaman mana".
     |--------------------------------------------------------------------------
     */
     public const HALAMAN = [
-        'perusahaan' => [
-            'nama'    => 'Halaman Perusahaan',
+        'galeri' => [
+            'nama'    => 'Halaman Galeri Magang',
             'route'   => 'tentang',
-            'ringkas' => 'Profil, visi & misi, nilai, sejarah, legalitas, dan kantor cabang.',
-            'bagian'  => ['hero', 'profil', 'visi', 'misi', 'nilai', 'tonggak', 'legalitas', 'cabang'],
+            'ringkas' => 'Profil Galeri Magang, visi & misi, nilai, sejarah, kegiatan, fun fact, mitra, dan lokasi.',
+            'bagian'  => ['hero', 'profil', 'visi', 'misi', 'nilai', 'tonggak', 'kegiatan', 'fakta', 'mitra', 'legalitas', 'cabang'],
         ],
         'tim' => [
-            'nama'    => 'Halaman Tim',
+            'nama'    => 'Halaman Tim Kepompong',
             'route'   => 'tentang.tim',
-            'ringkas' => 'Foto dan profil orang-orang di perusahaan.',
-            'bagian'  => ['hero', 'tim'],
+            'ringkas' => 'Anggota Tim Kepompong dan mentor pembimbing program magang.',
+            'bagian'  => ['hero', 'tim', 'mentor'],
+        ],
+        'kegiatan' => [
+            'nama'    => 'Halaman Kegiatan',
+            'route'   => 'tentang.kegiatan',
+            'ringkas' => 'Kegiatan yang berlangsung selama program magang.',
+            'bagian'  => ['hero', 'kegiatan'],
         ],
     ];
 
@@ -69,45 +78,45 @@ class ProfilPerusahaan extends Model
             'field' => [
                 'judul' => ['label' => 'Judul baris 1', 'tipe' => 'teks', 'aturan' => 'required|string|max:80'],
                 'label' => ['label' => 'Judul baris 2', 'tipe' => 'teks', 'aturan' => 'required|string|max:80',
-                            'bantuan' => 'Bungkus kata dengan tanda *bintang* supaya tampil oranye & tebal. Contoh: Investasi *Berjangka*'],
+                            'bantuan' => 'Bungkus kata dengan tanda *bintang* supaya tampil oranye & tebal. Contoh: Bersama *Galeri Magang*'],
                 'foto'  => ['label' => 'Foto latar banner', 'tipe' => 'foto',
                             'bantuan' => 'Foto lebar, disarankan 1920 × 1200 px. Kosongkan untuk memakai foto bawaan.'],
             ],
         ],
 
         'profil' => [
-            'nama' => 'Profil perusahaan', 'halaman' => 'perusahaan', 'anchor' => 'profil', 'mode' => 'tunggal',
+            'nama' => 'Profil Galeri Magang', 'halaman' => 'galeri', 'anchor' => 'profil', 'mode' => 'tunggal',
             'bantuan' => 'Teks pengenalan dan foto di bagian "Mengenal lebih dekat".',
             'utama' => 'deskripsi',
             'field' => [
-                'deskripsi' => ['label' => 'Teks profil perusahaan', 'tipe' => 'area', 'aturan' => 'required|string|max:3000',
+                'deskripsi' => ['label' => 'Teks profil Galeri Magang', 'tipe' => 'area', 'aturan' => 'required|string|max:3000',
                                 'bantuan' => 'Boleh beberapa paragraf (tekan Enter).'],
                 'foto'      => ['label' => 'Foto profil', 'tipe' => 'foto',
-                                'bantuan' => 'Foto lebar di bawah teks profil. Kosongkan untuk memakai foto bawaan.'],
+                                'bantuan' => 'Foto lebar di bawah teks profil. Kosongkan kalau tidak ingin menampilkan foto.'],
             ],
         ],
 
         'visi' => [
-            'nama' => 'Visi', 'halaman' => 'perusahaan', 'anchor' => 'fondasi', 'mode' => 'tunggal',
+            'nama' => 'Visi', 'halaman' => 'galeri', 'anchor' => 'fondasi', 'mode' => 'tunggal',
             'bantuan' => 'Kalimat visi di kartu oranye.',
             'utama' => 'deskripsi',
             'field' => [
-                'deskripsi' => ['label' => 'Visi perusahaan', 'tipe' => 'area', 'aturan' => 'required|string|max:600'],
+                'deskripsi' => ['label' => 'Visi Galeri Magang', 'tipe' => 'area', 'aturan' => 'required|string|max:600'],
             ],
         ],
 
         'misi' => [
-            'nama' => 'Misi', 'halaman' => 'perusahaan', 'anchor' => 'fondasi', 'mode' => 'tunggal',
+            'nama' => 'Misi', 'halaman' => 'galeri', 'anchor' => 'fondasi', 'mode' => 'tunggal',
             'bantuan' => 'Daftar misi bernomor.',
             'utama' => 'deskripsi',
             'field' => [
-                'deskripsi' => ['label' => 'Misi perusahaan', 'tipe' => 'area', 'aturan' => 'required|string|max:3000',
+                'deskripsi' => ['label' => 'Misi Galeri Magang', 'tipe' => 'area', 'aturan' => 'required|string|max:3000',
                                 'bantuan' => 'Tulis satu misi per baris.'],
             ],
         ],
 
         'nilai' => [
-            'nama' => 'Nilai inti', 'halaman' => 'perusahaan', 'anchor' => 'nilai', 'mode' => 'daftar',
+            'nama' => 'Nilai inti', 'halaman' => 'galeri', 'anchor' => 'nilai', 'mode' => 'daftar',
             'bantuan' => 'Kartu "Cara kami bekerja".',
             'utama' => 'judul', 'sub' => 'deskripsi',
             'field' => [
@@ -118,7 +127,7 @@ class ProfilPerusahaan extends Model
 
         // Sejarah: tanpa foto
         'tonggak' => [
-            'nama' => 'Sejarah', 'halaman' => 'perusahaan', 'anchor' => 'sejarah', 'mode' => 'daftar',
+            'nama' => 'Sejarah', 'halaman' => 'galeri', 'anchor' => 'sejarah', 'mode' => 'daftar',
             'bantuan' => 'Tonggak sejarah di garis waktu. Diurutkan otomatis dari tahun terlama.',
             'utama' => 'judul', 'sub' => 'label',
             'field' => [
@@ -130,8 +139,8 @@ class ProfilPerusahaan extends Model
 
         // Legalitas: ada logo instansi
         'legalitas' => [
-            'nama' => 'Legalitas', 'halaman' => 'perusahaan', 'anchor' => 'legalitas', 'mode' => 'daftar',
-            'bantuan' => 'Izin dan keanggotaan resmi, lengkap dengan logo instansinya.',
+            'nama' => 'Legalitas', 'halaman' => 'galeri', 'anchor' => 'legalitas', 'mode' => 'daftar',
+            'bantuan' => 'Izin, kemitraan, dan keanggotaan resmi, lengkap dengan logo instansinya.',
             'utama' => 'judul', 'sub' => 'nomor', 'badge' => 'label',
             'field' => [
                 'judul'     => ['label' => 'Nama lembaga', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
@@ -144,8 +153,8 @@ class ProfilPerusahaan extends Model
         ],
 
         'cabang' => [
-            'nama' => 'Kantor cabang', 'halaman' => 'perusahaan', 'anchor' => 'cabang', 'mode' => 'daftar',
-            'bantuan' => 'Kantor pusat dan cabang. Hanya satu kantor yang bisa menjadi kantor pusat.',
+            'nama' => 'Lokasi / kantor', 'halaman' => 'galeri', 'anchor' => 'cabang', 'mode' => 'daftar',
+            'bantuan' => 'Kantor pusat dan lokasi lain. Hanya satu kantor yang bisa menjadi kantor pusat.',
             'utama' => 'judul', 'sub' => 'alamat', 'badge' => 'kategori',
             'field' => [
                 'judul'    => ['label' => 'Nama kantor', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
@@ -160,8 +169,8 @@ class ProfilPerusahaan extends Model
         ],
 
         'tim' => [
-            'nama' => 'Anggota tim', 'halaman' => 'tim', 'anchor' => 'tim', 'mode' => 'daftar',
-            'bantuan' => 'Anggota tim yang tampil di halaman Tim. Filter divisi dibuat otomatis dari isian "Divisi".',
+            'nama' => 'Anggota Tim Kepompong', 'halaman' => 'tim', 'anchor' => 'tim', 'mode' => 'daftar',
+            'bantuan' => 'Anggota Tim Kepompong yang tampil di halaman Tim. Filter divisi dibuat otomatis dari isian "Divisi".',
             'utama' => 'judul', 'sub' => 'label', 'badge' => 'kategori',
             'field' => [
                 'judul'     => ['label' => 'Nama lengkap', 'tipe' => 'teks', 'aturan' => 'required|string|max:120'],
@@ -171,6 +180,64 @@ class ProfilPerusahaan extends Model
                 'tautan'    => ['label' => 'Tautan LinkedIn', 'tipe' => 'url', 'aturan' => 'nullable|url|max:500'],
                 'foto'      => ['label' => 'Foto', 'tipe' => 'foto',
                                 'bantuan' => 'Disarankan rasio 4:5. Kosongkan untuk menampilkan inisial nama.'],
+            ],
+        ],
+
+        // Mentor: daftar mentor OTOMATIS diambil dari program magang (kolom mentor/pembimbing).
+        // Bagian ini hanya untuk MELENGKAPI profil mentor yang sudah ada di program.
+        'mentor' => [
+            'nama' => 'Profil mentor', 'halaman' => 'tim', 'anchor' => 'mentor', 'mode' => 'daftar',
+            'bantuan' => 'Mentor otomatis tampil dari data program magang. Isi bagian ini hanya untuk melengkapi foto, jabatan, dan bio mentor.',
+            'utama' => 'judul', 'sub' => 'label', 'badge' => 'kategori',
+            'field' => [
+                'judul'     => ['label' => 'Nama mentor', 'tipe' => 'teks', 'aturan' => 'required|string|max:120',
+                                'bantuan' => 'Harus sama dengan nama mentor yang ditulis di program magang (huruf besar/kecil tidak berpengaruh).'],
+                'label'     => ['label' => 'Jabatan', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:120'],
+                'kategori'  => ['label' => 'Bidang keahlian', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:80'],
+                'deskripsi' => ['label' => 'Bio singkat', 'tipe' => 'area', 'aturan' => 'nullable|string|max:600'],
+                'tautan'    => ['label' => 'Tautan LinkedIn', 'tipe' => 'url', 'aturan' => 'nullable|url|max:500'],
+                'foto'      => ['label' => 'Foto', 'tipe' => 'foto',
+                                'bantuan' => 'Disarankan rasio 4:5. Kosongkan untuk menampilkan inisial nama.'],
+            ],
+        ],
+
+        // Kegiatan (dulu: produk)
+        'kegiatan' => [
+            'nama' => 'Kegiatan', 'halaman' => 'galeri', 'anchor' => 'kegiatan', 'mode' => 'daftar',
+            'bantuan' => 'Kegiatan selama program magang. Filter jenis kegiatan dibuat otomatis dari isian "Jenis kegiatan".',
+            'utama' => 'judul', 'sub' => 'label', 'badge' => 'kategori',
+            'field' => [
+                'judul'     => ['label' => 'Nama kegiatan', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
+                'kategori'  => ['label' => 'Jenis kegiatan', 'tipe' => 'teks', 'aturan' => 'required|string|max:80',
+                                'bantuan' => 'Contoh: Workshop, Kunjungan, Presentasi.'],
+                'label'     => ['label' => 'Waktu / periode', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:60',
+                                'bantuan' => 'Contoh: Maret 2026, Setiap Jumat.'],
+                'deskripsi' => ['label' => 'Penjelasan', 'tipe' => 'area', 'aturan' => 'nullable|string|max:600'],
+                'tautan'    => ['label' => 'Tautan selengkapnya', 'tipe' => 'url', 'aturan' => 'nullable|url|max:500'],
+                'foto'      => ['label' => 'Foto kegiatan', 'tipe' => 'foto', 'bantuan' => 'Foto lebar. Kosongkan untuk memakai foto contoh.'],
+            ],
+        ],
+
+        'fakta' => [
+            'nama' => 'Fun Fact', 'halaman' => 'galeri', 'anchor' => 'funfact', 'mode' => 'daftar',
+            'bantuan' => 'Kalimat singkat menarik yang ditampilkan sebagai Fun Fact di halaman Tentang.',
+            'utama' => 'deskripsi',
+            'field' => [
+                'deskripsi' => ['label' => 'Isi Fun Fact', 'tipe' => 'area', 'aturan' => 'required|string|max:600'],
+            ],
+        ],
+
+        'mitra' => [
+            'nama' => 'Mitra', 'halaman' => 'galeri', 'anchor' => 'mitra', 'mode' => 'daftar',
+            'bantuan' => 'Daftar perusahaan atau lembaga mitra Galeri Magang.',
+            'utama' => 'judul', 'sub' => 'kategori', 'badge' => 'label',
+            'field' => [
+                'judul'     => ['label' => 'Nama mitra', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
+                'kategori'  => ['label' => 'Jenis mitra', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:80'],
+                'label'     => ['label' => 'Keterangan singkat', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:160'],
+                'tautan'    => ['label' => 'Website mitra', 'tipe' => 'url', 'aturan' => 'nullable|url|max:500'],
+                'foto'      => ['label' => 'Logo mitra', 'tipe' => 'foto', 'gaya' => 'logo',
+                                'bantuan' => 'Disarankan logo transparan dengan rasio persegi.'],
             ],
         ],
     ];
@@ -209,7 +276,7 @@ class ProfilPerusahaan extends Model
         return $seed ? "https://picsum.photos/seed/{$seed}/{$lebar}/{$tinggi}" : null;
     }
 
-    // "Investasi *Berjangka*" -> "Investasi <em>Berjangka</em>" (aman: teks di-escape dulu)
+    // "Bersama *Galeri Magang*" -> "Bersama <em>Galeri Magang</em>" (aman: teks di-escape dulu)
     public static function tebal(?string $teks): string
     {
         return preg_replace('/\*(.+?)\*/u', '<em>$1</em>', e((string) $teks));
@@ -221,16 +288,13 @@ class ProfilPerusahaan extends Model
         return $teks ? array_values(array_filter(array_map('trim', preg_split('/\R+/', $teks)))) : [];
     }
 
-    // Pastikan 3 baris hero (perusahaan, tim, produk) selalu ada
+    // Pastikan baris hero tiap halaman (galeri, tim, kegiatan) selalu ada
     public static function pastikanHero(): void
     {
-        if (static::where('tipe', 'hero')->count() >= 3) {
-            return;
-        }
-
         $awal = [
-            'perusahaan' => ['Mitra Tepercaya', 'Investasi *Berjangka*'],
-            'tim'        => ['Orang-orang di Balik', '*Equityworld.*'],
+            'galeri'   => ['Tempat Bertumbuh', 'Bersama *Galeri Magang.*'],
+            'tim'      => ['Mengenal', '*Tim Kepompong.*'],
+            'kegiatan' => ['Belajar Lewat', '*Kegiatan Nyata.*'],
         ];
 
         foreach ($awal as $halaman => [$baris1, $baris2]) {
@@ -308,7 +372,7 @@ class ProfilPerusahaan extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | Accessor alias: nama lama -> kolom baru (hanya untuk dibaca)
+    | Accessor alias: nama akrab -> kolom sebenarnya (hanya untuk dibaca)
     |--------------------------------------------------------------------------
     */
     protected function nama(): Attribute        { return Attribute::make(get: fn () => $this->judul); }
@@ -316,7 +380,10 @@ class ProfilPerusahaan extends Model
     protected function lembaga(): Attribute     { return Attribute::make(get: fn () => $this->judul); }
     protected function kota(): Attribute        { return Attribute::make(get: fn () => $this->kategori); }
     protected function divisi(): Attribute      { return Attribute::make(get: fn () => $this->kategori); }
+    protected function bidang(): Attribute      { return Attribute::make(get: fn () => $this->kategori); }
+    protected function jenis(): Attribute       { return Attribute::make(get: fn () => $this->kategori); }
     protected function jabatan(): Attribute     { return Attribute::make(get: fn () => $this->label); }
+    protected function waktu(): Attribute       { return Attribute::make(get: fn () => $this->label); }
     protected function kode(): Attribute        { return Attribute::make(get: fn () => $this->label); }
     protected function singkatan(): Attribute   { return Attribute::make(get: fn () => $this->label); }
     protected function tahun(): Attribute       { return Attribute::make(get: fn () => $this->label); }
@@ -332,5 +399,18 @@ class ProfilPerusahaan extends Model
         return Attribute::make(get: fn () => filled($this->tautan)
             ? $this->tautan
             : 'https://www.google.com/maps/search/?api=1&query=' . urlencode(trim($this->judul . ' ' . $this->alamat)));
+    }
+
+    public static function logoUrl(): string
+    {
+        $logo = static::where('tipe', 'logo')->first();
+
+        if ($logo && filled($logo->foto)) {
+            return Str::startsWith($logo->foto, ['http://', 'https://'])
+                ? $logo->foto
+                : asset('storage/' . ltrim($logo->foto, '/'));
+        }
+
+        return asset('storage/logoGaleri.png');
     }
 }

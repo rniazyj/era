@@ -94,8 +94,8 @@
       position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.12; mix-blend-mode:multiply;
       background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
     }
-    .logo{ position:relative; z-index:2; align-self:flex-start; font-size:1.125rem; font-weight:600; letter-spacing:-.02em; text-decoration:none; display:inline-flex; align-items:center; gap:.375rem; }
-    .logo i{ width:.375rem; height:.375rem; border-radius:50%; background:var(--ink); }
+    .logo{ position:relative; z-index:2; align-self:flex-start; font-size:1.125rem; font-weight:600; letter-spacing:-.02em; text-decoration:none; display:inline-flex; align-items:center; gap:.55rem; }
+    .logo img{ width:2rem;height:2rem;object-fit:contain; }
     .tag{ position:relative; z-index:2; display:none; font-size:.8rem; font-weight:600; letter-spacing:-.01em; line-height:1.4; }
     .tag span{ color:rgba(0,0,0,.45); }
     @media(min-width:900px){ .tag{ display:block; } }
@@ -221,7 +221,7 @@
       <aside class="panel">
         <div class="blobs"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
         <div class="grain"></div>
-        <a href="{{ route('home') }}" class="logo" data-wipe="Home" aria-label="Galeri Magang, ke beranda">Galeri Magang<i></i></a>
+        <a href="{{ route('home') }}" class="logo" data-wipe="Home" aria-label="Galeri Magang, ke beranda"><img src="{{ \App\Models\ProfilPerusahaan::logoUrl() }}" alt="Logo Galeri Magang"><span>Galeri Magang<i></i></span></a>
         <p class="tag">Pilih. Kirim. Seleksi.<br><span>Berkarya.</span></p>
       </aside>
 
