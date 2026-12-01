@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LowonganKerja;
 use App\Models\PersyaratanBerkas;
 use App\Models\ProgramMagang;
+use App\Services\NotifikasiService;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;

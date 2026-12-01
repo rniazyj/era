@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Models\LogAktivitas;
 
 class AdminProfilController extends Controller
 {
@@ -14,8 +15,12 @@ class AdminProfilController extends Controller
     public function show()
     {
         $user = Auth::user();
+        $logAkun = LogAktivitas::where('id_pengguna', $user->id)
+            ->orderByDesc('waktu')
+            ->limit(20)
+            ->get();
 
-        return view('admin.profil', compact('user'));
+        return view('admin.profil', compact('user', 'logAkun'));
     }
 
     // Mengubah informasi akun admin

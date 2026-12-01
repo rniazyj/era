@@ -15,6 +15,8 @@
   // Ring progress (r = 26 -> keliling ≈ 163.36)
   $keliling = 163.36;
   $offset   = $keliling - ($keliling * $persen / 100);
+  $daftarNotifikasiPelamar = $user->notifications()->latest()->limit(20)->get();
+  $jumlahNotifikasiPelamar = $user->unreadNotifications()->count();
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -523,6 +525,17 @@
     transform: translateY(-1px);
 }
 
+.gm-notif{position:fixed;z-index:80;top:1.15rem;right:1.25rem}
+    .gm-notif summary{list-style:none;cursor:pointer;width:3rem;height:3rem;border-radius:999px;border:1px solid #e4e4e7;background:#fff;display:grid;place-items:center;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.10)}
+    .gm-notif summary::-webkit-details-marker{display:none}
+    .gm-notif-badge{position:absolute;top:-.35rem;right:-.35rem;min-width:1.25rem;height:1.25rem;padding:0 .25rem;border-radius:999px;background:#f97316;color:#fff;border:2px solid #fff;font-size:.65rem;font-weight:800;display:grid;place-items:center}
+    .gm-notif-board{position:absolute;top:3.55rem;right:0;width:min(27rem,calc(100vw - 2rem));max-height:32rem;overflow-y:auto;border:1px solid #e4e4e7;border-radius:1rem;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.16);padding:.5rem}
+    .gm-notif-head{display:flex;align-items:center;justify-content:space-between;padding:.75rem;border-bottom:1px solid #f4f4f5}
+    .gm-notif-head b{font-size:.95rem}.gm-notif-head form button{border:0;background:transparent;color:#ea580c;font-size:.75rem;font-weight:800;cursor:pointer}
+    .gm-notif-item{display:flex;gap:.7rem;padding:.85rem;border-radius:.75rem;text-decoration:none;color:inherit;margin-top:.25rem}
+    .gm-notif-item.unread{background:#fff7ed}.gm-notif-dot{width:.55rem;height:.55rem;border-radius:50%;background:#d4d4d8;flex:none;margin-top:.35rem}.gm-notif-item.unread .gm-notif-dot{background:#f97316;box-shadow:0 0 0 4px #ffedd5}
+    .gm-notif-item strong{display:block;font-size:.86rem}.gm-notif-item p{margin:.25rem 0 .55rem;font-size:.78rem;line-height:1.45;color:#71717a}.gm-notif-meta{display:flex;justify-content:space-between;gap:.5rem;font-size:.68rem;color:#a1a1aa}.gm-notif-meta b{color:#ea580c}
+
 @media (max-width: 850px) {
     .account-grid {
         grid-template-columns: 1fr;
@@ -544,6 +557,34 @@
 <body>
 
 @include('partials.navbar')
+
+<details class="gm-notif">
+  <summary aria-label="Notifikasi">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+    @if($jumlahNotifikasiPelamar > 0)<span class="gm-notif-badge">{{ $jumlahNotifikasiPelamar }}</span>@endif
+  </summary>
+  <div class="gm-notif-board">
+    <div class="gm-notif-head">
+      <b>Notifikasi</b>
+      @if($jumlahNotifikasiPelamar > 0)
+        <form method="POST" action="{{ route('notifikasi.dibaca-semua') }}">@csrf @method('PATCH')<button type="submit">Tandai semua dibaca</button></form>
+      @endif
+    </div>
+    @forelse($daftarNotifikasiPelamar as $notif)
+      @php $d=$notif->data ?? []; $dibaca=!is_null($notif->read_at); $url=$d['url'] ?? route('pelamar.profil.lamaran'); @endphp
+      <a href="{{ $url }}" class="gm-notif-item {{ $dibaca ? '' : 'unread' }}" @if(!$dibaca) data-read-url="{{ route('notifikasi.dibaca', $notif->id) }}" @endif>
+        <span class="gm-notif-dot"></span>
+        <span style="min-width:0;flex:1">
+          <strong>{{ $d['title'] ?? 'Notifikasi' }}</strong>
+          <p>{{ $d['message'] ?? '' }}</p>
+          <span class="gm-notif-meta"><time>{{ $notif->created_at->translatedFormat('d M Y • H:i') }}</time><b>{{ $dibaca ? 'Sudah dibaca' : 'Belum dibaca' }}</b></span>
+        </span>
+      </a>
+    @empty
+      <div style="padding:2.5rem 1rem;text-align:center;color:#a1a1aa;font-size:.8rem">Belum ada notifikasi</div>
+    @endforelse
+  </div>
+</details>
 
 {{-- ================= HEADER PROFIL (card rounded) ================= --}}
 <div class="wrap head-wrap">
@@ -720,6 +761,12 @@
     const el = document.getElementById(t.dataset.toggle);
     if (el) el.classList.toggle('open');
   });
+
+  document.querySelectorAll('[data-read-url]').forEach(function(item){
+  item.addEventListener('click', function(){
+    fetch(item.dataset.readUrl, {method:'PATCH',headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json'}});
+  });
+});
 </script>
 
 <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>

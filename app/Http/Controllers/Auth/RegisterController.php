@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Role;
 use App\Models\ProfilPelamar;
 use App\Models\Cv;
+use App\Services\NotifikasiService;
 
 class RegisterController extends Controller
 {
@@ -68,6 +69,13 @@ class RegisterController extends Controller
 
         // Mengirim email verifikasi melalui notifikasi bawaan Laravel.
         event(new Registered($user));
+
+        app(NotifikasiService::class)->untukAdmin(
+            'Pelamar baru mendaftar',
+            $user->name . ' baru saja membuat akun pelamar.',
+            'pendaftaran',
+            route('admin.pelamar.index')
+        );
 
         return redirect()
             ->route('verification.notice', ['email' => $user->email])

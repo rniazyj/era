@@ -38,10 +38,11 @@
   }
 
   // Format item: [judul, keterangan, url, aktif?]
-  $tentangItems = [
-    ['Perusahaan', 'Profil, legalitas & cabang', route('tentang'),         request()->routeIs('tentang')],
-    ['Tim',        'Orang di balik Equityworld', route('tentang.tim'),     request()->routeIs('tentang.tim')],
-  ];
+   $tentangItems = [
+     ['Galeri Magang', 'Profil program, visi & misi', route('tentang'),          request()->routeIs('tentang')],
+     ['Tim Kepompong', 'Tim & mentor pembimbing',     route('tentang.tim'),      request()->routeIs('tentang.tim')],
+     ['Kegiatan',      'Kegiatan selama magang',      route('tentang.kegiatan'), request()->routeIs('tentang.kegiatan')],
+   ];
 
   $karierItems = [
     ['Lowongan Kerja', 'Posisi full-time & fresh graduate', route('lowongan.index'), request()->routeIs('lowongan.*')],
@@ -69,25 +70,24 @@
 <style>
   /* ===== Splash ERA (hanya aktif saat html.era-splash) ===== */
   html.era-splash{ overflow:hidden; }
-  .era-word,.era-cap{ display:none; }
-  html.era-splash .era-word,html.era-splash .era-cap{ display:block; }
-  .era-word{ position:fixed; left:50%; top:50%; z-index:60; font-weight:600; letter-spacing:-.02em; font-size:clamp(3rem,9vw,5.5rem); line-height:1; color:#18181b; transform:translate(-50%,-50%); transform-origin:center; pointer-events:none; white-space:nowrap; }
-  .era-word .m{ display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; }
-  .era-word .m>span{ display:inline-block; transform:translateY(110%); }
-  .era-cap{ position:fixed; left:50%; top:calc(50% + 3.6rem); transform:translateX(-50%); z-index:60; font-size:.7rem; letter-spacing:.22em; color:rgba(0,0,0,.45); opacity:0; white-space:nowrap; pointer-events:none; }
+  .era-word{ display:none; }
+  html.era-splash .era-word{ display:flex; }
+  .era-word{ position:fixed; left:50%; top:50%; z-index:60; display:flex; flex-direction:column; align-items:center; font-weight:600; letter-spacing:-.035em; font-size:clamp(3.25rem,9vw,5.5rem); line-height:.92; color:#18181b; transform:translate(-50%,-50%); transform-origin:center; pointer-events:none; white-space:normal; gap:.02em; }
+  .era-word .era-line{ display:block; overflow:visible; }
+  .era-word .era-line:first-child{ color:#18181b; }
+  .era-word .era-line:last-child{ color:#f97316; }
+
   /* Latar putih menutup halaman selama splash */
   html.era-splash body::before{ content:""; position:fixed; inset:0; z-index:55; background:#faf9fc; }
   html.era-splash .nv{ z-index:70; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
-  html.era-splash #nav-logo{ opacity:0; }
-  .nav-i{ transition:opacity .6s ease, transform .6s ease; }
-  html.era-splash:not(.era-nav-in) .nav-i{ opacity:0; transform:translateY(-20px); }
-  html.era-splash .nav-i + .nav-i{ transition-delay:.1s; }
-
-  /* ===== Navbar ===== */
   .nv{ position:fixed; z-index:50; top:0; left:0; right:0; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(250,249,252,.7); color:#18181b; font-size:.875rem; line-height:1.5; }
   .nv *{ box-sizing:border-box; }
   .nv-in{ max-width:80rem; margin:0 auto; padding:0 1.5rem; height:4rem; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
-  .nv-logo{ justify-self:start; font-size:1.125rem; font-weight:600; letter-spacing:-.025em; text-decoration:none; color:inherit; }
+  .nv-logo{ display:flex; align-items:center; gap:.55rem; justify-self:start; font-size:1.125rem; font-weight:600; letter-spacing:-.025em; text-decoration:none; color:inherit; }
+  .nv-logo img{ width:2.75rem; height:2.75rem; object-fit:contain; flex-shrink:0; }
+  .nv-logo-text{ display:flex; flex-direction:column; align-items:flex-start; line-height:.88; }
+  .nv-logo-text small{ font-size:.88em; font-weight:700; color:#18181b; }
+  .nv-logo-text strong{ font-size:.88em; font-weight:700; color:#f97316; }
   .nv-links{ display:none; align-items:center; list-style:none; gap:2.5rem; margin:0; padding:0; }
   @media(min-width:768px){ .nv-links{ display:flex; } }
   .nv-links a,.nv-text{ text-decoration:none; color:inherit; transition:opacity .2s; }
@@ -149,12 +149,17 @@
 </style>
 
 {{-- Splash Galeri Magang (hanya terlihat saat reload) --}}
-<div class="era-word" id="era-word" aria-hidden="true"><span class="m"><span>G</span></span><span class="m"><span>a</span></span><span class="m"><span>l</span></span><span class="m"><span>e</span></span><span class="m"><span>r</span></span><span class="m"><span>i</span></span><span class="m"><span>M</span></span><span class="m"><span>a</span></span><span class="m"><span>g</span></span><span class="m"><span>a</span></span><span class="m"><span>n</span></span><span class="m"><span>g</span></span></div>
-<div class="era-cap" id="era-cap" aria-hidden="true">EQUITYWORLD RECRUITMENT ACCESS</div>
+<div class="era-word" id="era-word" aria-hidden="true">
+  <span class="era-line"><span class="m"><span>G</span></span><span class="m"><span>a</span></span><span class="m"><span>l</span></span><span class="m"><span>e</span></span><span class="m"><span>r</span></span><span class="m"><span>i</span></span></span>
+  <span class="era-line"><span class="m"><span>M</span></span><span class="m"><span>a</span></span><span class="m"><span>g</span></span><span class="m"><span>a</span></span><span class="m"><span>n</span></span><span class="m"><span>g</span></span></span>
+</div>
 
 <header id="nav" class="nv">
   <nav class="nv-in" aria-label="Navigasi utama">
-    <a href="{{ route('home') }}" id="nav-logo" class="nv-logo">Galeri Magang</a>
+    <a href="{{ route('home') }}" id="nav-logo" class="nv-logo">
+      <img src="{{ \App\Models\ProfilPerusahaan::logoUrl() }}" alt="Logo Galeri Magang">
+      <span class="nv-logo-text"><small>Galeri</small><strong>Magang</strong></span>
+    </a>
 
     <ul class="nv-links nav-i">
       <li><a href="{{ route('home') }}">Beranda</a></li>
@@ -233,7 +238,6 @@
     if (!window.eraSplash || !window.eraSplash.active) return;
     const root = document.documentElement;
     const word = document.getElementById('era-word');
-    const cap = document.getElementById('era-cap');
     const logo = document.getElementById('nav-logo');
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const fire = name => document.dispatchEvent(new CustomEvent(name));
@@ -244,12 +248,8 @@
         l.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }],
           { duration: 800, delay: i * 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }));
       await wait(900);
-      cap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
-      await wait(1000);
-      cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
-      await wait(300);
 
-      // Wordmark berpindah ke posisi logo di navbar
+      // Wordmark langsung berpindah ke posisi logo di navbar
       const a = word.getBoundingClientRect(), b = logo.getBoundingClientRect();
       const dx = b.left + b.width / 2 - (a.left + a.width / 2);
       const dy = b.top + b.height / 2 - (a.top + a.height / 2);
@@ -259,7 +259,7 @@
         { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(${s})` }
       ], { duration: 1100, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
 
-      await wait(900);
+      await wait(1100);
       window.eraSplash.revealed = true;
       root.classList.add('era-nav-in');   // menu navbar muncul
       fire('era:reveal');                 // halaman (misal home) mulai animasinya

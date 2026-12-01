@@ -5,9 +5,9 @@
 --}}
 @php
   $tnItems = [
-    ['Perusahaan', 'Profil, legalitas & cabang', route('tentang'),        request()->routeIs('tentang')],
-    ['Tim',        'Orang di balik Equityworld', route('tentang.tim'),    request()->routeIs('tentang.tim')],
-    ['Produk',     'Produk & layanan',           route('tentang.produk'), request()->routeIs('tentang.produk')],
+    ['Galeri Magang', 'Profil program, visi & misi',  route('tentang'),           request()->routeIs('tentang')],
+    ['Tim Kepompong', 'Tim & mentor pembimbing',      route('tentang.tim'),       request()->routeIs('tentang.tim')],
+    ['Kegiatan',      'Kegiatan selama magang',       route('tentang.kegiatan'),  request()->routeIs('tentang.kegiatan')],
   ];
   $tnAktif = request()->routeIs('tentang*');
 @endphp

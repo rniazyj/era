@@ -100,35 +100,36 @@ body.lock{overflow:hidden}
 <!-- 1. HERO -->
 <section id="hero" class="relative h-screen min-h-[34rem] overflow-hidden bg-paper pt-16">
   <div id="hero-copy" class="relative z-10 flex flex-col items-center text-center px-6 pt-6 md:pt-10">
-    <h1 id="hero-h" class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] max-w-4xl">Membangun Masa Depan Karier &amp; Talenta Bersama Kami.</h1>
-    <p class="hero-sub mt-5 text-xs md:text-sm text-black/60 max-w-xl">Akses ribuan peluang karir profesional bergengsi serta program magang bersertifikat nasional. Dirancang untuk membentuk pemimpin inovatif dan talenta tangguh masa depan.</p>
+    <h1 id="hero-h" class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] max-w-4xl">{{ $hero['baris1'] }}{{ filled($hero['baris2'] ?? null) ? ' ' . strip_tags($hero['baris2']) : '' }}</h1>
+    <p class="hero-sub mt-5 text-xs md:text-sm text-black/60 max-w-xl">{{ $hero['deskripsi'] }}</p>
     <div class="hero-sub mt-5 flex items-center gap-3">
       <a href="#showcase" class="px-6 py-2.5 rounded-full bg-orange-500 text-white text-xs font-medium hover:scale-105 transition">Eksplorasi Semua Program</a>
       <a href="{{ route('lowongan.index') }}" class="px-6 py-2.5 rounded-full text-xs font-medium hover:scale-105 transition">Lihat Lowongan</a>
     </div>
   </div>
 
-  <div id="card-l" class="hero-card absolute overflow-hidden rounded-3xl" style="left:-2vw;bottom:-10vh;width:26vw;height:28vh"><img src="https://picsum.photos/seed/pr1/600/500" alt=""></div>
+  <div id="card-l" class="hero-card absolute overflow-hidden rounded-3xl" style="left:-2vw;bottom:-10vh;width:26vw;height:28vh"><img src="{{ $mediaHome->slice(0,1)->first()?->fotoUrl() ?? $hero['foto'] ?? 'https://picsum.photos/seed/pr1/600/500' }}" alt="Kegiatan Galeri Magang"></div>
   <div id="card-c" class="hero-card absolute overflow-hidden rounded-3xl" style="left:50%;bottom:-10vh;width:34vw;height:34vh">
-    <img src="https://picsum.photos/seed/pr2/1600/1000" alt="">
+    <img src="{{ $hero['foto'] ?? $mediaHome->first()?->fotoUrl() ?? 'https://picsum.photos/seed/pr2/1600/1000' }}" alt="Galeri Magang">
     <div id="hero-cap" class="absolute inset-0 flex items-end p-6 md:p-12 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0">
       <h2 class="text-2xl md:text-5xl font-semibold tracking-tight text-white max-w-xl leading-[1.08]">Satu portal untuk semua peluang karier.</h2>
     </div>
   </div>
-  <div id="card-r" class="hero-card absolute overflow-hidden rounded-3xl" style="right:-3vw;bottom:-10vh;width:28vw;height:30vh"><img src="https://picsum.photos/seed/pr3/600/500" alt=""></div>
+  <div id="card-r" class="hero-card absolute overflow-hidden rounded-3xl" style="right:-3vw;bottom:-10vh;width:28vw;height:30vh"><img src="{{ $mediaHome->slice(1,1)->first()?->fotoUrl() ?? $hero['foto'] ?? 'https://picsum.photos/seed/pr3/600/500' }}" alt="Tim atau kegiatan Galeri Magang"></div>
 </section>
 
 <!-- 5. STATEMENT + FLOATING CARDS -->
 <section class="relative mt-24 min-h-[85vh] px-6 py-28 flex items-center justify-center overflow-hidden">
-  <h2 id="statement" class="relative z-10 text-2xl md:text-4xl font-medium tracking-tight text-center max-w-3xl leading-snug">Akses ribuan peluang karir profesional bergengsi serta program magang bersertifikat nasional, dirancang untuk membentuk pemimpin inovatif dan talenta tangguh masa depan.</h2>
+  <h2 id="statement" class="relative z-10 text-2xl md:text-4xl font-medium tracking-tight text-center max-w-3xl leading-snug">Akses {{ $lowongan->count() + $program->count() }} peluang aktif untuk program magang dan lowongan kerja yang dikelola Galeri Magang.</h2>
   <div class="absolute inset-0 hidden min-[1200px]:block pointer-events-none">
-    <img class="float-card" data-speed="0.4"  style="left:2%;top:6%"   src="https://picsum.photos/seed/fl1/300/400" alt="">
-    <img class="float-card" data-speed="0.8"  style="left:7%;top:38%"  src="https://picsum.photos/seed/fl2/300/400" alt="">
-    <img class="float-card" data-speed="0.3"  style="left:3%;top:68%"  src="https://picsum.photos/seed/fl3/300/400" alt="">
-    <img class="float-card" data-speed="0.7"  style="right:4%;top:14%" src="https://picsum.photos/seed/fl4/300/400" alt="">
-    <img class="float-card" data-speed="0.5"  style="right:8%;top:56%" src="https://picsum.photos/seed/fl5/300/400" alt="">
-    <span class="bubble bg-black text-white" style="left:4%;top:30.5%">98% Konversi</span>
-    <span class="bubble bg-orange-500 text-white" style="right:6%;top:41%">150+ Posisi Aktif</span>
+    @foreach($mediaHome->take(5) as $i => $media)
+      @php
+        $pos = ['left:2%;top:6%', 'left:7%;top:38%', 'left:3%;top:68%', 'right:4%;top:14%', 'right:8%;top:56%'];
+      @endphp
+      <img class="float-card" data-speed="{{ 0.3 + ($i * 0.1) }}" style="{{ $pos[$i] }}" src="{{ $media->fotoUrl() }}" alt="{{ $media->judul ?? 'Galeri Magang' }}">
+    @endforeach
+    <span class="bubble bg-black text-white" style="left:4%;top:30.5%">{{ $mentor }} Mentor</span>
+    <span class="bubble bg-orange-500 text-white" style="right:6%;top:41%">{{ $lowongan->count() + $program->count() }} Peluang Aktif</span>
   </div>
 </section>
 
@@ -169,7 +170,7 @@ body.lock{overflow:hidden}
         Magang,<br><span data-swap="Konversi.|Sertifikasi.|Karier." class="text-black/25 inline-block">Konversi.</span><br>
         <span class="text-orange-600">&amp;</span> <span class="text-orange-300">Non-Konversi</span>
       </h2>
-      <p class="mt-4 text-sm text-black/60 max-w-md">Bangun pengalaman nyata sejak bangku kuliah lewat program magang bersertifikat nasional. Pilih jalur konversi dengan pengakuan SKS resmi atau non-konversi, lengkap dengan uang saku dan lingkungan kerja profesional.</p>
+      <p class="mt-4 text-sm text-black/60 max-w-md">{{ $program->count() > 0 ? $program->count() . ' program magang aktif tersedia.' : 'Program magang bersertifikat tersedia.' }} Bangun pengalaman nyata, dapatkan pendampingan mentor, dan kembangkan kompetensi melalui proyek industri.</p>
       <div class="mt-5 flex flex-wrap gap-2"><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Konversi SKS resmi</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Uang saku bulanan</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Sertifikat nasional</span></div>
     </div>
     <div data-copy="full" style="grid-area:1/1">
@@ -178,7 +179,7 @@ body.lock{overflow:hidden}
         Karier,<br><span data-swap="Full-Time.|Profesional.|Berkembang." class="text-black/25 inline-block">Full-Time.</span><br>
         <span class="text-orange-600">&amp;</span> <span class="text-orange-300">Fresh Graduate</span>
       </h2>
-      <p class="mt-4 text-sm text-black/60 max-w-md">Temukan lowongan kerja full-time dari perusahaan mitra terverifikasi, untuk fresh graduate hingga profesional berpengalaman. Gaji transparan, lokasi jelas, dan jenjang karier yang terstruktur.</p>
+      <p class="mt-4 text-sm text-black/60 max-w-md">{{ $lowongan->count() > 0 ? $lowongan->count() . ' lowongan aktif' : 'Lowongan kerja' }} tersedia{{ $mitra->isNotEmpty() ? ' dari ' . $mitra->count() . ' mitra terdaftar' : '' }}. Temukan posisi profesional dan fresh graduate dengan informasi kesempatan yang transparan.</p>
       <div class="mt-5 flex flex-wrap gap-2"><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Gaji transparan</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Mitra terverifikasi ISO</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Jenjang karier jelas</span></div>
     </div>
   </div>
@@ -241,7 +242,7 @@ body.lock{overflow:hidden}
   <div id="avatars" class="absolute inset-0 grid grid-cols-6 md:grid-cols-9 gap-4 p-4 content-between"></div>
   <div class="relative z-10 text-center bg-paper/85 backdrop-blur px-8 py-8 rounded-3xl rv">
     <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">Siap Melangkah Menuju<br>Babak Baru Perjalanan<br>Karier Anda?</h2>
-    <p class="mt-3 text-xs text-black/60 max-w-sm mx-auto">Bergabunglah dengan ribuan talenta yang telah menemukan ruang bertumbuh dan memberikan kontribusi nyata bagi ekosistem industri Indonesia.</p>
+    <p class="mt-3 text-xs text-black/60 max-w-sm mx-auto">Bergabung bersama {{ $pesertaMagang > 0 ? $pesertaMagang . ' peserta' : 'talenta terbaik' }} yang sedang bertumbuh melalui program dan kontribusi nyata di dunia industri.</p>
     <div class="mt-5 flex justify-center gap-3"><a href="{{ route('register') }}" class="px-5 py-2 rounded-full bg-orange-500 text-white text-xs font-medium">Daftar Sekarang</a><a href="{{ route('lowongan.index') }}" class="px-5 py-2 rounded-full bg-black text-white text-xs font-medium">Jelajahi Posisi</a></div>
   </div>
 </section>
@@ -251,14 +252,13 @@ body.lock{overflow:hidden}
 <!-- 11. FOOTER: area foto putih (foto semua), bagian hitam full lebar tanpa lengkungan -->
 <footer class="bg-paper">
   <div id="ft-top" class="relative z-0 h-[15rem] overflow-hidden bg-paper">
-    <div class="ft-item polaroid" data-rot="-5" style="left:1%;bottom:-1.5rem;width:9.5rem;height:11rem"><img src="https://picsum.photos/seed/ft1/500/560" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="3" style="left:12.5%;bottom:-.5rem;width:10rem;height:12.5rem"><img src="https://picsum.photos/seed/ft2/500/640" alt=""></div>
-    <div class="ft-item polaroid" data-rot="-2" style="left:36%;bottom:-1.5rem;width:10.5rem;height:10.5rem"><img src="https://picsum.photos/seed/ft6/560/520" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="4" style="left:25%;bottom:-2rem;width:9.5rem;height:10.5rem"><img src="https://picsum.photos/seed/ft7/500/560" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="-3" style="left:48%;bottom:-.5rem;width:10rem;height:12.5rem"><img src="https://picsum.photos/seed/ft8/500/640" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="3" style="left:60%;bottom:-1.5rem;width:10.5rem;height:10.5rem"><img src="https://picsum.photos/seed/ft3/520/520" alt=""></div>
-    <div class="ft-item polaroid" data-rot="-4" style="left:71%;bottom:-.5rem;width:10rem;height:12.5rem"><img src="https://picsum.photos/seed/ft4/500/640" alt=""></div>
-    <div class="ft-item polaroid hidden md:block" data-rot="5" style="left:85%;bottom:-1.5rem;width:9.5rem;height:11rem"><img src="https://picsum.photos/seed/ft5/500/560" alt=""></div>
+    @forelse($mediaHome->take(8) as $i => $media)
+      <div class="ft-item polaroid {{ $i % 2 === 1 ? 'hidden md:block' : '' }}" data-rot="{{ ($i % 2 ? 3 : -3) + ($i % 3) }}" style="left:{{ 1 + ($i * 12) }}%;bottom:{{ $i % 3 === 0 ? '-1.5rem' : '-.5rem' }};width:{{ 9.5 + ($i % 3) }}rem;height:{{ 10.5 + ($i % 2) }}rem"><img src="{{ $media->fotoUrl() }}" alt="{{ $media->judul ?? 'Galeri Magang' }}"></div>
+    @empty
+      @if($hero['foto'])
+        <div class="ft-item polaroid" data-rot="-3" style="left:36%;bottom:-1.5rem;width:10.5rem;height:10.5rem"><img src="{{ $hero['foto'] }}" alt="Galeri Magang"></div>
+      @endif
+    @endforelse
   </div>
 
   <div class="relative z-10 bg-[#161616] text-white">
@@ -268,12 +268,12 @@ body.lock{overflow:hidden}
         <p class="text-sm font-semibold leading-snug tracking-tight">Pilih. Kirim. Seleksi. <span class="text-white/45">Berkarya.</span></p>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-5 text-xs">
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">NAVIGASI CEPAT</p><ul class="space-y-1.5"><li><a href="#" class="ft-link">Tentang KarierHub</a></li><li><a href="#" class="ft-link">Pusat Akun Kandidat</a></li><li><a href="#" class="ft-link">Panduan Seleksi &amp; Asesmen</a></li><li><a href="#" class="ft-link">Kebijakan Privasi</a></li></ul></div>
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">PELUANG KARIR</p><ul class="space-y-1.5"><li><a href="#" class="ft-link">Lowongan Kerja Profesional</a></li><li><a href="#" class="ft-link">Program Magang Bersertifikat</a></li><li><a href="#" class="ft-link">Eksplorasi Perusahaan Mitra</a></li><li><a href="#" class="ft-link">Jalur Fresh Graduate</a></li></ul></div>
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">HUBUNGI KAMI</p><ul class="space-y-1.5"><li><a href="#" class="ft-link">karir@karierhub.co.id</a></li><li><a href="#" class="ft-link">+62 (021) 5088-7200</a></li><li><a href="#" class="ft-link">Helpdesk Talenta</a></li><li><a href="#" class="ft-link">Kirim Email</a></li></ul></div>
+        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">NAVIGASI CEPAT</p><ul class="space-y-1.5"><li><a href="{{ route('tentang') }}" class="ft-link">Tentang Galeri Magang</a></li><li><a href="{{ route('pelamar.dashboard') }}" class="ft-link">Pusat Akun Kandidat</a></li><li><a href="{{ route('bantuan') }}" class="ft-link">Bantuan &amp; Panduan</a></li><li><a href="{{ route('tentang') }}#mitra" class="ft-link">Mitra Kami</a></li></ul></div>
+        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">PELUANG KARIR</p><ul class="space-y-1.5"><li><a href="{{ route('lowongan.index') }}" class="ft-link">Lowongan Kerja Profesional</a></li><li><a href="{{ route('program.index') }}" class="ft-link">Program Magang Bersertifikat</a></li><li><a href="{{ route('tentang') }}#mitra" class="ft-link">Eksplorasi Mitra</a></li><li><a href="{{ route('tentang.tim') }}" class="ft-link">Kenali Tim &amp; Mentor</a></li></ul></div>
+        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">HUBUNGI KAMI</p><ul class="space-y-1.5"><li><a href="{{ route('bantuan') }}" class="ft-link">Pusat Bantuan</a></li><li><a href="{{ route('tentang') }}" class="ft-link">Tentang Galeri Magang</a></li><li><a href="{{ route('lowongan.index') }}" class="ft-link">Jelajahi Lowongan</a></li><li><a href="{{ route('tentang') }}#mitra" class="ft-link">Mitra &amp; Kemitraan</a></li></ul></div>
       </div>
       <div class="md:col-span-2 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/40">
-        <span>© 2024 KarierHub Nusantara. Seluruh hak cipta dilindungi.</span>
+        <span>© {{ date('Y') }} Galeri Magang. Seluruh hak cipta dilindungi.</span>
         <a href="#" class="ft-link !text-white/40 hover:!text-orange-400">Kembali ke atas ↑</a>
       </div>
     </div>
@@ -309,7 +309,7 @@ gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=120
   .to('#card-l', { xPercent: -130, ease: 'none', duration: .8 }, 0)
   .to('#card-r', { xPercent: 130, ease: 'none', duration: .8 }, 0)
   .to('#card-c', { width: () => innerWidth - 32, height: () => innerHeight - 80, bottom: 16, borderRadius: 28, ease: 'none', duration: 1 }, 0)
-  .to('#hero-cap', { opacity: 1, ease: 'none', duration: .35 }, .65);
+  .to('#hero-cap', { opacity: 1, ease:
 
 /* animasi masuk hero */
 const heroIntro = () => gsap.timeline({ defaults: { ease: 'power3.out' } })
@@ -370,11 +370,11 @@ picks.forEach(b => {
 choose('intern', true);
 
 /* 7. Avatar komunitas (otomatis, ganti seed/jumlah sesuka hati) */
-const av = $('#avatars')[0];
+const avatarSources = @json($tim->map(fn ($p) => $p->fotoUrl())->filter()->values());
 for (let i = 1; i <= 27; i++) {
   const im = document.createElement('img');
   im.className = 'avatar'; im.alt = ''; im.loading = 'lazy';
-  im.src = `https://picsum.photos/seed/av${i}/120/120`;
+  im.src = avatarSources.length ? avatarSources[(i - 1) % avatarSources.length] : 'https://picsum.photos/seed/av' + i + '/120/120';
   im.dataset.speed = (0.1 + (i % 5) * 0.12).toFixed(2);
   av.appendChild(im);
   gsap.to(im, { y: -parseFloat(im.dataset.speed) * 160, ease: 'none',

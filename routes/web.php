@@ -6,6 +6,7 @@ use App\Http\Controllers\TentangController;
 use App\Http\Controllers\LowonganController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\BantuanController;
+use App\Http\Controllers\ReviewAlumniController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -38,11 +39,19 @@ use App\Http\Middleware\CatatAktivitas;
 // 1. RUTE PUBLIK
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Halaman Tentang (isi dikelola admin di Admin > Konten Website, tabel profil_perusahaan)
+// Halaman Tentang (isi dikelola admin di Admin > Konten Website, tabel profil_perusahaan;
+// galeri foto, kegiatan, mitra, mentor, fun fact & review alumni dikelola di Admin > Konten Galeri Magang)
+//   /tentang           -> Galeri Magang  (dulu: Perusahaan)
+//   /tentang/tim       -> Tim Kepompong  (+ daftar mentor dari program magang)
+//   /tentang/kegiatan  -> dialihkan ke bagian #kegiatan di /tentang
 Route::get('/tentang', [TentangController::class, 'perusahaan'])->name('tentang');
 Route::get('/tentang/tim', [TentangController::class, 'tim'])->name('tentang.tim');
 
-// Legalitas & cabang kini menjadi bagian halaman /tentang (tidak ada method terpisah di controller).
+// Kegiatan kini menjadi bagian halaman /tentang. Nama route lama dipertahankan sebagai pengalihan
+// supaya link di navbar/footer tidak error.
+Route::get('/tentang/kegiatan', fn () => redirect(route('tentang') . '#kegiatan'))->name('tentang.kegiatan');
+
+// Legalitas & lokasi kini menjadi bagian halaman /tentang (tidak ada method terpisah di controller).
 // Nama route lama dipertahankan sebagai pengalihan, supaya link di navbar/footer tidak error.
 Route::get('/tentang/legalitas', fn () => redirect(route('tentang') . '#legalitas'))->name('tentang.legalitas');
 Route::get('/tentang/cabang', fn () => redirect(route('tentang') . '#cabang'))->name('tentang.cabang');
@@ -51,16 +60,27 @@ Route::get('/tentang/cabang', fn () => redirect(route('tentang') . '#cabang'))->
 Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan.index');
 Route::get('/lowongan/{id}', [LowonganController::class, 'show'])->whereNumber('id')->name('lowongan.show');
 
-// Lowongan kerja: melamar wajib login.
+// Lowongan kerja: melamar wajib login & email terverifikasi.
 // Guest yang klik "Lamar" dilempar ke login, lalu kembali ke form (lihat catatan intended() di LoginController).
 // Cek role pelamar & kelengkapan profil ditangani LowonganController agar pesannya ramah.
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/lowongan/{id}/lamar', [PelamarLowonganController::class, 'apply'])
-    ->whereNumber('id')
-    ->name('lowongan.apply');
+        ->whereNumber('id')
+        ->name('lowongan.apply');
     Route::post('/lowongan/{id}/lamar', [PelamarLowonganController::class, 'store'])
-    ->whereNumber('id')
-    ->name('lowongan.store');
+        ->whereNumber('id')
+        ->name('lowongan.store');
+
+    Route::patch('/notifikasi/{id}/dibaca', function (string $id) {
+        $notif = auth()->user()->notifications()->whereKey($id)->firstOrFail();
+        $notif->markAsRead();
+        return back();
+    })->name('notifikasi.dibaca');
+
+    Route::patch('/notifikasi/dibaca-semua', function () {
+        auth()->user()->unreadNotifications->markAsRead();
+        return back();
+    })->name('notifikasi.dibaca-semua');
 });
 
 Route::get('/internship', [ProgramController::class, 'index'])
@@ -110,13 +130,12 @@ Route::post('/email/verification-notification', [
 ])
     ->middleware('throttle:6,1')
     ->name('verification.send');
-    
+
 // Logout (Auth Only)
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
 // 3. RUTE ROLE: ADMIN / HR
 // Semua rute admin digabung & dikunci role:admin_hr.
-// (Sebelumnya grup lowongan & pelamar hanya memakai 'auth', sehingga akun pelamar bisa membukanya.)
 Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:admin_hr'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -138,13 +157,17 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:admin_hr'])->pre
         ->whereNumber('id')
         ->name('lowongan.update');
 
-    // Daftar pelamar & seleksi
     // Kelola konten website (halaman Tentang). {tipe} dibatasi ke jenis konten yang dikenal.
+    //   Galeri Magang : hero, profil, visi, misi, nilai, tonggak, legalitas, cabang
+    //   Tim Kepompong : hero, tim, mentor (profil tambahan; daftar mentor otomatis dari program magang)
+    //   Kegiatan      : hero, kegiatan   (halaman kegiatan sudah dialihkan ke /tentang#kegiatan)
     // Nama route: admin.konten.index | daftar | create | store | edit | update | destroy
     Route::prefix('konten')->name('konten.')->controller(AdminKontenController::class)->group(function () {
-        $tipe = 'hero|profil|visi|misi|nilai|tonggak|legalitas|cabang|tim';
+        $tipe = 'hero|profil|visi|misi|nilai|tonggak|legalitas|cabang|tim|mentor|kegiatan|fakta|mitra';
 
         Route::get('/', 'index')->name('index');
+        Route::post('/logo', 'logo')->name('logo.update');
+        Route::delete('/logo', 'hapusLogo')->name('logo.destroy');
         Route::get('/{tipe}', 'daftar')->where('tipe', $tipe)->name('daftar');
         Route::get('/{tipe}/tambah', 'create')->where('tipe', $tipe)->name('create');
         Route::post('/{tipe}', 'store')->where('tipe', $tipe)->name('store');
@@ -153,22 +176,22 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:admin_hr'])->pre
         Route::delete('/{tipe}/{id}', 'destroy')->where(['tipe' => $tipe, 'id' => '[0-9]+'])->name('destroy');
     });
 
-    // Seleksi pelamar
-Route::get('/pelamar', [SeleksiController::class, 'index'])
-    ->name('pelamar.index');
+    // Daftar pelamar & seleksi
+    Route::get('/pelamar', [SeleksiController::class, 'index'])
+        ->name('pelamar.index');
 
-Route::get('/pelamar/{id}', [SeleksiController::class, 'show'])
-    ->whereNumber('id')
-    ->name('pelamar.show');
+    Route::get('/pelamar/{id}', [SeleksiController::class, 'show'])
+        ->whereNumber('id')
+        ->name('pelamar.show');
 
-// Lihat CV profil pelamar
-Route::get('/pelamar/{id}/cv', [SeleksiController::class, 'lihatCv'])
-    ->whereNumber('id')
-    ->name('pelamar.cv');
+    // Lihat CV profil pelamar
+    Route::get('/pelamar/{id}/cv', [SeleksiController::class, 'lihatCv'])
+        ->whereNumber('id')
+        ->name('pelamar.cv');
 
-Route::patch('/pelamar/{id}/status', [SeleksiController::class, 'updateStatus'])
-    ->whereNumber('id')
-    ->name('pelamar.status');
+    Route::patch('/pelamar/{id}/status', [SeleksiController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->name('pelamar.status');
 
     // Jadwal interview (menggantikan SeleksiController@simpanJadwal; nama route admin.pelamar.jadwal tetap sama)
     Route::post('/pelamar/{id}/jadwal', [AdminJadwalController::class, 'simpanUntukLamaran'])->whereNumber('id')->name('pelamar.jadwal');
@@ -177,33 +200,30 @@ Route::patch('/pelamar/{id}/status', [SeleksiController::class, 'updateStatus'])
     Route::patch('/jadwal/{id}/status', [AdminJadwalController::class, 'updateStatus'])->whereNumber('id')->name('jadwal.status');
     Route::delete('/jadwal/{id}', [AdminJadwalController::class, 'destroy'])->whereNumber('id')->name('jadwal.destroy');
 
-    Route::get(
-    '/pelamar/{id}/loa-magang',
-    [SuratPenerimaanMagangController::class, 'form']
-)->name('pelamar.loa.form');
+    // Surat penerimaan (LOA) magang
+    Route::get('/pelamar/{id}/loa-magang', [SuratPenerimaanMagangController::class, 'form'])
+        ->name('pelamar.loa.form');
 
-Route::post(
-    '/pelamar/{id}/loa-magang',
-    [SuratPenerimaanMagangController::class, 'terbitkan']
-)->name('pelamar.loa.terbitkan');
+    Route::post('/pelamar/{id}/loa-magang', [SuratPenerimaanMagangController::class, 'terbitkan'])
+        ->name('pelamar.loa.terbitkan');
 
-// Sertifikat Magang
-Route::post('/pelamar/{id}/sertifikat', [SertifikatMagangController::class, 'store'])
-    ->name('sertifikat.store');
+    // Sertifikat Magang
+    Route::post('/pelamar/{id}/sertifikat', [SertifikatMagangController::class, 'store'])
+        ->name('sertifikat.store');
 
-Route::get('/sertifikat/{id}/download', [SertifikatMagangController::class, 'download'])
-    ->name('sertifikat.download');
+    Route::get('/sertifikat/{id}/download', [SertifikatMagangController::class, 'download'])
+        ->name('sertifikat.download');
 
     // Log aktivitas (hanya-baca, khusus admin)
     Route::get('/log-aktivitas', [LogAktivitasController::class, 'index'])
-    ->name('log');
+        ->name('log');
 
     // Ekspor log aktivitas
-Route::get('/log-aktivitas/export/excel', [LogAktivitasController::class, 'exportExcel'])
-    ->name('log.export.excel');
+    Route::get('/log-aktivitas/export/excel', [LogAktivitasController::class, 'exportExcel'])
+        ->name('log.export.excel');
 
-Route::get('/log-aktivitas/export/pdf', [LogAktivitasController::class, 'exportPdf'])
-    ->name('log.export.pdf');
+    Route::get('/log-aktivitas/export/pdf', [LogAktivitasController::class, 'exportPdf'])
+        ->name('log.export.pdf');
 
     // Kelola Admin (tambah, ubah, hapus akun admin)
     Route::get('/admin', [KelolaAdminController::class, 'index'])->name('admin.index');
@@ -241,21 +261,27 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pimpinan'])
 
         Route::put('/profil/password', [PimpinanProfilController::class, 'updatePassword'])
             ->name('profil.password');
-});
+    });
 
 // 5. RUTE ROLE: PELAMAR
 Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pelamar'])->group(function () {
     Route::get('/dashboard', [PelamarDashboardController::class, 'index'])->name('pelamar.dashboard');
 
+    // Review alumni di halaman /tentang. Hanya akun pelamar yang sudah punya sertifikat magang
+    // (alumni) yang lolos; pengecekannya di ReviewAlumniController.
+    Route::post('/review-alumni', [ReviewAlumniController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('tentang.review.store');
+
     // Pengaturan Akun Pelamar
-Route::get('/pengaturan-akun', [PelamarProfilController::class, 'pengaturanAkun'])
-    ->name('pelamar.profil.pengaturan-akun');
+    Route::get('/pengaturan-akun', [PelamarProfilController::class, 'pengaturanAkun'])
+        ->name('pelamar.profil.pengaturan-akun');
 
-Route::put('/pengaturan-akun/email', [PelamarProfilController::class, 'updateEmail'])
-    ->name('pelamar.profil.pengaturan-akun.email');
+    Route::put('/pengaturan-akun/email', [PelamarProfilController::class, 'updateEmail'])
+        ->name('pelamar.profil.pengaturan-akun.email');
 
-Route::put('/pengaturan-akun/password', [PelamarProfilController::class, 'updatePassword'])
-    ->name('pelamar.profil.pengaturan-akun.password');
+    Route::put('/pengaturan-akun/password', [PelamarProfilController::class, 'updatePassword'])
+        ->name('pelamar.profil.pengaturan-akun.password');
 
     // Pendaftaran program magang
     Route::get('/lamaran/create', [PelamarProgramController::class, 'create'])
@@ -264,10 +290,8 @@ Route::put('/pengaturan-akun/password', [PelamarProfilController::class, 'update
     Route::post('/lamaran', [PelamarProgramController::class, 'store'])
         ->name('pelamar.lamaran.store');
 
-
     Route::prefix('profil')->group(function () {
         // Data diri & profil (index.blade.php) -> URL: /profil
-        // (Route /profil ganda di luar grup sudah dihapus; nama 'pelamar.profil' tetap sama.)
         Route::get('/', [PelamarProfilController::class, 'show'])->name('pelamar.profil');
         Route::put('/', [PelamarProfilController::class, 'update'])->name('pelamar.profil.update');
 
@@ -298,15 +322,15 @@ Route::put('/pengaturan-akun/password', [PelamarProfilController::class, 'update
         Route::post('/cv/terapkan', [CvController::class, 'terapkan'])->name('pelamar.profil.cv.terapkan');
 
         // Riwayat Lamaran
-Route::get('/lamaran', [PelamarLamaranController::class, 'index'])
-    ->name('pelamar.profil.lamaran');
+        Route::get('/lamaran', [PelamarLamaranController::class, 'index'])
+            ->name('pelamar.profil.lamaran');
 
-Route::get('/lamaran/{id}', [PelamarLamaranController::class, 'show'])
-    ->whereNumber('id')
-    ->name('pelamar.profil.lamaran.show');
+        Route::get('/lamaran/{id}', [PelamarLamaranController::class, 'show'])
+            ->whereNumber('id')
+            ->name('pelamar.profil.lamaran.show');
 
-    Route::get('/lamaran/{id}/sertifikat/download', [PelamarLamaranController::class, 'downloadSertifikat'])
-    ->whereNumber('id')
-    ->name('pelamar.profil.lamaran.sertifikat.download');
+        Route::get('/lamaran/{id}/sertifikat/download', [PelamarLamaranController::class, 'downloadSertifikat'])
+            ->whereNumber('id')
+            ->name('pelamar.profil.lamaran.sertifikat.download');
     });
 });

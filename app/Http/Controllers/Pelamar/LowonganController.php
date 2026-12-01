@@ -7,6 +7,7 @@ use App\Models\BerkasLamaran;
 use App\Models\Lamaran;
 use App\Models\LowonganKerja;
 use App\Models\ProfilPelamar;
+use App\Services\NotifikasiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -187,6 +188,21 @@ $lowongan->setAttribute(
                         'hash_sha256'    => hash_file('sha256', $file->getRealPath()),
                     ]);
                 }
+
+                app(NotifikasiService::class)->untukAdmin(
+                    'Lamaran kerja baru',
+                    ($user->name ?? 'Pelamar') . ' melamar posisi ' . ($lowongan->judul ?? 'Lowongan Kerja') . '.',
+                    'lamaran',
+                    route('admin.pelamar.index')
+                );
+
+                app(NotifikasiService::class)->untukPelamar(
+                    $user,
+                    'Lamaran berhasil dikirim',
+                    'Lamaran untuk "' . ($lowongan->judul ?? 'lowongan') . '" telah masuk dan menunggu proses seleksi.',
+                    'lamaran',
+                    route('pelamar.profil.lamaran')
+                );
             });
         } catch (\Throwable $e) {
             // Transaksi gagal -> hapus file yang sempat tersimpan
