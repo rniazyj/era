@@ -252,7 +252,7 @@
 
     {{-- Fakultas --}}
     <div>
-        <label class="text-xs font-semibold">Fakultas *</label>
+        <label class="text-xs font-semibold">Fakultas<label class="text-zinc-500 text-xs font-semibold">  (SMA/SMK tidak perlu mengisi)</label></label>
         <input type="text"
                name="anggota[0][fakultas]"
                value="{{ old('anggota.0.fakultas', $pendidikanUtama->fakultas ?? '') }}"
@@ -263,7 +263,7 @@
 
     {{-- Program studi --}}
     <div>
-        <label class="text-xs font-semibold">Program studi *</label>
+        <label class="text-xs font-semibold">Program studi / Jurusan *</label>
         <input type="text"
                name="anggota[0][program_studi]"
                value="{{ old('anggota.0.program_studi', $pendidikanUtama->jurusan ?? '') }}"
@@ -437,7 +437,7 @@
                 </div>
 
                 <div>
-                    <label class="text-xs font-semibold">Fakultas *</label>
+                    <label class="text-xs font-semibold">Fakultas<label class="text-zinc-500 text-xs font-semibold">  (SMA/SMK tidak perlu mengisi)</label></label>
                     <input type="text"
                            name="anggota[__INDEX__][fakultas]"
                            required
@@ -446,7 +446,7 @@
                 </div>
 
                 <div>
-                    <label class="text-xs font-semibold">Program studi *</label>
+                    <label class="text-xs font-semibold">Program studi / Jurusan *</label>
                     <input type="text"
                            name="anggota[__INDEX__][program_studi]"
                            required

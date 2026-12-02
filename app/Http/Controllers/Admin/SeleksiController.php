@@ -56,25 +56,30 @@ class SeleksiController extends Controller
             'jadwal',
             'surat',
             'sertifikat',
+            'anggotaTim.berkas.persyaratan',
         ])->findOrFail($id);
 
         $profil = $lamaran->pelamar?->profilPelamar;
         $cv = $profil?->cv;
+        $anggotaTim = $lamaran->anggotaTim
+    ->sortByDesc('is_ketua')
+    ->values();
 
-                // ---------- SERTIFIKAT MAGANG ----------
-        $sertifikat = $lamaran->sertifikat;
+                
+// ---------- SERTIFIKAT MAGANG ----------
+$sertifikat = $lamaran->sertifikat;
 
-        $tanggalSelesaiMagang = $lamaran->tgl_selesai_magang
-            ?? $lamaran->program?->tgl_selesai;
+$tanggalSelesaiMagang = $lamaran->tgl_selesai_magang
+    ?? $lamaran->program?->tgl_selesai;
 
-        $sertifikatBisaDiterbitkan =
-            $lamaran->id_program !== null
-            && $lamaran->status_lamaran === 'diterima'
-            && $tanggalSelesaiMagang !== null
-            && Carbon::parse($tanggalSelesaiMagang)
-                ->startOfDay()
-                ->lte(now()->startOfDay())
-            && $sertifikat === null;
+$sertifikatBisaDiterbitkan =
+    $lamaran->id_program !== null
+    && $lamaran->status_lamaran === 'diterima'
+    && $tanggalSelesaiMagang !== null
+    && Carbon::parse($tanggalSelesaiMagang)
+        ->startOfDay()
+        ->lte(now()->startOfDay())
+    && $sertifikat->isEmpty();
 
         // Riwayat pendidikan dari CV
         $idCv     = $profil?->cv?->id_cv;
@@ -82,13 +87,26 @@ class SeleksiController extends Controller
             ? DataAkademik::where('id_cv', $idCv)->orderByDesc('tahun_masuk')->get()
             : collect();
 
-        // Cocokkan persyaratan berkas dengan berkas yang sudah diunggah
-        $sumber  = $lamaran->id_program ? $lamaran->program : $lamaran->lowongan;
-        $syarat  = $sumber?->persyaratan ?? collect();
-        $berkas  = $lamaran->berkas;
+        
+// ---------- GABUNGKAN BERKAS LAMARAN KERJA DAN MAGANG ----------
 
-        // ---------- CEK INTEGRITAS BERKAS SHA-256 ----------
-$hasilIntegritas = $berkas->mapWithKeys(function ($b) {
+// Berkas kerja: langsung terhubung ke lamaran (id_anggota NULL).
+$berkasKerja = $lamaran->berkas
+    ->whereNull('id_anggota');
+
+// Berkas magang: terhubung ke masing-masing anggota tim.
+$berkasMagang = $anggotaTim->flatMap(
+    fn ($anggota) => $anggota->berkas
+);
+
+// Gabungkan keduanya tanpa mengambil berkas yang sama dua kali.
+$berkasLamaran = $berkasKerja
+    ->concat($berkasMagang)
+    ->unique('id_berkas')
+    ->values();
+
+// ---------- CEK INTEGRITAS BERKAS SHA-256 ----------
+$hasilIntegritas = $berkasLamaran->mapWithKeys(function ($b) {
 
     // Hash belum tersedia (berkas lama)
     if (empty($b->hash_sha256)) {
@@ -117,28 +135,18 @@ $hasilIntegritas = $berkas->mapWithKeys(function ($b) {
     ];
 });
 
-        $daftarBerkas = $syarat->map(fn ($s) => [
-            'syarat' => $s,
-            'berkas' => $berkas->firstWhere('id_persyaratan', $s->id_persyaratan),
-        ]);
-
-        // Berkas yang diunggah tapi tidak terkait persyaratan tertentu
-        $berkasLain = $berkas->filter(
-            fn ($b) => empty($b->id_persyaratan) || ! $syarat->contains('id_persyaratan', $b->id_persyaratan)
-        );
-
         return view('admin.seleksi.show', [
             'lamaran'      => $lamaran,
             'profil'       => $profil,
             'cv'           => $cv,
             'akademik'     => $akademik,
-            'daftarBerkas' => $daftarBerkas,
             'hasilIntegritas' => $hasilIntegritas,
-            'berkasLain'   => $berkasLain,
+            'berkasLamaran' => $berkasLamaran,
             'jadwal'       => $lamaran->jadwal,
             'sertifikat' => $sertifikat,
 'sertifikatBisaDiterbitkan' => $sertifikatBisaDiterbitkan,
 'tanggalSelesaiMagang' => $tanggalSelesaiMagang,
+'anggotaTim' => $anggotaTim,
         ]);
     }
 

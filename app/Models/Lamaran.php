@@ -84,7 +84,7 @@ class Lamaran extends Model
 
     public function sertifikat()
 {
-    return $this->hasOne(
+    return $this->hasMany(
         SertifikatMagang::class,
         'id_lamaran',
         'id_lamaran'

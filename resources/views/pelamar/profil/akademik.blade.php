@@ -27,7 +27,34 @@
       <div class="item-top">
         <div style="min-width:0">
           <h4>{{ $row->institusi }}</h4>
-          <div class="sub">{{ $row->jenjang }}{{ filled($row->jurusan) ? ' · ' . $row->jurusan : '' }}{{ filled($row->ipk) ? ' · IPK ' . number_format((float) $row->ipk, 2) : '' }}</div>
+          <div class="sub">
+    {{ $row->jenjang }}
+    {{ filled($row->jurusan) ? ' · ' . $row->jurusan : '' }}
+    {{ filled($row->ipk) ? ' · IPK/Nilai ' . number_format((float) $row->ipk, 2) : '' }}
+</div>
+
+<form method="POST"
+      action="{{ route('pelamar.profil.akademik.utama', $row->id_akademik) }}"
+      style="margin-top:10px">
+    @csrf
+    @method('PATCH')
+
+    <input type="hidden" name="is_utama" value="0">
+
+    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+        <input
+            type="checkbox"
+            name="is_utama"
+            value="1"
+            @checked($row->is_utama)
+            onchange="this.form.submit()"
+        >
+
+        <span style="font-size:13px;font-weight:600">
+            Jadikan Pendidikan Utama
+        </span>
+    </label>
+</form>
           <div class="meta">{{ $periode }}</div>
           @if(filled($row->deskripsi)) <div class="desc">{{ $row->deskripsi }}</div> @endif
         </div>

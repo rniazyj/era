@@ -234,6 +234,102 @@
               @endif
             </section>
 
+{{-- ANGGOTA TIM PELAMAR --}}
+@if($anggotaTim->where('is_ketua', false)->isNotEmpty())
+    <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-5">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-black/5">
+            <div>
+                <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase">
+                    Anggota Tim Pelamar
+                </h3>
+                <p class="text-[11px] text-zinc-400 mt-1">
+                    Informasi ketua dan anggota yang mendaftar secara berkelompok.
+                </p>
+            </div>
+
+            <span class="self-start px-3 py-1 rounded-full bg-orange-50 text-ewforange text-[10px] font-bold">
+                {{ $anggotaTim->count() }} Orang
+            </span>
+        </div>
+
+        <div class="space-y-3">
+            @foreach($anggotaTim as $anggota)
+                <div class="rounded-2xl bg-paper border border-black/5 p-4 space-y-3">
+
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-bold text-zinc-900 break-words">
+                                {{ $anggota->nama ?? '-' }}
+                            </p>
+                            <p class="text-[11px] text-zinc-400">
+                                {{ $anggota->email ?? '-' }}
+                            </p>
+                        </div>
+
+                        @if($anggota->is_ketua)
+                            <span class="self-start px-2.5 py-1 rounded-full bg-orange-50 text-ewforange text-[10px] font-bold">
+                                Ketua Tim
+                            </span>
+                        @else
+                            <span class="self-start px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 text-[10px] font-semibold">
+                                Anggota Tim
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs">
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-zinc-400">No. Telepon</p>
+                            <p class="mt-1 font-semibold text-zinc-800 break-words">
+                                {{ $anggota->no_telepon ?: '-' }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-zinc-400">NPM</p>
+                            <p class="mt-1 font-semibold text-zinc-800 break-words">
+                                {{ $anggota->npm ?: '-' }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-zinc-400">Institusi</p>
+                            <p class="mt-1 font-semibold text-zinc-800 break-words">
+                                {{ $anggota->institusi ?: '-' }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-zinc-400">Fakultas</p>
+                            <p class="mt-1 font-semibold text-zinc-800 break-words">
+                                {{ $anggota->fakultas ?: '-' }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-zinc-400">Program Studi</p>
+                            <p class="mt-1 font-semibold text-zinc-800 break-words">
+                                {{ $anggota->program_studi ?: '-' }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-semibold text-zinc-400">Jenjang</p>
+                            <p class="mt-1 font-semibold text-zinc-800 break-words">
+                                {{ $anggota->jenjang ?: '-' }}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+@endif
+
+
             <!-- RIWAYAT PENDIDIKAN (CV) -->
             <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-4">
               <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase pb-3 border-b border-black/5">Riwayat Pendidikan (CV)</h3>
@@ -248,7 +344,7 @@
                   </div>
                   <p class="text-zinc-600 mt-0.5">
                     {{ $a->jenjang }}@if(filled($a->jurusan)) · {{ $a->jurusan }}@endif
-                    @if(filled($a->ipk)) · IPK {{ number_format((float) $a->ipk, 2) }}@endif
+                    @if(filled($a->ipk)) · IPK / Nilai {{ number_format((float) $a->ipk, 2) }}@endif
                   </p>
                   @if(filled($a->deskripsi))
                     <p class="text-zinc-500 mt-2 whitespace-pre-line break-words">{{ $a->deskripsi }}</p>
@@ -332,147 +428,130 @@
     </div>
 </div>
 
-            <!-- BERKAS PERSYARATAN -->
-            <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-4">
-              <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase pb-3 border-b border-black/5">Berkas Persyaratan</h3>
+            
 
-              @foreach($daftarBerkas as $row)
-                @php
-                  $s = $row['syarat'];
-                  $b = $row['berkas'];
-                @endphp
-                <div class="rounded-2xl bg-paper border border-black/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-ewforange flex items-center justify-center text-base shrink-0">📄</div>
-                    <div class="min-w-0">
-                      <p class="text-xs font-bold text-zinc-900 break-words">
-                        {{ $s->nama_berkas }}
-                        @if($s->wajib)<span class="text-rose-500">*</span>@endif
-                      </p>
-                      @if($b)
-                        <p class="text-[11px] text-green-600 font-semibold truncate" title="{{ $b->nama_file }}">✔ {{ $b->nama_file }}</p>
-                      @else
-                        <p class="text-[11px] text-zinc-400">Format {{ strtoupper($s->format_file) }}</p>
-                      @endif
-                    </div>
-                  </div>
+{{-- BERKAS LAMARAN --}}
+<section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-4">
 
-                  @if($b)
-    <div class="flex items-center gap-2 shrink-0 flex-wrap">
-
-        {{-- Tombol membuka dokumen --}}
-        @if(filled($b->path_file) && \Illuminate\Support\Facades\Storage::disk('public')->exists($b->path_file))
-            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($b->path_file) }}"
-               target="_blank"
-               rel="noopener"
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-ewforange hover:bg-orange-100 text-[10px] font-bold transition">
-
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                    stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                </svg>
-
-                Lihat Dokumen
-            </a>
-        @else
-            <span class="text-[10px] text-rose-500 font-semibold">
-                File tidak ditemukan
-            </span>
-        @endif
-
-        {{-- Status verifikasi --}}
-        <span class="px-2.5 py-1 rounded-full font-semibold text-[10px] capitalize {{ $verifClass($b->status_verifikasi) }}">
-            {{ $b->status_verifikasi }}
-        </span>
-
-        {{-- Status integritas SHA-256 --}}
-@php
-    $integritas = $hasilIntegritas[$b->id_berkas] ?? 'gagal_diperiksa';
-@endphp
-
-<span class="px-2.5 py-1 rounded-full font-semibold text-[10px]
-    {{ $integritas === 'sesuai' ? 'bg-emerald-50 text-emerald-600' :
-       ($integritas === 'tidak sesuai' || $integritas === 'file_tidak_ditemukan' ? 'bg-rose-50 text-rose-500' : 'bg-amber-50 text-amber-600') }}">
-    {{ match($integritas) {
-        'sesuai' => '✓ Integritas cocok',
-        'tidak sesuai' => '⚠ Hash tidak cocok',
-        'hash_tidak_tersedia' => 'Hash belum tersedia',
-        'file_tidak_ditemukan' => 'File tidak ditemukan',
-        'gagal_diperiksa' => 'Gagal diperiksa',
-        default => 'Gagal diperiksa'
-    } }}
-</span>
+    <div class="pb-3 border-b border-black/5">
+        <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase">
+            Berkas Lamaran
+        </h3>
+        <p class="text-[11px] text-zinc-400 mt-1">
+            Dokumen persyaratan yang diunggah oleh pelamar.
+        </p>
     </div>
-@else
-                    <span class="self-start sm:self-auto shrink-0 px-2.5 py-1 rounded-full font-semibold text-[10px] {{ $s->wajib ? 'bg-rose-50 text-rose-500' : 'bg-zinc-100 text-zinc-500' }}">
-                      {{ $s->wajib ? 'Belum diunggah' : 'Opsional' }}
-                    </span>
-                  @endif
+
+    @forelse($berkasLamaran as $b)
+
+        <div class="rounded-xl bg-paper border border-black/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+            <div class="flex items-center gap-3.5 min-w-0">
+
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-ewforange flex items-center justify-center text-base shrink-0">
+                    📄
                 </div>
-              @endforeach
 
-              @foreach($berkasLain as $b)
-                <div class="rounded-2xl bg-paper border border-black/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0">📎</div>
-                    <div class="min-w-0">
-                      <p class="text-xs font-bold text-zinc-900">Berkas Lainnya</p>
-                      <p class="text-[11px] text-green-600 font-semibold truncate" title="{{ $b->nama_file }}">✔ {{ $b->nama_file }}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-zinc-900 break-words">
+                        {{ $b->persyaratan?->nama_berkas ?? 'Dokumen Lamaran' }}
+                    </p>
 
-    @if(filled($b->path_file) && \Illuminate\Support\Facades\Storage::disk('public')->exists($b->path_file))
-        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($b->path_file) }}"
-           target="_blank"
-           rel="noopener"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-ewforange hover:bg-orange-100 text-[10px] font-bold transition">
+                    <p class="text-[11px] text-green-600 font-semibold truncate"
+                       title="{{ $b->nama_file }}">
+                        ✔ {{ $b->nama_file }}
+                    </p>
+                </div>
 
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-            </svg>
+            </div>
 
-            Lihat Dokumen
-        </a>
-    @else
-        <span class="text-[10px] text-rose-500 font-semibold">
-            File tidak ditemukan
-        </span>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+
+                {{-- TOMBOL LIHAT DOKUMEN --}}
+                @if(filled($b->path_file) && \Illuminate\Support\Facades\Storage::disk('public')->exists($b->path_file))
+
+                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($b->path_file) }}"
+                       target="_blank"
+                       rel="noopener"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-ewforange hover:bg-orange-100 text-[10px] font-bold transition">
+
+                        <svg class="w-3.5 h-3.5"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        </svg>
+
+                        Lihat Dokumen
+                    </a>
+
+                @else
+
+                    <span class="text-[10px] text-rose-500 font-semibold">
+                        File tidak ditemukan
+                    </span>
+
+                @endif
+
+                {{-- STATUS VERIFIKASI --}}
+                <span class="px-2.5 py-1 rounded-full font-semibold text-[10px] capitalize {{ $verifClass($b->status_verifikasi ?? 'menunggu') }}">
+                    {{ $b->status_verifikasi ?? 'menunggu' }}
+                </span>
+
+                {{-- STATUS INTEGRITAS SHA-256 --}}
+                @php
+                    $integritas = $hasilIntegritas[$b->id_berkas] ?? 'gagal_diperiksa';
+                @endphp
+
+                <span class="px-2.5 py-1 rounded-full font-semibold text-[10px]
+                    {{ $integritas === 'sesuai'
+                        ? 'bg-emerald-50 text-emerald-600'
+                        : ($integritas === 'tidak sesuai' || $integritas === 'file_tidak_ditemukan'
+                            ? 'bg-rose-50 text-rose-500'
+                            : 'bg-amber-50 text-amber-600') }}">
+
+                    {{ match($integritas) {
+                        'sesuai' => '✓ Integritas cocok',
+                        'tidak sesuai' => '⚠ Hash tidak cocok',
+                        'hash_tidak_tersedia' => 'Hash belum tersedia',
+                        'file_tidak_ditemukan' => 'File tidak ditemukan',
+                        'gagal_diperiksa' => 'Gagal diperiksa',
+                        default => 'Gagal diperiksa'
+                    } }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    @empty
+
+        <div class="rounded-xl bg-paper border border-dashed border-zinc-200 p-4">
+            <p class="text-[11px] text-zinc-400">
+                Belum ada berkas yang diunggah oleh pelamar.
+            </p>
+        </div>
+
+    @endforelse
+
+    {{-- JUMLAH BERKAS --}}
+    @if($berkasLamaran->isNotEmpty())
+        <div class="pt-3 border-t border-black/5 flex justify-between items-center">
+            <span class="text-[11px] text-zinc-400">
+                Total berkas yang diunggah
+            </span>
+
+            <span class="text-xs font-bold text-zinc-700">
+                {{ $berkasLamaran->count() }} Dokumen
+            </span>
+        </div>
     @endif
 
-    <span class="px-2.5 py-1 rounded-full font-semibold text-[10px] capitalize {{ $verifClass($b->status_verifikasi) }}">
-        {{ $b->status_verifikasi }}
-    </span>
-
-    {{-- Status integritas SHA-256 --}}
-@php
-    $integritas = $hasilIntegritas[$b->id_berkas] ?? 'gagal_diperiksa';
-@endphp
-
-<span class="px-2.5 py-1 rounded-full font-semibold text-[10px]
-    {{ $integritas === 'sesuai' ? 'bg-emerald-50 text-emerald-600' :
-       ($integritas === 'tidak sesuai' || $integritas === 'file_tidak_ditemukan' ? 'bg-rose-50 text-rose-500' : 'bg-amber-50 text-amber-600') }}">
-    {{ match($integritas) {
-        'sesuai' => '✓ Integritas cocok',
-        'tidak sesuai' => '⚠ Hash tidak cocok',
-        'hash_tidak_tersedia' => 'Hash belum tersedia',
-        'file_tidak_ditemukan' => 'File tidak ditemukan',
-        'gagal_diperiksa' => 'Gagal diperiksa',
-        default => 'Gagal diperiksa'
-    } }}
-</span>
-
-</div>
-                </div>
-              @endforeach
-
-              @if($daftarBerkas->isEmpty() && $berkasLain->isEmpty())
-                <p class="text-xs text-zinc-400">Belum ada berkas yang diunggah, dan belum ada persyaratan berkas untuk {{ $isMagang ? 'program' : 'lowongan' }} ini.</p>
-              @endif
-            </section>
+</section>
 
           </div>
 
@@ -597,64 +676,138 @@
 @endif
 
 
+
 {{-- SERTIFIKAT MAGANG --}}
 @if($isMagang && $status === 'diterima')
+    @php
+        $sertifikatAnggota = $lamaran->sertifikat->keyBy('id_anggota');
+        $jumlahAnggota = $anggotaTim->count();
+        $jumlahSertifikat = $sertifikatAnggota->count();
+    @endphp
+
     <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 shadow-sm space-y-4">
 
-        <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase pb-3 border-b border-black/5">
-            Sertifikat Magang
-        </h3>
+        <div class="pb-3 border-b border-black/5">
+            <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase">
+                Sertifikat Magang
+            </h3>
+            <p class="text-[11px] text-zinc-400 mt-1">
+                Sertifikat individual untuk setiap anggota tim.
+            </p>
+        </div>
 
-        @if($lamaran->sertifikat)
-            <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 space-y-2">
-                <p class="text-xs font-bold text-emerald-700">
-                    ✓ Sertifikat Sudah Diterbitkan
-                </p>
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-zinc-500 font-medium">
+                Sertifikat diterbitkan
+            </span>
 
-                <p class="text-[11px] text-emerald-600 break-all">
-                    Nomor: {{ $lamaran->sertifikat->nomor_sertifikat }}
-                </p>
+            <span class="px-3 py-1 rounded-full bg-orange-50 text-ewforange text-[10px] font-bold">
+                {{ $jumlahSertifikat }} / {{ $jumlahAnggota }} Anggota
+            </span>
+        </div>
 
-                <p class="text-[11px] text-emerald-600">
-                    Tanggal terbit:
-                    {{ $fmt($lamaran->sertifikat->tgl_terbit) }}
-                </p>
+        <div class="space-y-3">
+            @foreach($anggotaTim as $anggota)
+                @php
+                    $sertifikat = $sertifikatAnggota->get($anggota->id_anggota);
+                @endphp
 
-                @if(filled($lamaran->sertifikat->file_sertifikat) &&
-                    \Illuminate\Support\Facades\Storage::disk('public')->exists($lamaran->sertifikat->file_sertifikat))
+                <div class="rounded-2xl bg-paper border border-black/5 p-4 space-y-3">
 
-                    <a href="{{ route('admin.sertifikat.download', $lamaran->sertifikat->id_sertifikat) }}"
-                       class="inline-flex w-full justify-center items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
 
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                             stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
-                        </svg>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-zinc-900 break-words">
+                                {{ $anggota->nama ?: '-' }}
+                            </p>
 
-                        Download Sertifikat PDF
-                    </a>
-                @else
-                    <p class="text-[11px] text-rose-500 font-medium">
-                        File sertifikat tidak ditemukan.
-                    </p>
-                @endif
-            </div>
+                            @if($anggota->is_ketua)
+                                <span class="inline-flex mt-1 px-2 py-0.5 rounded-full bg-orange-50 text-ewforange text-[9px] font-bold">
+                                    Ketua Tim
+                                </span>
+                            @else
+                                <span class="inline-flex mt-1 px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-500 text-[9px] font-semibold">
+                                    Anggota Tim
+                                </span>
+                            @endif
+                        </div>
 
-        @elseif($sertifikatBisaDiterbitkan)
+                        @if($sertifikat)
+                            <span class="self-start px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold">
+                                Sudah Diterbitkan
+                            </span>
+                        @else
+                            <span class="self-start px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 text-[10px] font-bold">
+                                Belum Diterbitkan
+                            </span>
+                        @endif
+
+                    </div>
+
+                    @if($sertifikat)
+                        <div class="space-y-1 text-[11px]">
+                            <p class="text-zinc-400">
+                                Nomor Sertifikat
+                            </p>
+                            <p class="font-semibold text-zinc-700 break-all">
+                                {{ $sertifikat->nomor_sertifikat }}
+                            </p>
+
+                            <p class="text-zinc-400 pt-1">
+                                Tanggal Terbit
+                            </p>
+                            <p class="font-semibold text-zinc-700">
+                                {{ $fmt($sertifikat->tgl_terbit) }}
+                            </p>
+                        </div>
+
+                        @if(
+                            filled($sertifikat->file_sertifikat) &&
+                            \Illuminate\Support\Facades\Storage::disk('public')
+                                ->exists($sertifikat->file_sertifikat)
+                        )
+                            <a href="{{ route('admin.sertifikat.download', $sertifikat->id_sertifikat) }}"
+                               class="inline-flex w-full justify-center items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                     stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
+                                </svg>
+
+                                Download Sertifikat PDF
+                            </a>
+                        @else
+                            <p class="text-[10px] text-rose-500 font-medium">
+                                File sertifikat tidak ditemukan.
+                            </p>
+                        @endif
+                    @else
+                        <p class="text-[10px] text-zinc-400">
+                            Sertifikat untuk anggota ini belum diterbitkan.
+                        </p>
+                    @endif
+
+                </div>
+            @endforeach
+        </div>
+
+        @if($jumlahSertifikat < $jumlahAnggota && $sertifikatBisaDiterbitkan)
+
             <div class="rounded-2xl bg-orange-50 border border-orange-100 p-4 space-y-2">
                 <p class="text-xs font-bold text-orange-700">
                     Periode Magang Telah Selesai
                 </p>
 
                 <p class="text-[11px] text-orange-600">
-                    Peserta telah menyelesaikan periode magang dan sertifikat dapat diterbitkan.
+                    Masih ada {{ $jumlahAnggota - $jumlahSertifikat }}
+                    anggota yang belum mendapatkan sertifikat.
                 </p>
             </div>
 
             <form method="POST"
                   action="{{ route('admin.sertifikat.store', $lamaran->id_lamaran) }}"
-                  onsubmit="return confirm('Terbitkan sertifikat magang untuk {{ addslashes($nama) }}? Sertifikat yang sudah diterbitkan tidak dapat diterbitkan ulang.')">
+                  onsubmit="return confirm('Terbitkan sertifikat untuk anggota yang belum memilikinya?')">
                 @csrf
 
                 <button type="submit"
@@ -670,14 +823,23 @@
                 </button>
             </form>
 
-        @else
+        @elseif($jumlahSertifikat === $jumlahAnggota && $jumlahAnggota > 0)
+
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-3">
+                <p class="text-xs font-bold text-emerald-700">
+                    ✓ Seluruh anggota tim sudah memiliki sertifikat.
+                </p>
+            </div>
+
+        @elseif(!$sertifikatBisaDiterbitkan && $jumlahSertifikat < $jumlahAnggota)
+
             <div class="rounded-2xl bg-amber-50 border border-amber-100 p-4 space-y-2">
                 <p class="text-xs font-bold text-amber-700">
                     Sertifikat Belum Dapat Diterbitkan
                 </p>
 
                 <p class="text-[11px] text-amber-600">
-                    Sertifikat dapat diterbitkan setelah peserta menyelesaikan seluruh periode magang.
+                    Sertifikat dapat diterbitkan setelah periode magang selesai.
                 </p>
 
                 <div class="pt-2 border-t border-amber-100">
@@ -689,6 +851,7 @@
                     </p>
                 </div>
             </div>
+
         @endif
 
     </section>

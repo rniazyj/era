@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Pelamar\Concerns\MemuatProfil;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class AkademikController extends Controller
 {
@@ -59,10 +60,35 @@ class AkademikController extends Controller
             'jenjang'     => ['required', Rule::in(self::JENJANG)],
             'institusi'   => 'required|string|max:150',
             'jurusan'     => 'nullable|string|max:150',
-            'ipk'         => 'nullable|numeric|between:0,4',
+            'ipk'         => 'nullable|numeric|between:0,100',
             'tahun_masuk' => 'required|integer|between:1950,2100',
             'tahun_lulus' => 'nullable|integer|between:1950,2100|gte:tahun_masuk',
             'deskripsi'   => 'nullable|string|max:500',
         ];
     }
+
+    public function utama(Request $request, int $id)
+{
+    $cv = $this->cvPelamar($request);
+
+    DB::transaction(function () use ($cv, $id, $request) {
+        $data = $cv->dataAkademik()
+            ->where('id_akademik', $id)
+            ->firstOrFail();
+
+        // Nonaktifkan semua pendidikan utama terlebih dahulu
+        $cv->dataAkademik()->update([
+            'is_utama' => false,
+        ]);
+
+        // Aktifkan pendidikan yang dipilih jika checkbox dicentang
+        if ($request->boolean('is_utama')) {
+            $data->update([
+                'is_utama' => true,
+            ]);
+        }
+    });
+
+    return back()->with('success', 'Pendidikan utama berhasil diperbarui.');
+}
 }
