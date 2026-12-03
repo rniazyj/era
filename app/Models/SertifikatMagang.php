@@ -12,6 +12,7 @@ class SertifikatMagang extends Model
 
     protected $fillable = [
         'id_lamaran',
+        'id_anggota',
         'nomor_sertifikat',
         'tgl_terbit',
         'file_sertifikat',
@@ -27,6 +28,15 @@ class SertifikatMagang extends Model
             Lamaran::class,
             'id_lamaran',
             'id_lamaran'
+        );
+    }
+
+    public function anggota()
+    {
+        return $this->belongsTo(
+            AnggotaTimLamaran::class,
+            'id_anggota',
+            'id_anggota'
         );
     }
 }

@@ -804,14 +804,14 @@
             @endif
 
             {{-- SERTIFIKAT MAGANG --}}
-@if($lamaran->id_program && $lamaran->sertifikat)
+@if($lamaran->id_program && $lamaran->sertifikat->isNotEmpty())
 
     @php
-        $sertifikat = $lamaran->sertifikat;
-
-        $sertifikatTersedia = filled($sertifikat->file_sertifikat)
-            && \Illuminate\Support\Facades\Storage::disk('public')
-                ->exists($sertifikat->file_sertifikat);
+        $sertifikatTersedia = $lamaran->sertifikat->filter(function ($sertifikat) {
+            return filled($sertifikat->file_sertifikat)
+                && \Illuminate\Support\Facades\Storage::disk('public')
+                    ->exists($sertifikat->file_sertifikat);
+        });
     @endphp
 
     <div class="detail-accordion">
@@ -856,81 +856,66 @@
 
             <div class="accordion-divider"></div>
 
-            @if($sertifikatTersedia)
+            @if($sertifikatTersedia->isNotEmpty())
 
-                <div class="loa-box">
-                    <div class="loa-title">
-                        <svg style="width:17px;height:17px;display:inline;vertical-align:middle;margin-right:.25rem"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <path d="m5 12 4 4L19 6"/>
-                        </svg>
-                        Sertifikat Berhasil Diterbitkan
+                @foreach($sertifikatTersedia as $sertifikat)
+
+                    <div class="loa-box" style="margin-bottom: .85rem">
+
+                        <div class="loa-title">
+                            <svg style="width:17px;height:17px;display:inline;vertical-align:middle;margin-right:.25rem"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m5 12 4 4L19 6"/>
+                            </svg>
+                            Sertifikat Berhasil Diterbitkan
+                        </div>
+
+                        <div class="loa-meta">
+                            Nomor Sertifikat:
+                            {{ $sertifikat->nomor_sertifikat }}
+                        </div>
+
+                        <div class="loa-meta">
+                            Tanggal Terbit:
+                            {{ $sertifikat->tgl_terbit
+                                ? \Illuminate\Support\Carbon::parse($sertifikat->tgl_terbit)->translatedFormat('d F Y')
+                                : '-' }}
+                        </div>
+
+                        <div class="loa-actions">
+
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($sertifikat->file_sertifikat) }}"
+                                target="_blank"
+                                rel="noopener"
+                                class="btn btn-outline btn-sm">
+                                Lihat Sertifikat
+                            </a>
+
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($sertifikat->file_sertifikat) }}"
+                                download="Sertifikat-Magang-{{ str_replace(['/', '\\'], '-', $sertifikat->nomor_sertifikat) }}.pdf"
+                                class="btn btn-sm">
+                                Download Sertifikat PDF
+                            </a>
+
+                        </div>
                     </div>
 
-                    <div class="loa-meta">
-                        Nomor Sertifikat:
-                        {{ $sertifikat->nomor_sertifikat }}
-                    </div>
-
-                    <div class="loa-meta">
-                        Tanggal Terbit:
-                        {{ $sertifikat->tgl_terbit
-                            ? \Illuminate\Support\Carbon::parse($sertifikat->tgl_terbit)->translatedFormat('d F Y')
-                            : '-' }}
-                    </div>
-
-                    <div class="loa-actions">
-
-    {{-- Lihat Sertifikat --}}
-    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($sertifikat->file_sertifikat) }}"
-        target="_blank"
-        rel="noopener"
-        class="btn btn-outline btn-sm">
-        <svg style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:5px"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-            <circle cx="12" cy="12" r="3"/>
-        </svg>
-        Lihat Sertifikat
-    </a>
-
-    {{-- Download Sertifikat --}}
-    <a href="{{ route('pelamar.profil.lamaran.sertifikat.download', $lamaran->id_lamaran) }}"
-        class="btn btn-sm">
-        <svg style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:5px"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <path d="m7 10 5 5 5-5M12 15V3"/>
-        </svg>
-        Download Sertifikat PDF
-    </a>
-
-</div>
-                </div>
+                @endforeach
 
             @else
 
                 <div class="detail-empty">
-                    Sertifikat sudah diterbitkan, tetapi file PDF belum tersedia.
+                    Sertifikat sudah tercatat, tetapi file PDF belum tersedia.
                     Silakan hubungi tim HR.
                 </div>
 
             @endif
+
         </div>
     </div>
 

@@ -470,13 +470,17 @@
                     \Illuminate\Support\Facades\Storage::disk('public')->exists($row->surat->file_surat)
                 );
 
-                $sertifikatTerbit = (
+                
+$sertifikatTerbit = (
     $isMagang &&
     $status === 'diterima' &&
-    $row->sertifikat &&
-    filled($row->sertifikat->file_sertifikat) &&
-    \Illuminate\Support\Facades\Storage::disk('public')->exists($row->sertifikat->file_sertifikat)
+    $row->sertifikat->contains(function ($sertifikat) {
+        return filled($sertifikat->file_sertifikat) &&
+            \Illuminate\Support\Facades\Storage::disk('public')
+                ->exists($sertifikat->file_sertifikat);
+    })
 );
+
 
                 $interviewTerjadwal = (
                     $row->jadwal &&

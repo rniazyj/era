@@ -53,7 +53,7 @@
       </div>
       <div class="field">
         <label>IPK / Nilai</label>
-        <input class="input" type="number" step="0.01" min="0" max="4" name="ipk" value="{{ $v('ipk') }}" placeholder="Contoh: 3.84">
+        <input class="input" type="number" step="0.01" min="0" max="100" name="ipk" value="{{ $v('ipk') }}" placeholder="Contoh: 3.84">
       </div>
       <div class="field">
         <label>Tahun Masuk</label>

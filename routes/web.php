@@ -300,6 +300,10 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pelamar'])->grou
         Route::post('/akademik', [AkademikController::class, 'store'])->name('pelamar.profil.akademik.store');
         Route::put('/akademik/{id}', [AkademikController::class, 'update'])->whereNumber('id')->name('pelamar.profil.akademik.update');
         Route::delete('/akademik/{id}', [AkademikController::class, 'destroy'])->whereNumber('id')->name('pelamar.profil.akademik.destroy');
+        Route::patch('/profil/akademik/{id}/utama', [
+    \App\Http\Controllers\Pelamar\AkademikController::class,
+    'utama'
+])->name('pelamar.profil.akademik.utama');
 
         // Pengalaman: organisasi | profesional | proyek
         Route::get('/pengalaman', [PengalamanController::class, 'index'])->name('pelamar.profil.pengalaman');

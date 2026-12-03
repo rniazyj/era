@@ -129,7 +129,9 @@
 
             {{-- 2. Guest --}}
             @elseif(! $user)
-              <a href="{{ route('pages.apply', $lowongan->id_lowongan) }}" class="press flex items-center justify-center gap-2 rounded-full bg-ewforange px-8 py-3.5 text-sm font-semibold text-ink">Masuk untuk melamar {!! $panah !!}</a>
+              <a href="{{ route('login', ['redirect' => route('lowongan.apply', $lowongan->id_lowongan)]) }}" class="press flex items-center justify-center gap-2 rounded-full bg-ewforange px-8 py-3.5 text-sm font-semibold text-ink">
+    Masuk untuk melamar {!! $panah !!}
+</a>
               <p class="mt-3 text-xs leading-relaxed text-zinc-500">Untuk melamar kamu wajib punya akun dan melengkapi profil serta berkas persyaratan.</p>
               <a href="{{ route('register') }}" class="press dk mt-3 flex items-center justify-center rounded-full border border-ink/20 bg-white px-8 py-3 text-sm font-semibold">Belum punya akun? Daftar</a>
 
@@ -157,7 +159,9 @@
             {{-- 6. Siap melamar --}}
             @else
               <p class="mb-3 flex items-center gap-2 text-xs font-semibold text-green-700"><span class="grid h-5 w-5 place-items-center rounded-full bg-green-100">{!! $ceklis !!}</span>Profilmu sudah lengkap</p>
-              <a href="{{ route('pages.apply', $lowongan->id_lowongan) }}" class="press flex items-center justify-center gap-2 rounded-full bg-ewforange px-8 py-3.5 text-sm font-semibold text-ink">Lamar sekarang {!! $panah !!}</a>
+              <a href="{{ route('lowongan.apply', $lowongan->id_lowongan) }}" class="press flex items-center justify-center gap-2 rounded-full bg-ewforange px-8 py-3.5 text-sm font-semibold text-ink">
+    Lamar sekarang {!! $panah !!}
+</a>
             @endif
           </div>
         </div>

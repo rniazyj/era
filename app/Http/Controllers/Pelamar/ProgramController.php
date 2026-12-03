@@ -416,7 +416,6 @@ $rules['anggota.0.jenjang'] = [
 'anggota.0.npm.required' => 'NPM ketua wajib diisi.',
 'anggota.0.jenjang.required' => 'Jenjang pendidikan ketua wajib dipilih.',
 'anggota.0.institusi.required' => 'Institusi ketua wajib diisi.',
-'anggota.0.fakultas.required' => 'Fakultas ketua wajib diisi.',
 'anggota.0.program_studi.required' => 'Program studi ketua wajib diisi.',
 
 
@@ -427,7 +426,6 @@ $rules['anggota.0.jenjang'] = [
         'anggota.*.npm.required' => 'NPM anggota wajib diisi.',
         'anggota.*.jenjang.required' => 'Jenjang pendidikan anggota wajib dipilih.',
         'anggota.*.institusi.required' => 'Institusi anggota wajib diisi.',
-        'anggota.*.fakultas.required' => 'Fakultas anggota wajib diisi.',
         'anggota.*.program_studi.required' => 'Program studi anggota wajib diisi.',
 
         'anggota.*.berkas.*.required' => ':attribute wajib diunggah.',
