@@ -31,6 +31,7 @@ use App\Http\Controllers\Admin\AdminProfilController;
 use App\Http\Controllers\Admin\KelolaAdminController;
 use App\Http\Controllers\Admin\LogAktivitasController;
 use App\Http\Controllers\Admin\SuratPenerimaanMagangController;
+use App\Http\Controllers\Admin\LaporanSqlController;
 use App\Http\Controllers\Pimpinan\PimpinanDashboardController;
 use App\Http\Controllers\Pimpinan\PimpinanProfilController;
 use App\Http\Controllers\Pimpinan\PimpinanAnalisisController;
@@ -224,6 +225,17 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:admin_hr'])->pre
 
     Route::get('/log-aktivitas/export/pdf', [LogAktivitasController::class, 'exportPdf'])
         ->name('log.export.pdf');
+
+    // Laporan SQL
+Route::get('/laporan', [LaporanSqlController::class, 'index'])
+    ->name('laporan.index');
+
+// Export Laporan SQL
+Route::get('/laporan/export/excel', [LaporanSqlController::class, 'exportExcel'])
+    ->name('laporan.export.excel');
+
+Route::get('/laporan/export/pdf', [LaporanSqlController::class, 'exportPdf'])
+    ->name('laporan.export.pdf');
 
     // Kelola Admin (tambah, ubah, hapus akun admin)
     Route::get('/admin', [KelolaAdminController::class, 'index'])->name('admin.index');
