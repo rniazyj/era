@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class KelolaAdminController extends Controller
@@ -31,7 +32,7 @@ class KelolaAdminController extends Controller
             ->whereHas('role', fn ($query) => $query->where('nama_role', '!=', 'admin_hr'))
             ->with('role')
             ->orderBy('name')
-            ->get(['id', 'name', 'email', 'no_telepon', 'id_role', 'status_akun']);
+            ->get(['id', 'name', 'email', 'no_telepon', 'foto', 'id_role', 'status_akun']);
 
         return view('admin.admin.index', compact('admins', 'eligibleUsers'));
     }
@@ -68,14 +69,21 @@ class KelolaAdminController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'no_telepon' => ['nullable', 'string', 'max:20'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        $fotoPath = null;
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->store('avatars/admin', 'public');
+        }
 
         User::create([
             'id_role' => $roleAdmin->id_role,
             'name' => $validated['name'],
             'email' => $validated['email'],
             'no_telepon' => $validated['no_telepon'] ?? null,
+            'foto' => $fotoPath,
             'password' => Hash::make($validated['password']),
             'status_akun' => 'aktif',
             'email_verified_at' => now(),
@@ -114,10 +122,15 @@ class KelolaAdminController extends Controller
             return redirect()->route('admin.admin.index')->with('error', 'Akun admin yang sedang digunakan tidak dapat dicabut haknya.');
         }
 
+        if ($admin->foto && Storage::disk('public')->exists($admin->foto)) {
+            Storage::disk('public')->delete($admin->foto);
+        }
+
         $rolePelamar = Role::query()->where('nama_role', 'pelamar')->firstOrFail();
 
         $admin->update([
             'id_role' => $rolePelamar->id_role,
+            'foto' => null,
             'status_akun' => 'aktif',
         ]);
 

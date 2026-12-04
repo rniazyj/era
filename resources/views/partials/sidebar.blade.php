@@ -10,6 +10,13 @@
   $jumlahNotifikasiBelumDibaca = $user ? $user->unreadNotifications()->count() : 0;
   $labelPeran = $isPimpinan ? 'Pimpinan' : 'Administrator';
 
+  $fotoUserUrl = null;
+  if ($user && !empty($user->foto)) {
+      $fotoUserUrl = \Illuminate\Support\Str::startsWith($user->foto, ['http://', 'https://'])
+          ? $user->foto
+          : asset('storage/' . ltrim($user->foto, '/'));
+  }
+
   // Daftar Ikon (path heroicons outline)
   $icons = [
     'home'      => 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10',
@@ -244,51 +251,49 @@
 
       {{-- Profil admin --}}
       <div class="relative">
-      <button type="button"
-              @click="profileOpen = !profileOpen; notificationOpen = false"
-              class="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white/90 py-1 pl-1 pr-3 text-zinc-900 shadow-sm backdrop-blur-xl transition hover:bg-white"
-              aria-label="Menu profil admin"
-              :aria-expanded="profileOpen">
-        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-sm font-extrabold text-white shadow-sm">{{ $inisialAdmin }}</span>
-        <span class="hidden max-w-32 truncate text-sm font-semibold sm:block">{{ $namaAdmin }}</span>
-        <svg class="h-3 w-3 transition-transform" :class="profileOpen && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/></svg>
-      </button>
+        <button type="button"
+                @click="profileOpen = !profileOpen; notificationOpen = false"
+                class="inline-flex h-11 items-center gap-2 rounded-full border border-black/10 bg-white/90 py-1 pl-1 pr-3 text-zinc-900 shadow-sm backdrop-blur-xl transition hover:bg-white"
+                aria-label="Menu profil admin"
+                :aria-expanded="profileOpen">
+          @if($fotoUserUrl)
+            <img src="{{ $fotoUserUrl }}" alt="Foto {{ $namaAdmin }}" class="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm">
+          @else
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-extrabold text-white shadow-sm">{{ $inisialAdmin }}</span>
+          @endif
+          <span class="hidden max-w-32 truncate text-sm font-semibold sm:block">{{ $namaAdmin }}</span>
+          <svg class="h-3 w-3 transition-transform" :class="profileOpen && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/></svg>
+        </button>
 
-      <div x-show="profileOpen"
-           x-transition
-           class="absolute right-0 mt-2 w-60 rounded-2xl border border-black/10 bg-white p-1.5 shadow-lg shadow-black/10"
-           style="display:none">
-        <div class="mb-1 border-b border-zinc-100 px-3 py-2.5">
-          <p class="truncate text-sm font-bold text-zinc-900">{{ $namaAdmin }}</p>
-          <p class="truncate text-xs text-zinc-500">{{ $user->email ?? '' }}</p>
+        <div x-show="profileOpen"
+             x-transition
+             class="absolute right-0 mt-2 w-60 rounded-2xl border border-black/10 bg-white p-1.5 shadow-lg shadow-black/10"
+             style="display:none">
+          <div class="mb-1 border-b border-zinc-100 px-3 py-2.5">
+            <p class="truncate text-sm font-bold text-zinc-900">{{ $namaAdmin }}</p>
+            <p class="truncate text-xs text-zinc-500">{{ $user->email ?? '' }}</p>
+          </div>
+          @if($has('admin.profil'))
+            <a href="{{ route('admin.profil') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-orange-600">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['profile'] }}"/></svg>
+              Profil Saya
+            </a>
+          @endif
+          @if($has('logout'))
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['logout'] }}"/></svg>
+                Keluar
+              </button>
+            </form>
+          @endif
         </div>
-        @if(Route::has('home'))
-          <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
-            Website Utama
-          </a>
-        @endif
-        @if($has('admin.profil'))
-          <a href="{{ route('admin.profil') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-orange-600">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['profile'] }}"/></svg>
-            Profil Saya
-          </a>
-        @endif
-        @if($has('logout'))
-          <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icons['logout'] }}"/></svg>
-              Keluar
-            </button>
-          </form>
-        @endif
-      </div>
       </div>
     </div>
   @endif
 
-    {{-- Profil Pimpinan --}}
+  {{-- Profil Pimpinan --}}
   @if($isPimpinan)
     @php
       $namaPimpinan = $user->name ?? 'Pimpinan';
@@ -311,9 +316,13 @@
           aria-label="Menu profil pimpinan"
           :aria-expanded="profileOpen">
 
-          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-sm font-extrabold text-white shadow-sm">
-            {{ $inisialPimpinan }}
-          </span>
+          @if($fotoUserUrl)
+            <img src="{{ $fotoUserUrl }}" alt="Foto {{ $namaPimpinan }}" class="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm">
+          @else
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-extrabold text-white shadow-sm">
+              {{ $inisialPimpinan }}
+            </span>
+          @endif
 
           <span class="hidden max-w-32 truncate text-sm font-semibold sm:block">
             {{ $namaPimpinan }}
@@ -346,20 +355,6 @@
               {{ $user->email ?? '' }}
             </p>
           </div>
-
-          {{-- Website Utama --}}
-          @if($has('home'))
-            <a
-              href="{{ route('home') }}"
-              class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100">
-
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/>
-              </svg>
-
-              Website Utama
-            </a>
-          @endif
 
           {{-- Profil Saya --}}
           @if($has('pimpinan.profil'))
@@ -482,6 +477,7 @@
     </div>
 
     <!-- Menu Navigasi
+- tetap berada di tengah vertikal dan berjarak dari logo
 - scroll hanya aktif saat sidebar terbuka (agar tooltip saat dilipat tidak terpotong) -->
     <nav class="min-h-0 max-h-full my-auto px-3 relative"
          :class="expanded ? 'overflow-y-auto' : ''">
@@ -621,8 +617,39 @@
 
     </nav>
 
-    <!-- Spacer penyeimbang agar <nav> berada di tengah vertikal -->
-    <div class="shrink-0 h-12" aria-hidden="true"></div>
+<!-- BOTTOM SECTION: Website Utama (terpisah di bagian bawah sidebar, tanpa garis atas, ikon oranye transparan) -->
+    @if($has('home'))
+      <div class="shrink-0 px-3 pt-2">
+        <div class="relative group/menu">
+          <a href="{{ route('home') }}"
+             @click="onNavClick()"
+             :class="expanded ? 'w-full px-1.5 py-1.5 rounded-2xl' : 'w-11 mx-auto rounded-full'"
+             class="flex items-center gap-3 text-zinc-700 transition-colors hover:bg-orange-50/70 hover:text-zinc-900">
+            <span class="shrink-0 flex items-center justify-center w-11 h-11 rounded-full text-orange-500 transition-all duration-300">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/>
+              </svg>
+            </span>
+            <span x-show="expanded"
+                  x-transition:enter="transition ease-out duration-500"
+                  x-transition:enter-start="opacity-0 -translate-x-2"
+                  x-transition:enter-end="opacity-100 translate-x-0"
+                  x-transition:leave="transition ease-in duration-100"
+                  x-transition:leave-start="opacity-100 translate-x-0"
+                  x-transition:leave-end="opacity-0 -translate-x-2"
+                  class="text-sm font-bold whitespace-nowrap">
+              Website Utama
+            </span>
+          </a>
+
+          <!-- Tooltip (hanya desktop saat sidebar dilipat) -->
+          <div x-show="!expanded"
+               class="absolute left-full ml-4 top-1/2 -translate-y-1/2 bg-orange-500 text-white text-xs font-semibold px-4 py-2.5 rounded-full opacity-0 -translate-x-2.5 group-hover/menu:opacity-100 group-hover/menu:translate-x-0 transition-all duration-300 pointer-events-none whitespace-nowrap z-[999] shadow-xl">
+            Website Utama
+          </div>
+        </div>
+      </div>
+    @endif
 
   </aside>
 </div>

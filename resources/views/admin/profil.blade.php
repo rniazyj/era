@@ -7,6 +7,14 @@
     $statusAkun = ucfirst($user->status_akun ?? 'aktif');
     $bergabung = $user->created_at ? $user->created_at->locale('id')->translatedFormat('M Y') : '-';
     $terverifikasi = !is_null($user->email_verified_at ?? null);
+
+    $fotoUrl = null;
+    if (!empty($user->foto)) {
+        $fotoUrl = \Illuminate\Support\Str::startsWith($user->foto, ['http://', 'https://'])
+            ? $user->foto
+            : asset('storage/' . ltrim($user->foto, '/'));
+    }
+
     $tabAwal = ($errors->has('password_lama') || $errors->has('password_baru') || session('success_password')) ? 'password' : 'akun';
     $inp = 'w-full rounded-2xl border-[1.5px] border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-900 outline-none transition placeholder:font-normal placeholder:text-zinc-400 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/15 disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400';
     $lbl = 'text-xs font-bold text-zinc-600';
@@ -30,6 +38,7 @@
         } } };
     </script>
     <style>
+        [x-cloak] { display: none !important; }
         .soft-card { background: #fff; border: 1px solid rgba(24,24,27,.06); box-shadow: 0 8px 28px rgba(24,24,27,.05); }
         .hero-float { animation: floaty 7s ease-in-out infinite alternate; }
         @keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-10px); } }
@@ -38,10 +47,41 @@
 </head>
 
 <body class="bg-paper text-zinc-900 font-sans antialiased overflow-x-hidden">
-<div class="min-h-screen w-full">
+<div class="min-h-screen w-full"
+     x-data="{
+         tab: '{{ $tabAwal }}',
+         logOpen: false,
+         existingFoto: @js($fotoUrl),
+         previewFoto: @js($fotoUrl),
+         hapusFoto: {{ old('hapus_foto') ? 'true' : 'false' }},
+         inisial: @js($inisial),
+         onFotoChange(event) {
+             const file = event.target.files?.[0];
+             if (!file) return;
+             const reader = new FileReader();
+             reader.onload = (e) => {
+                 this.previewFoto = e.target.result;
+                 this.hapusFoto = false;
+             };
+             reader.readAsDataURL(file);
+         },
+         toggleHapusFoto() {
+             this.hapusFoto = !this.hapusFoto;
+             if (this.hapusFoto) {
+                 this.previewFoto = null;
+                 if (this.$refs.fotoInput) this.$refs.fotoInput.value = '';
+             } else {
+                 this.previewFoto = this.existingFoto;
+             }
+         },
+         resetFormAkun() {
+             this.hapusFoto = {{ old('hapus_foto') ? 'true' : 'false' }};
+             this.previewFoto = this.hapusFoto ? null : this.existingFoto;
+             if (this.$refs.fotoInput) this.$refs.fotoInput.value = '';
+         }
+     }">
 
-    <main class="min-w-0 w-full px-4 pb-16 pt-6 sm:px-6 md:px-8 lg:px-10"
-          x-data="{ tab: '{{ $tabAwal }}', logOpen: false }">
+    <main class="min-w-0 w-full px-4 pb-16 pt-6 sm:px-6 md:px-8 lg:px-10">
 
         <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-10">
 
@@ -61,10 +101,17 @@
                     <section class="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-orange-400 to-orange-500 p-6 text-white">
                         <div class="absolute -right-10 -top-12 h-44 w-44 rounded-full bg-white/20"></div>
                         <div class="absolute -bottom-14 right-16 h-32 w-32 rounded-full bg-amber-200/30"></div>
-                        <div class="hero-float absolute bottom-5 right-6 grid h-16 w-16 place-items-center rounded-2xl bg-white/25 text-3xl font-extrabold backdrop-blur">{{ $inisial }}</div>
+                        <div class="hero-float grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-white/25 text-3xl font-extrabold backdrop-blur absolute bottom-5 right-6">
+                            <template x-if="previewFoto">
+                                <img :src="previewFoto" alt="Foto {{ $nama }}" class="h-full w-full object-cover">
+                            </template>
+                            <template x-if="!previewFoto">
+                                <span x-text="inisial"></span>
+                            </template>
+                        </div>
                         <div class="relative max-w-[70%]">
                             <p class="text-xl font-extrabold leading-tight">Halo kembali, {{ $namaDepan }}!</p>
-                            <p class="mt-2 text-xs leading-relaxed text-white/85">Kelola informasi akun dan jaga keamanan akun administrator kamu tetap terkini.</p>
+                            <p class="mt-2 text-xs leading-relaxed text-white/85">Kelola informasi akun, foto profil, dan keamanan akun administrator kamu.</p>
                         </div>
                     </section>
 
@@ -87,7 +134,7 @@
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-orange-600">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                         </span>
-                        <span><span class="block text-sm font-extrabold">Akun Saya</span><span class="block text-[10px] text-zinc-400">Data diri & kontak</span></span>
+                        <span><span class="block text-sm font-extrabold">Akun Saya</span><span class="block text-[10px] text-zinc-400">Foto, data diri & kontak</span></span>
                     </button>
 
                     <button type="button" @click="tab = 'password'"
@@ -125,12 +172,57 @@
                 <section x-show="tab === 'akun'" x-transition.opacity class="soft-card rounded-[1.75rem] p-6 sm:p-7" id="akun">
                     <div class="mb-6">
                         <h3 class="text-base font-extrabold">Akun Saya</h3>
-                        <p class="text-xs text-zinc-400">Informasi akun admin yang terdaftar</p>
+                        <p class="text-xs text-zinc-400">Informasi akun dan foto profil admin yang terdaftar</p>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.profil.update') }}">
+                    <form method="POST" action="{{ route('admin.profil.update') }}" enctype="multipart/form-data" @reset="resetFormAkun()">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="hapus_foto" :value="hapusFoto ? '1' : '0'">
+
+                        {{-- Upload & Preview Foto Profil --}}
+                        <div class="mb-5 flex flex-col gap-4 rounded-2xl border border-zinc-100 bg-zinc-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-orange-500 text-2xl font-extrabold text-white shadow-sm">
+                                    <template x-if="previewFoto">
+                                        <img :src="previewFoto" alt="Preview Foto {{ $nama }}" class="h-full w-full object-cover">
+                                    </template>
+                                    <template x-if="!previewFoto">
+                                        <span x-text="inisial"></span>
+                                    </template>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold text-zinc-800">Foto Profil Admin</p>
+                                    <p class="mt-0.5 text-[11px] text-zinc-500">JPG, JPEG, PNG, atau WEBP • Maksimal 2 MB</p>
+                                    <p x-show="hapusFoto" x-cloak class="mt-1 text-[11px] font-bold text-red-600">
+                                        Foto akan dihapus saat menyimpan perubahan.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label for="foto" class="cursor-pointer rounded-full bg-orange-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-orange-600">
+                                    {{ $fotoUrl ? 'Ganti Foto' : 'Upload Foto' }}
+                                </label>
+                                <input type="file"
+                                       id="foto"
+                                       name="foto"
+                                       x-ref="fotoInput"
+                                       @change="onFotoChange($event)"
+                                       accept="image/png,image/jpeg,image/webp"
+                                       class="sr-only">
+
+                                <button type="button"
+                                        x-show="existingFoto || previewFoto"
+                                        x-cloak
+                                        @click="toggleHapusFoto()"
+                                        class="rounded-full border border-red-200 bg-white px-3.5 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50">
+                                    <span x-text="hapusFoto ? 'Batal Hapus' : 'Hapus Foto'"></span>
+                                </button>
+                            </div>
+                        </div>
+                        @error('foto')<div class="mb-4 text-xs font-semibold text-red-600">{{ $message }}</div>@enderror
+
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div class="flex flex-col gap-1.5">
                                 <label for="name" class="{{ $lbl }}">Nama Lengkap</label>
@@ -187,40 +279,11 @@
                                 @error('password_lama')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
 
-<<<<<<< HEAD
-
-                            {{-- Password baru --}}
-                            <div class="field">
-
-                                <label for="password_baru">
-                                    Password Baru
-                                </label>
-
-                                <div class="input-wrap">
-
-                                    <input
-                                        type="password"
-                                        id="password_baru"
-                                        name="password_baru"
-                                        class="input password-input"
-                                        placeholder="Min. 8 karakter, kapital, angka, dan simbol"
-                                        required
-                                    >
-
-                                    <button
-                                        type="button"
-                                        class="toggle-password"
-                                        data-target="password_baru">
-                                        Lihat
-                                    </button>
-
-=======
                             <div class="flex flex-col gap-1.5">
                                 <label for="password_baru" class="{{ $lbl }}">Password Baru</label>
                                 <div class="relative">
                                     <input type="password" id="password_baru" name="password_baru" class="{{ $inp }} pr-24" placeholder="Minimal 8 karakter" required>
                                     <button type="button" class="toggle-password absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400 hover:text-orange-600" data-target="password_baru">Lihat</button>
->>>>>>> vina
                                 </div>
                                 @error('password_baru')<span class="text-xs font-semibold text-red-600">{{ $message }}</span>@enderror
                             </div>
@@ -234,34 +297,10 @@
                             </div>
                         </div>
 
-<<<<<<< HEAD
-                        <div class="field full">
-    <span class="hint">
-        Password harus minimal 8 karakter, mengandung huruf besar,
-        huruf kecil, angka, dan simbol.
-    </span>
-</div>
-
-                        <div class="card-footer">
-
-                            <button type="reset" class="btn btn-secondary">
-                                Reset
-                            </button>
-
-                            <button type="submit" class="btn btn-primary">
-
-                                <svg viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="2.4"
-                                     stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 6 9 17l-5-5"/>
-                                </svg>
-
-=======
                         <div class="mt-6 flex flex-col-reverse justify-end gap-3 border-t border-zinc-100 pt-5 sm:flex-row">
                             <button type="reset" class="rounded-full bg-zinc-100 px-5 py-2.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-200">Reset</button>
                             <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-orange-600">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
->>>>>>> vina
                                 Perbarui Password
                             </button>
                         </div>
@@ -329,7 +368,14 @@
                 <div class="soft-card rounded-[1.75rem] p-6">
                     <div class="flex flex-col items-center text-center">
                         <div class="grid h-24 w-24 place-items-center rounded-full bg-orange-100 ring-4 ring-orange-50">
-                            <span class="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full bg-orange-500 text-3xl font-extrabold text-white shadow-lg shadow-orange-500/30">{{ $inisial }}</span>
+                            <div class="grid h-[4.5rem] w-[4.5rem] place-items-center overflow-hidden rounded-full bg-orange-500 text-3xl font-extrabold text-white shadow-lg shadow-orange-500/30">
+                                <template x-if="previewFoto">
+                                    <img :src="previewFoto" alt="{{ $nama }}" class="h-full w-full object-cover">
+                                </template>
+                                <template x-if="!previewFoto">
+                                    <span x-text="inisial"></span>
+                                </template>
+                            </div>
                         </div>
                         <p class="mt-3 text-base font-extrabold">{{ $nama }}</p>
                         <p class="max-w-full truncate text-xs text-zinc-400">{{ $user->email }}</p>

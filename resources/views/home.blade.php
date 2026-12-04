@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Galeri Magang - Membangun Masa Depan Karier &amp; Talenta</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;600&family=Bricolage+Grotesque:wght@800&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = { theme: { extend: {
@@ -12,76 +12,88 @@
       colors: { paper:'#faf9fc', lime:'#e9f56b', brand:'#34d3b0' } } } };
   </script>
   <style>
-/* Komponen & animasi pendukung landing */
-.float-card{position:absolute;width:7rem;height:9rem;object-fit:cover;border-radius:1rem;box-shadow:0 16px 36px -14px rgba(0,0,0,.3)}
-.bubble{position:absolute;padding:.2rem .65rem;border-radius:.75rem;font-size:.7rem;font-weight:600;z-index:5}
-.avatar{width:100%;max-width:3.6rem;aspect-ratio:1;object-fit:cover;border-radius:1rem;margin-inline:auto;box-shadow:0 8px 20px -8px rgba(0,0,0,.3)}
-#statement .w{opacity:.15}
-
-/* ===== HERO (hero terang dengan foto yang membesar saat scroll) =====
-   Splash ERA sekarang ada di partials/navbar.blade.php (hanya muncul saat reload) */
 body.lock{overflow:hidden}
-#hero-h .w{display:inline-block;opacity:0;filter:blur(8px)}
-.hero-card img{display:block;width:100%;height:100%;object-fit:cover}
 
-/* ===== PILIHAN MAGANG / KERJA: tombol vertikal (tulisan menyamping) ===== */
-[data-copy="full"]{opacity:0;visibility:hidden}
-.vbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:.8rem;width:5.5rem;height:21rem;padding:.9rem 0 1.1rem;border-radius:9999px;background:#fff;border:1px solid rgba(0,0,0,.12);color:#111;cursor:pointer;transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
-@media(min-width:768px){.vbtn{width:6.75rem;height:27rem}}
-.vbtn:hover{border-color:#111}
-.vbtn-ico{flex:none;width:2.9rem;height:2.9rem;border-radius:9999px;background:#fff7ed;color:#ea580c;display:flex;align-items:center;justify-content:center;transition:background .35s,color .35s,transform .4s}
-.vbtn-ico svg{width:1.45rem;height:1.45rem}
-.vbtn:hover .vbtn-ico{transform:rotate(-12deg) scale(1.08)}
-.vbtn-body{position:relative;flex:1;width:100%;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
-.vlabel,.vgrp span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:600;font-size:1.2rem;letter-spacing:.14em;text-transform:uppercase}
-@media(min-width:768px){.vlabel,.vgrp span{font-size:1.5rem}}
-.vlabel{transition:opacity .3s}
-.vtrack{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .3s;animation:vrun 7s linear infinite;animation-play-state:paused}
-.vgrp{display:flex;flex-direction:column;align-items:center;gap:1.3rem;padding-bottom:1.3rem;flex:none}
-.vgrp i{flex:none;width:.5rem;height:.5rem;border-radius:9999px;background:#f97316}
-.vbtn:hover .vlabel,.vbtn:focus-visible .vlabel{opacity:0}
-.vbtn:hover .vtrack,.vbtn:focus-visible .vtrack{opacity:1;animation-play-state:running}
-.vbtn.active{background:#111;color:#fff;border-color:#111;box-shadow:0 24px 40px -18px rgba(249,115,22,.6)}
-.vbtn.active .vbtn-ico{background:#f97316;color:#fff}
-@keyframes vrun{to{transform:translateY(-50%)}}
-@media (prefers-reduced-motion:reduce){.vtrack{animation:none}}
+/* ===== HERO ===== */
+#hero-h{font-family:'Bricolage Grotesque','Inter',system-ui,sans-serif;font-weight:800;font-size:clamp(2.8rem,9.5vw,6.5rem);line-height:1.02;letter-spacing:-.04em;color:#111;text-align:center}
+#hero-h .ln{display:block}
+#hero-h .wd{display:inline-block;white-space:nowrap;margin-inline:.06em}
+#hero-h .ch{display:inline-block;opacity:0;will-change:transform;cursor:default}
+#hero-h .ch.hl{padding:0 .08em;margin-inline:.02em;border:.045em solid #111;border-radius:.34em;background:var(--c,#fed7aa)}
+#hero-h .ch.c0{--c:#fed7aa}
+#hero-h .ch.c1{--c:#f97316;color:#fff}
+#hero-h .ch.c2{--c:#fff}
+#hero-h .ch.c3{--c:#e9f56b}
 
-/* ===== PETA ALUR SELEKSI ===== */
-#map-board{container-type:inline-size}
-.map-stop{position:absolute;transform:translate(-50%,-50%);z-index:3}
-.map-pin{position:relative;width:3rem;height:3rem;border-radius:9999px;background:#fff;color:#111;border:2px solid #111;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
-@media(min-width:768px){.map-pin{width:3.75rem;height:3.75rem}}
-.map-pin .ic{width:1.45rem;height:1.45rem}
-@media(min-width:768px){.map-pin .ic{width:1.8rem;height:1.8rem}}
-.map-pin:hover{border-color:#f97316}
-.map-pin .num{position:absolute;top:-.5rem;right:-.5rem;width:1.35rem;height:1.35rem;border-radius:9999px;background:#111;color:#fff;border:2px solid #fff;font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:background .3s,color .3s}
-.map-pin.reached{background:#f97316;border-color:#f97316;color:#fff}
-.map-pin.reached .num{background:#fff;color:#f97316;border-color:#f97316}
-.map-pin.current::before,.map-pin.current::after{content:"";position:absolute;inset:-2px;border-radius:9999px;border:2px solid #f97316;animation:ripple 2s ease-out infinite;pointer-events:none}
-.map-pin.current::after{animation-delay:1s}
-.map-pin.current .ic{animation:wiggle 1.8s ease-in-out infinite}
-.map-pin .lbl{position:absolute;top:50%;transform:translateY(-50%);width:calc(38cqw - 2.6rem);max-width:13rem;padding:.5rem .65rem;border-radius:.9rem;background:rgba(255,255,255,.95);box-shadow:0 10px 24px -10px rgba(0,0,0,.35);color:rgba(0,0,0,.5);pointer-events:none;transition:color .3s,box-shadow .3s}
-@media(min-width:768px){.map-pin .lbl{width:calc(38cqw - 3.2rem);padding:.65rem .9rem}}
-.map-pin[data-side="r"] .lbl{left:calc(100% + .7rem);text-align:left}
-.map-pin[data-side="l"] .lbl{right:calc(100% + .7rem);text-align:right}
-.lbl small{display:block;margin-bottom:.15rem;font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#f97316}
-.lbl strong{display:block;font-size:clamp(.78rem,3.5cqw,1.2rem);font-weight:600;line-height:1.2}
-.map-pin.current .lbl{color:#111;box-shadow:0 14px 30px -10px rgba(249,115,22,.55)}
-.map-me{position:absolute;transform:translate(-50%,calc(-100% - 2.7rem));z-index:4;pointer-events:none}
-.map-me span{position:relative;display:block;padding:.3rem .8rem;border-radius:9999px;background:#111;color:#fff;font-size:.72rem;font-weight:600;white-space:nowrap;box-shadow:0 6px 16px -4px rgba(0,0,0,.4);animation:bob 1.4s ease-in-out infinite}
-@media(min-width:768px){.map-me span{font-size:.85rem;padding:.35rem .95rem}}
-.map-me span::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#111}
-.map-dot{position:absolute;left:50%;top:50%;width:.5rem;height:.5rem;margin:-.25rem;border-radius:9999px;background:#f97316;pointer-events:none}
-.flow{animation:flow 2s linear infinite}
-.drift{animation:drift 7s ease-in-out infinite alternate}
-#route-prog{filter:drop-shadow(0 0 6px rgba(249,115,22,.55))}
-@keyframes flow{to{stroke-dashoffset:-32}}
-@keyframes drift{to{transform:translateY(10px)}}
+.bubble-x{position:relative;display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:9999px;background:#fff;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111;font-weight:700;font-size:.74rem;line-height:1;white-space:nowrap;animation:bob 2.4s ease-in-out infinite;transition:background .25s,color .25s,box-shadow .25s}
+.bubble-x::after{content:"";position:absolute;left:1.1rem;top:100%;width:.7rem;height:.7rem;background:inherit;border-right:2px solid #111;border-bottom:2px solid #111;transform:translateY(-.38rem) rotate(45deg);transition:background .25s}
+.bubble-x:hover{background:#f97316;color:#fff;box-shadow:5px 5px 0 #111}
+.bubble-x svg{width:.9rem;height:.9rem;transition:transform .25s}
+.bubble-x:hover svg{transform:translateX(3px)}
+.bubble-o{background:#f97316;color:#fff;animation-delay:-1.1s}
+.bubble-o:hover{background:#111}
+
+.cutout-person{object-fit:contain;object-position:bottom center;filter:drop-shadow(0 14px 18px rgba(0,0,0,.16));transition:translate .35s cubic-bezier(.22,1,.36,1)}
+.cutout-person:hover{translate:0 -10px}
+
+.hero-grid{background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:44px 44px;animation:gridmove 22s linear infinite;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.blob{position:absolute;border-radius:9999px;filter:blur(64px);opacity:.55;animation:blobmove 14s ease-in-out infinite alternate}
+.spark{animation:twinkle 3.2s ease-in-out infinite}
+.floaty{animation:floaty 6s ease-in-out infinite}
+.spin-slow{animation:spin 18s linear infinite}
+@keyframes gridmove{to{background-position:44px 44px}}
+@keyframes blobmove{to{transform:translate(50px,-36px) scale(1.18)}}
+@keyframes twinkle{0%,100%{transform:scale(.7) rotate(0);opacity:.55}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
+@keyframes floaty{50%{transform:translateY(-14px) rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes bob{50%{transform:translateY(-5px)}}
-@keyframes ripple{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
-@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(12deg) scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.map-pin.current::before,.map-pin.current::after,.map-pin.current .ic{animation:none}}
-</style>
+@media (prefers-reduced-motion:reduce){.hero-grid,.blob,.spark,.floaty,.spin-slow,.bubble-x{animation:none}}
+
+/* ===== MARQUEE (strip teks lurus & logo kampus) ===== */
+.marq-track{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marq:hover .marq-track{animation-play-state:paused}
+.marq-grp{display:flex;flex:none;align-items:center;gap:3rem;padding-right:3rem}
+.marq-txt .marq-grp{gap:1.5rem;padding-right:1.5rem;font-weight:600;font-size:.9rem;white-space:nowrap}
+.marq-txt .marq-grp i{width:.45rem;height:.45rem;border-radius:9999px;background:#fff;flex:none}
+.marq-logo{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.logo-item{flex:none;display:flex;align-items:center;justify-content:center;height:6rem;width:10rem}
+@media(min-width:768px){.logo-item{height:8rem;width:14rem}}
+.logo-item img{max-height:100%;max-width:100%;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .3s,opacity .3s,transform .3s}
+.logo-item:hover img{filter:none;opacity:1;transform:scale(1.08)}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marq-track{animation:none}}
+
+/* ===== BENTO ===== */
+.bento-card{border-radius:1.85rem;border:2px solid #111;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1)}
+.bento-card:hover{transform:translate(-3px,-3px)}
+.kegiatan-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .7s ease,transform 3.6s ease;pointer-events:none}
+.kegiatan-slide.is-active{opacity:1;transform:scale(1)}
+.pill-f{display:inline-block;padding:.5rem 1.05rem;border-radius:9999px;background:#fff;color:#111;border:2px solid #111;font-size:.78rem;font-weight:700;box-shadow:3px 3px 0 #111;white-space:nowrap;animation:bob 3.6s ease-in-out infinite;transition:background .2s,color .2s}
+.pill-f:hover{background:#111;color:#fff}
+.mini-card{display:flex;align-items:center;gap:.75rem;padding:.7rem .85rem;border-radius:1rem;background:#fff;border:2px solid #111;box-shadow:3px 3px 0 #111;font-size:.75rem;font-weight:600;line-height:1.35;color:#111;transition:transform .2s ease}
+.mini-card:hover{transform:translateX(3px)}
+.mini-card img{width:2.75rem;height:2.75rem;border-radius:.65rem;object-fit:cover;border:1.5px solid #111;flex:none}
+.mini-card i{flex:none;width:2.75rem;height:2.75rem;border-radius:.65rem;background:#ffedd5;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.1rem}
+@media (prefers-reduced-motion:reduce){.pill-f,.kegiatan-slide{animation:none;transition:none}}
+
+/* ===== JOIN ===== */
+#join-cluster{container-type:inline-size}
+.head{position:absolute;width:auto;z-index:2;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,.18));animation:bob 4.2s ease-in-out infinite;transition:scale .3s}
+.head:hover{scale:1.06}
+.head-round{border-radius:9999px;object-fit:cover;aspect-ratio:1;border:3px solid #fff;box-shadow:0 14px 22px -10px rgba(0,0,0,.3)}
+.keycap{position:absolute;z-index:4;display:inline-flex;align-items:center;justify-content:center;padding:.35em .85em;border-radius:.9em;background:var(--k,#fff);color:var(--t,#111);border:2px solid #111;box-shadow:0 .22em 0 #111;font-weight:700;font-size:clamp(.72rem,3.6cqw,1.55rem);line-height:1.1;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.head,.pill-f{animation:none}}
+
+/* ===== LOWONGAN MAGANG ===== */
+.mg-card{position:relative;display:flex;flex-direction:column;padding:1.4rem;border-radius:1.5rem;background:#fff;border:2px solid #111;box-shadow:5px 5px 0 #111;transition:translate .25s,box-shadow .25s}
+.mg-card:hover{translate:-2px -2px;box-shadow:8px 8px 0 #f97316}
+
+/* ===== REVIEW ===== */
+.no-scrollbar{scrollbar-width:none}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.testi-card{flex:none;scroll-snap-align:start;width:17rem;background:#fff;border-radius:1.25rem;padding:1.25rem;box-shadow:0 14px 30px -16px rgba(0,0,0,.25);display:flex;flex-direction:column}
+@media(min-width:768px){.testi-card{width:19rem}}
+  </style>
 </head>
 <body class="bg-paper text-zinc-900 font-sans antialiased overflow-x-hidden">
 
@@ -89,354 +101,595 @@ body.lock{overflow:hidden}
 @include('partials.navbar')
 
 <main>
-<!-- 1. HERO -->
-<section id="hero" class="relative h-screen min-h-[34rem] overflow-hidden bg-paper pt-16">
-  <div id="hero-copy" class="relative z-10 flex flex-col items-center text-center px-6 pt-6 md:pt-10">
-    <h1 id="hero-h" class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1] max-w-4xl">{{ $hero['baris1'] }}{{ filled($hero['baris2'] ?? null) ? ' ' . strip_tags($hero['baris2']) : '' }}</h1>
-    <p class="hero-sub mt-5 text-xs md:text-sm text-black/60 max-w-xl">{{ $hero['deskripsi'] }}</p>
-    <div class="hero-sub mt-5 flex items-center gap-3">
-      <a href="#showcase" class="px-6 py-2.5 rounded-full bg-orange-500 text-white text-xs font-medium hover:scale-105 transition">Eksplorasi Semua Program</a>
-      <a href="{{ route('lowongan.index') }}" class="px-6 py-2.5 rounded-full text-xs font-medium hover:scale-105 transition">Lihat Lowongan</a>
-    </div>
-  </div>
+<!-- 1. HERO (5 FOTO HERO) -->
+@php
+  $heroLima = collect($heroOrang ?? [])->take(5)->values();
+@endphp
+<section id="hero" class="relative min-h-[36rem] md:min-h-[44rem] pt-24 md:pt-28 overflow-hidden flex flex-col justify-between">
 
-  <div id="card-l" class="hero-card absolute overflow-hidden rounded-3xl" style="left:-2vw;bottom:-10vh;width:26vw;height:28vh"><img src="{{ $mediaHome->slice(0,1)->first()?->fotoUrl() ?? $hero['foto'] ?? 'https://picsum.photos/seed/pr1/600/500' }}" alt="Kegiatan Galeri Magang"></div>
-  <div id="card-c" class="hero-card absolute overflow-hidden rounded-3xl" style="left:50%;bottom:-10vh;width:34vw;height:34vh">
-    <img src="{{ $hero['foto'] ?? $mediaHome->first()?->fotoUrl() ?? 'https://picsum.photos/seed/pr2/1600/1000' }}" alt="Galeri Magang">
-    <div id="hero-cap" class="absolute inset-0 flex items-end p-6 md:p-12 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0">
-      <h2 class="text-2xl md:text-5xl font-semibold tracking-tight text-white max-w-xl leading-[1.08]">Satu portal untuk semua peluang karier.</h2>
-    </div>
-  </div>
-  <div id="card-r" class="hero-card absolute overflow-hidden rounded-3xl" style="right:-3vw;bottom:-10vh;width:28vw;height:30vh"><img src="{{ $mediaHome->slice(1,1)->first()?->fotoUrl() ?? $hero['foto'] ?? 'https://picsum.photos/seed/pr3/600/500' }}" alt="Tim atau kegiatan Galeri Magang"></div>
-</section>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 0C12 7 17 12 24 12C17 12 12 17 12 24C12 17 7 12 0 12C7 12 12 7 12 0Z" fill="currentColor"/></symbol>
+  </svg>
 
-<!-- 5. STATEMENT + FLOATING CARDS -->
-<section class="relative mt-24 min-h-[85vh] px-6 py-28 flex items-center justify-center overflow-hidden">
-  <h2 id="statement" class="relative z-10 text-2xl md:text-4xl font-medium tracking-tight text-center max-w-3xl leading-snug">Akses {{ $lowongan->count() + $program->count() }} peluang aktif untuk program magang dan lowongan kerja yang dikelola Galeri Magang.</h2>
-  <div class="absolute inset-0 hidden min-[1200px]:block pointer-events-none">
-    @foreach($mediaHome->take(5) as $i => $media)
-      @php
-        $pos = ['left:2%;top:6%', 'left:7%;top:38%', 'left:3%;top:68%', 'right:4%;top:14%', 'right:8%;top:56%'];
-      @endphp
-      <img class="float-card" data-speed="{{ 0.3 + ($i * 0.1) }}" style="{{ $pos[$i] }}" src="{{ $media->fotoUrl() }}" alt="{{ $media->judul ?? 'Galeri Magang' }}">
+  {{-- BACKGROUND ANIMATIF --}}
+  <div id="hero-bg" class="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true"
+       style="background:linear-gradient(180deg,#fff7ed 0%,#ffffff 55%,#faf9fc 100%)">
+    <div class="hero-grid absolute inset-0"></div>
+
+    <div class="blob bg-orange-300 w-72 h-72 md:w-96 md:h-96 -left-16 top-24"></div>
+    <div class="blob bg-orange-200 w-72 h-72 md:w-[26rem] md:h-[26rem] right-[-4rem] top-10" style="animation-delay:-4s"></div>
+    <div class="blob bg-amber-200 w-60 h-60 md:w-80 md:h-80 left-[38%] top-[42%]" style="animation-delay:-8s;opacity:.35"></div>
+
+    @php
+      // [left, top, ukuran, warna, delay, kedalaman parallax]
+      $sparks = [
+        ['5%',  '16%', 'w-7 h-7',   'text-orange-500', '0s',    26],
+        ['14%', '46%', 'w-4 h-4',   'text-zinc-900',   '-1.2s', 18],
+        ['9%',  '70%', 'w-6 h-6',   'text-orange-400', '-2s',   34],
+        ['30%', '12%', 'w-4 h-4',   'text-lime-500',   '-.6s',  22],
+        ['48%', '8%',  'w-5 h-5',   'text-orange-400', '-1.8s', 30],
+        ['66%', '14%', 'w-4 h-4',   'text-zinc-900',   '-2.4s', 16],
+        ['86%', '20%', 'w-8 h-8',   'text-orange-500', '-.3s',  38],
+        ['92%', '52%', 'w-5 h-5',   'text-zinc-900',   '-1.5s', 24],
+        ['80%', '72%', 'w-4 h-4',   'text-orange-400', '-2.8s', 20],
+      ];
+    @endphp
+    @foreach($sparks as [$sl, $st, $sz, $sc, $sd, $sp])
+      <span class="plx absolute" data-depth="{{ $sp }}" style="left:{{ $sl }};top:{{ $st }}">
+        <svg class="spark {{ $sz }} {{ $sc }}" style="animation-delay:{{ $sd }}"><use href="#spark"/></svg>
+      </span>
     @endforeach
-    <span class="bubble bg-black text-white" style="left:4%;top:30.5%">{{ $mentor }} Mentor</span>
-    <span class="bubble bg-orange-500 text-white" style="right:6%;top:41%">{{ $lowongan->count() + $program->count() }} Peluang Aktif</span>
+
+    <span class="plx absolute" data-depth="30" style="left:22%;top:30%"><span class="floaty block w-9 h-9 rounded-full border-[5px] border-orange-300"></span></span>
+    <span class="plx absolute" data-depth="22" style="left:74%;top:34%"><span class="floaty block w-6 h-6 rounded-full bg-lime" style="animation-delay:-2s"></span></span>
+    <span class="plx absolute" data-depth="36" style="left:58%;top:60%"><span class="floaty block w-5 h-5 rounded-full bg-orange-300" style="animation-delay:-3.4s"></span></span>
+    <span class="plx absolute" data-depth="28" style="left:40%;top:26%">
+      <svg class="spin-slow w-8 h-8 text-zinc-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg>
+    </span>
+    <span class="plx absolute" data-depth="24" style="left:84%;top:40%">
+      <svg class="floaty w-16 h-6 text-orange-500" viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" style="animation-delay:-1s"><path d="M3 12c6-10 10 10 16 0s10 10 16 0 10 10 16 0 6 0 10-4"/></svg>
+    </span>
+    <span class="plx absolute" data-depth="20" style="left:3%;top:36%">
+      <svg class="floaty w-14 h-6 text-zinc-900" viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" style="animation-delay:-3s"><path d="M3 12c6-10 10 10 16 0s10 10 16 0 10 10 16 0 6 0 10-4"/></svg>
+    </span>
+  </div>
+
+  {{-- JUDUL 2 BARIS + BARIS KECIL --}}
+  <div id="hero-copy" class="relative z-20 flex flex-col items-center text-center px-4 pt-2 md:pt-4">
+    @if(filled($hero['baris2'] ?? null))
+      <span class="hero-sub inline-block px-3 py-1.5 rounded-md bg-orange-200 border-2 border-white shadow-md text-[11px] font-bold tracking-wide text-zinc-900" style="rotate:-3deg">{!! \App\Models\ProfilPerusahaan::tebal($hero['baris2']) !!}</span>
+    @endif
+
+    <div class="relative inline-block mt-5 md:mt-8 px-1">
+      <div class="flex justify-center gap-3 mb-4 md:mb-0">
+        <div class="hero-sticker md:absolute md:-top-8 md:left-0 z-30" style="rotate:-4deg">
+          <a href="#magang" class="bubble-x bubble-o">{{ $lowongan->count() + $program->count() }} Peluang Aktif</a>
+        </div>
+        <div class="hero-sticker md:absolute md:-top-8 md:right-0 z-30" style="rotate:4deg">
+          <a href="{{ route('tentang') }}" class="bubble-x" aria-label="Explore, tentang Galeri Magang">
+            Explore
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <h1 id="hero-h">{{ filled($hero['baris1'] ?? null) ? $hero['baris1'] : 'Galeri Magang' }}</h1>
+    </div>
+
+    <p class="hero-sub mt-5 text-xs md:text-sm text-black/60 max-w-[92vw] md:max-w-2xl truncate">{{ $hero['deskripsi'] }}</p>
+  </div>
+
+  {{-- 5 FOTO HERO --}}
+  @if($heroLima->isNotEmpty())
+    <div id="hero-photos" class="relative z-10 w-full max-w-6xl mx-auto px-4 mt-8 flex items-end justify-center gap-2 md:gap-4 h-44 md:h-64 lg:h-72">
+      @foreach($heroLima as $o)
+        <figure class="hero-photo min-w-0 flex-1 h-full max-w-[14rem] flex items-end justify-center">
+          <img src="{{ $o->fotoUrl() }}"
+               alt="{{ $o->judul ?? 'Talenta Galeri Magang' }}"
+               draggable="false"
+               class="cutout-person w-full h-full select-none">
+        </figure>
+      @endforeach
+    </div>
+  @else
+    <div class="h-10"></div>
+  @endif
+</section>
+
+<!-- 2. PENGERTIAN / TENTANG SINGKAT (1 FOTO) -->
+@php
+  $marqueeTeks = ['Magang lebih dari sekadar sertifikat', 'Lowongan kerja yang transparan', 'Didampingi mentor berpengalaman', 'Terhubung dengan kampus & industri'];
+  $marqueeTeks = array_merge($marqueeTeks, $marqueeTeks, $marqueeTeks);
+  $fotoTentang = $tentang['foto'] ?: ($hero['foto'] ?: ($mediaHome->first()?->fotoUrl()));
+@endphp
+<section id="tentang-singkat" class="relative pb-16 md:pb-24 overflow-hidden">
+  {{-- Garis pembatas lurus di bawah hero --}}
+  <div class="marq marq-txt overflow-hidden bg-orange-500 text-white border-y-2 border-zinc-900 py-2.5">
+    <div class="marq-track">
+      @for($g = 0; $g < 2; $g++)
+        <div class="marq-grp" @if($g) aria-hidden="true" @endif>
+          @foreach($marqueeTeks as $t)<span>{{ $t }}</span><i></i>@endforeach
+        </div>
+      @endfor
+    </div>
+  </div>
+
+  <div class="rv relative max-w-4xl mx-auto mt-14 px-6">
+    <div class="relative rounded-[2rem] bg-orange-100 px-6 md:px-14 pt-10 pb-12 text-center">
+      <h2 class="text-2xl md:text-4xl font-semibold tracking-tight leading-snug text-zinc-900">{{ $tentang['judul'] }}</h2>
+      <p class="mt-4 text-2xl md:text-3xl text-orange-600" style="font-family:'Caveat',cursive;font-weight:600">{{ $tentang['label'] }}</p>
+      <svg class="absolute left-0 right-0 top-[calc(100%-1px)] w-full h-6 text-orange-100" viewBox="0 0 800 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H800V8C750 28 700 -4 650 12S550 24 500 10S400 -2 350 12S250 24 200 10S100 -2 50 12S10 20 0 8Z" fill="currentColor"/></svg>
+    </div>
+
+    <div class="mt-16 grid md:grid-cols-[3fr_2fr] gap-10 md:gap-12 items-center">
+      <div class="space-y-4 text-sm text-black/70 leading-relaxed">
+        @foreach($tentang['paragraf']->take(4) as $k => $p)
+          <p class="{{ $k === 0 ? 'text-base font-medium text-zinc-900' : '' }}">{{ $p }}</p>
+        @endforeach
+        <div class="pt-3 flex items-center gap-4">
+          <a href="{{ route('tentang') }}" class="inline-block px-6 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-orange-500 transition">Kenali Galeri Magang</a>
+          <span class="hidden sm:flex items-center gap-1 text-xl text-orange-600" style="font-family:'Caveat',cursive;font-weight:600">
+            ini yang bisa kami bantu
+            <svg class="w-8 h-8 -rotate-12" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22c8 4 16 0 20-12M18 10l6-1 1 6"/></svg>
+          </span>
+        </div>
+      </div>
+
+      @if($fotoTentang)
+        <div class="relative mx-auto w-full max-w-xs">
+          <div class="rounded-3xl border-2 border-zinc-900 bg-white p-2 shadow-[6px_6px_0_#111] rotate-2 hover:rotate-0 transition-transform duration-300">
+            <img src="{{ $fotoTentang }}" alt="Tentang Galeri Magang" class="w-full aspect-[4/5] object-cover rounded-2xl">
+          </div>
+          <span class="absolute -top-4 -left-3 px-3 py-1 rounded-md bg-orange-500 text-white text-xl border-2 border-white shadow-md -rotate-6" style="font-family:'Caveat',cursive;font-weight:600">Galeri Magang</span>
+        </div>
+      @endif
+    </div>
   </div>
 </section>
 
-<!-- 2. SHOWCASE: tombol vertikal di kiri (hover = teks berjalan + ganti penjelasan), teks di kanan -->
-<section id="showcase" class="px-6 md:px-16 py-16 grid md:grid-cols-[2fr_3fr] gap-10 md:gap-16 items-center max-w-7xl mx-auto">
-  <!-- Kiri: dua tombol tulisan menyamping -->
-  <div class="rv flex flex-col items-center">
-    <div class="flex gap-4 md:gap-6">
-      <button type="button" class="vbtn" data-pick="intern" aria-pressed="true" aria-label="Program Magang">
-        <span class="vbtn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 8v6"/></svg></span>
-        <span class="vbtn-body">
-          <span class="vlabel">Program Magang</span>
-          <span class="vtrack" aria-hidden="true">
-            <span class="vgrp"><span>Program Magang</span><i></i><span>Program Magang</span><i></i></span>
-            <span class="vgrp"><span>Program Magang</span><i></i><span>Program Magang</span><i></i></span>
-          </span>
-        </span>
-      </button>
-      <button type="button" class="vbtn" data-pick="full" aria-pressed="false" aria-label="Lowongan Kerja">
-        <span class="vbtn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/><path d="M10 13v2h4v-2"/></svg></span>
-        <span class="vbtn-body">
-          <span class="vlabel">Lowongan Kerja</span>
-          <span class="vtrack" aria-hidden="true">
-            <span class="vgrp"><span>Lowongan Kerja</span><i></i><span>Lowongan Kerja</span><i></i></span>
-            <span class="vgrp"><span>Lowongan Kerja</span><i></i><span>Lowongan Kerja</span><i></i></span>
-          </span>
-        </span>
-      </button>
+<!-- 3. LOGO KAMPUS MITRA -->
+@if($mitraKampus->isNotEmpty())
+  @php
+    $ulang = max(1, (int) ceil(8 / $mitraKampus->count()));
+    $unitLogo = collect(range(1, $ulang))->flatMap(fn () => $mitraKampus);
+  @endphp
+  <section id="mitra-kampus" class="rv px-6 pb-20 max-w-7xl mx-auto">
+    <p class="text-center text-[10px] tracking-[.2em] font-semibold mb-2">KAMPUS <span class="text-orange-500">MITRA</span></p>
+    <h2 class="text-center text-2xl md:text-4xl font-semibold tracking-tight">Dipercaya {{ $mitraKampus->count() }} kampus &amp; mitra</h2>
+    <div class="marq marq-logo mt-10 overflow-hidden">
+      <div class="marq-track" style="animation-duration:{{ max(28, $unitLogo->count() * 5) }}s">
+        @for($g = 0; $g < 2; $g++)
+          <div class="marq-grp" @if($g) aria-hidden="true" @endif>
+            @foreach($unitLogo as $m)
+              <div class="logo-item" title="{{ $m->judul }}"><img src="{{ $m->fotoUrl() }}" alt="{{ $g ? '' : ($m->judul ?? 'Mitra Galeri Magang') }}" loading="lazy" draggable="false"></div>
+            @endforeach
+          </div>
+        @endfor
+      </div>
     </div>
-    <p class="mt-5 text-[11px] text-black/40 text-center">Arahkan kursor ke tombol untuk berganti penjelasan</p>
+  </section>
+@endif
+
+<!-- 4. BENTO: apa saja yang kamu dapatkan -->
+@php
+  $kg = $kegiatan->filter(fn ($k) => filled($k->foto))->values();
+  $slidesKegiatan = $kg->take(6)->values();
+  $kgLain = $kg->slice(1, 2)->values();
+
+  $benefitList = $benefit->isNotEmpty() ? $benefit : collect(['Mentoring langsung', 'Proyek industri nyata', 'Sertifikat nasional', 'Konversi SKS', 'Uang saku bulanan', 'Networking profesional', 'Portofolio siap pakai']);
+
+  $faktaTampil = $faktaBiasa->isNotEmpty()
+    ? $faktaBiasa->take(3)->map(fn ($f) => ['k' => $f->judul, 'v' => $f->deskripsi ?: $f->label])->values()
+    : collect([
+        ['k' => $mentor . '+', 'v' => 'Mentor pendamping'],
+        ['k' => ($lowongan->count() + $program->count()) . '', 'v' => 'Peluang aktif saat ini'],
+        ['k' => $mitraKampus->count() . '+', 'v' => 'Kampus & mitra terhubung'],
+      ]);
+  $pillRot = [-6, 4, -3, 5, -4, 3, -5];
+@endphp
+<section id="bento" class="px-6 md:px-16 pb-20 max-w-6xl mx-auto">
+  <div class="rv text-center mb-10">
+    <p class="text-[10px] tracking-[.2em] font-semibold mb-2">SELAMA <span class="text-orange-500">MAGANG</span></p>
+    <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">Apa saja yang kamu dapatkan?</h2>
   </div>
 
-  <!-- Kanan: teks 2 versi, berganti saat tombol di kiri di-hover / diklik -->
-  <div class="rv grid">
-    <div data-copy="intern" style="grid-area:1/1">
-      <p class="text-[10px] tracking-[.2em] font-semibold mb-3">PROGRAM MAGANG MAHASISWA</p>
-      <h2 class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
-        Magang,<br><span data-swap="Konversi.|Sertifikasi.|Karier." class="text-black/25 inline-block">Konversi.</span><br>
-        <span class="text-orange-600">&amp;</span> <span class="text-orange-300">Non-Konversi</span>
-      </h2>
-      <p class="mt-4 text-sm text-black/60 max-w-md">{{ $program->count() > 0 ? $program->count() . ' program magang aktif tersedia.' : 'Program magang bersertifikat tersedia.' }} Bangun pengalaman nyata, dapatkan pendampingan mentor, dan kembangkan kompetensi melalui proyek industri.</p>
-      <div class="mt-5 flex flex-wrap gap-2"><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Konversi SKS resmi</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Uang saku bulanan</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Sertifikat nasional</span></div>
+  <div class="rv grid gap-5 md:grid-cols-3 md:auto-rows-[minmax(15.5rem,auto)]">
+    <!-- A: kegiatan (full sekotak dengan foto berubah-ubah) -->
+    <div id="kegiatan-box"
+         data-count="{{ $slidesKegiatan->count() }}"
+         class="bento-card relative md:row-span-2 overflow-hidden flex flex-col justify-between text-white min-h-[30rem] shadow-[6px_6px_0_#111] hover:shadow-[9px_9px_0_#f97316]"
+         style="background:linear-gradient(160deg,#18181b 0%,#27272a 55%,#7c2d12 140%)">
+      @if($slidesKegiatan->isNotEmpty())
+        @foreach($slidesKegiatan as $idx => $slide)
+          <img src="{{ $slide->fotoUrl() }}"
+               alt="{{ $slide->judul ?? 'Kegiatan Galeri Magang' }}"
+               loading="lazy"
+               data-slide-index="{{ $idx }}"
+               data-judul="{{ $slide->judul ?? 'Kegiatan Seru' }}"
+               data-deskripsi="{{ $slide->deskripsi ?: 'Dari kelas bareng mentor, proyek tim, sampai kegiatan kantor yang bikin kamu betah belajar.' }}"
+               class="kegiatan-slide {{ $idx === 0 ? 'is-active' : '' }}">
+        @endforeach
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/35 to-zinc-950/20 pointer-events-none"></div>
+      @else
+        <div class="absolute inset-0 flex items-center justify-center text-6xl opacity-40 pointer-events-none">📸</div>
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-transparent to-transparent pointer-events-none"></div>
+      @endif
+
+      <div class="relative z-10 p-6 flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-zinc-900 border border-zinc-900 text-[10px] font-bold tracking-wider uppercase shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+          Kegiatan
+        </span>
+
+        @if($slidesKegiatan->count() > 1)
+          <div class="flex items-center gap-1.5" role="tablist" aria-label="Pilih foto kegiatan">
+            @foreach($slidesKegiatan as $idx => $slide)
+              <button type="button"
+                      data-slide-btn="{{ $idx }}"
+                      aria-label="Foto kegiatan {{ $idx + 1 }}"
+                      class="h-2 rounded-full transition-all duration-300 {{ $idx === 0 ? 'w-6 bg-lime' : 'w-2 bg-white/60 hover:bg-white' }}"></button>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
+      <div class="relative z-10 p-6 pt-12">
+        <h3 id="kegiatan-judul" class="text-xl font-bold tracking-tight text-white">
+          {{ $slidesKegiatan->first()?->judul ?: 'Kegiatan Seru' }}
+        </h3>
+        <p id="kegiatan-deskripsi" class="mt-2 text-xs text-white/80 leading-relaxed">
+          {{ $slidesKegiatan->first()?->deskripsi ?: 'Dari kelas bareng mentor, proyek tim, sampai kegiatan kantor yang bikin kamu betah belajar.' }}
+        </p>
+      </div>
     </div>
-    <div data-copy="full" style="grid-area:1/1">
-      <p class="text-[10px] tracking-[.2em] font-semibold mb-3">LOWONGAN KERJA PROFESIONAL</p>
-      <h2 class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
-        Karier,<br><span data-swap="Full-Time.|Profesional.|Berkembang." class="text-black/25 inline-block">Full-Time.</span><br>
-        <span class="text-orange-600">&amp;</span> <span class="text-orange-300">Fresh Graduate</span>
-      </h2>
-      <p class="mt-4 text-sm text-black/60 max-w-md">{{ $lowongan->count() > 0 ? $lowongan->count() . ' lowongan aktif' : 'Lowongan kerja' }} tersedia{{ $mitra->isNotEmpty() ? ' dari ' . $mitra->count() . ' mitra terdaftar' : '' }}. Temukan posisi profesional dan fresh graduate dengan informasi kesempatan yang transparan.</p>
-      <div class="mt-5 flex flex-wrap gap-2"><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Gaji transparan</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Mitra terverifikasi ISO</span><span class="px-3 py-1 rounded-full border border-black/10 text-xs text-black/60">Jenjang karier jelas</span></div>
+
+    <!-- B: yang kamu dapat -->
+    <div class="bento-card relative md:col-span-2 overflow-hidden p-6 md:p-8 min-h-[15.5rem] shadow-[6px_6px_0_#111] hover:shadow-[9px_9px_0_#111]"
+         style="background:linear-gradient(115deg,#ffedd5 0%,#fed7aa 48%,#fb923c 100%)">
+      <div class="relative z-10 max-w-[16.5rem]">
+        <span class="inline-block px-2.5 py-0.5 rounded-md bg-white border border-zinc-900 text-[10px] font-bold tracking-wider uppercase text-zinc-900 mb-2">Keuntungan</span>
+        <h3 class="text-xl font-bold tracking-tight text-zinc-900">Yang Kamu Dapat</h3>
+        <p class="mt-2 text-xs text-zinc-800/80 leading-relaxed">Pengalaman kerja nyata, dukungan mentor, dan bekal yang langsung berguna untuk kariermu.</p>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-2.5 md:mt-0 md:absolute md:right-6 md:top-6 md:bottom-6 md:w-[53%] md:content-center md:justify-end">
+        @foreach($benefitList->take(8) as $i => $b)
+          <span class="pill-f" style="rotate:{{ $pillRot[$i % count($pillRot)] }}deg;animation-delay:-{{ $i * .5 }}s">{{ $b }}</span>
+        @endforeach
+      </div>
+    </div>
+
+    <!-- C: fun fact -->
+    <div class="bento-card p-6 bg-white shadow-[6px_6px_0_#111] hover:shadow-[9px_9px_0_#f97316] flex flex-col justify-between">
+      <div class="flex items-center justify-between border-b-2 border-zinc-900/10 pb-3">
+        <h3 class="text-lg font-bold tracking-tight text-zinc-900">Fun Fact</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-lime border border-zinc-900 text-[10px] font-bold text-zinc-900">Fakta</span>
+      </div>
+      <div class="mt-4 flex-1 flex flex-col justify-center gap-3.5">
+        @foreach($faktaTampil as $f)
+          <div class="flex items-center gap-3.5 rounded-2xl bg-orange-50/80 border border-orange-200/80 px-3.5 py-2.5">
+            <span class="text-2xl md:text-3xl font-extrabold tracking-tight text-orange-500 leading-none shrink-0">{{ $f['k'] }}</span>
+            <span class="text-xs font-medium text-zinc-700 leading-snug">{{ $f['v'] }}</span>
+          </div>
+        @endforeach
+      </div>
+    </div>
+
+    <!-- D: dokumentasi -->
+    <div class="bento-card p-6 shadow-[6px_6px_0_#111] hover:shadow-[9px_9px_0_#111] flex flex-col justify-between"
+         style="background:linear-gradient(180deg,#fff7ed 0%,#fed7aa 100%)">
+      <div class="flex items-center justify-between border-b-2 border-zinc-900/10 pb-3">
+        <h3 class="text-lg font-bold tracking-tight text-zinc-900">Dokumentasi</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-white border border-zinc-900 text-[10px] font-bold text-zinc-900">Highlight</span>
+      </div>
+      <div class="mt-4 flex-1 flex flex-col justify-end gap-3">
+        @forelse($kgLain as $k)
+          <div class="mini-card">
+            <img src="{{ $k->fotoUrl() }}" alt="" loading="lazy">
+            <span class="line-clamp-2">{{ $k->judul ?? 'Kegiatan' }}</span>
+          </div>
+        @empty
+          <div class="mini-card"><i>🛠️</i><span>Mengerjakan proyek industri nyata</span></div>
+          <div class="mini-card"><i>💬</i><span>Review portofolio bersama mentor</span></div>
+        @endforelse
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 9. ALUR SELEKSI (teks di kiri, peta di kanan) -->
-<section id="alur" class="px-6 md:px-16 py-20 max-w-7xl mx-auto">
-  <div class="grid lg:grid-cols-[2fr_3fr] gap-10 lg:gap-16 items-center rv">
-    <!-- Kiri: judul -->
-    <div class="text-center lg:text-left">
-      <p class="text-[10px] tracking-[.2em] font-semibold mb-3">PROSES <span class="text-orange-500">REKRUTMEN</span></p>
-      <h2 class="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">Alur Seleksi yang<br><span class="text-black/25">Terstruktur &amp; Cepat</span></h2>
-      <p class="mt-4 text-sm text-black/60 max-w-xl mx-auto lg:mx-0">Kami menghargai waktu dan komitmen Anda. Nikmati proses rekrutmen yang terstandarisasi, transparan, dan komunikatif dari awal hingga akhir.</p>
+<!-- 5. LOWONGAN MAGANG TERSEDIA (dari tabel program_magang) -->
+<section id="magang" class="px-6 md:px-16 pb-24 max-w-7xl mx-auto">
+  <div class="rv flex flex-wrap items-end justify-between gap-4 mb-10">
+    <div>
+      <p class="text-[10px] tracking-[.2em] font-semibold mb-2">PROGRAM <span class="text-orange-500">MAGANG</span></p>
+      <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">Lowongan magang yang tersedia</h2>
+      <p class="mt-3 text-sm text-black/60 max-w-lg">Pilih program yang cocok dengan jurusan dan minatmu, lalu daftar langsung dari sini.</p>
+    </div>
+    <a href="{{ route('program.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 text-white text-xs font-medium hover:bg-orange-500 transition">Lihat semua program
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  @if($program->isNotEmpty())
+    <div class="rv grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      @foreach($program as $p)
+        <article class="mg-card">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-600 text-[10px] font-bold tracking-wider">MAGANG</span>
+            @if(filled($p->tgl_buka))
+              <span class="text-[11px] text-black/50">Dibuka {{ \Illuminate\Support\Carbon::parse($p->tgl_buka)->format('d M Y') }}</span>
+            @endif
+          </div>
+
+          <h3 class="mt-4 text-lg font-semibold leading-snug text-zinc-900">{{ $p->nama_program }}</h3>
+
+          @if(filled($p->deskripsi ?? null))
+            <p class="mt-2 text-xs text-black/60 leading-relaxed">{{ \Illuminate\Support\Str::limit(strip_tags($p->deskripsi), 110) }}</p>
+          @endif
+
+          <div class="mt-4 space-y-1.5 text-xs text-black/60">
+            @if(filled($p->nama_mentor))
+              <p class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>Mentor: <strong class="text-zinc-900 font-semibold">{{ $p->nama_mentor }}</strong></p>
+            @endif
+            @if(filled($p->tgl_tutup ?? null))
+              <p class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>Batas daftar: <strong class="text-zinc-900 font-semibold">{{ \Illuminate\Support\Carbon::parse($p->tgl_tutup)->format('d M Y') }}</strong></p>
+            @endif
+          </div>
+
+          <a href="{{ route('program.show', $p->getKey()) }}" class="mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-zinc-900 transition">Lihat detail &amp; daftar
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </article>
+      @endforeach
+    </div>
+  @else
+    <div class="rv rounded-3xl border-2 border-dashed border-black/15 bg-white px-6 py-14 text-center">
+      <p class="text-lg font-semibold">Belum ada lowongan magang yang dibuka</p>
+      <p class="mt-2 text-sm text-black/60">Pantau terus halaman ini, program baru akan muncul di sini.</p>
+    </div>
+  @endif
+</section>
+
+<!-- 6. REVIEW ALUMNI (konten_website: jenis_konten = "review", status tayang) -->
+@php $pillWarna = ['#fed7aa', '#e9f56b', '#fff', '#111']; @endphp
+<section id="review" class="relative py-16 overflow-hidden bg-orange-100" style="background-image:radial-gradient(rgba(249,115,22,.16) 1.5px,transparent 1.5px);background-size:30px 30px">
+  <div class="rv">
+    <h2 class="text-center px-6 text-2xl md:text-4xl font-semibold tracking-tight text-zinc-900">Kata mereka yang sudah magang</h2>
+
+    @if($reviewAlumni->isNotEmpty())
+      <div id="testi-track" class="mt-10 flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar px-6 md:px-[max(1.5rem,calc((100vw-72rem)/2))] pb-4">
+        @foreach($reviewAlumni as $i => $t)
+          @php $w = $pillWarna[$i % 4]; @endphp
+          <article class="testi-card">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-base font-semibold leading-snug text-zinc-900">{{ $t['nama'] }}</h3>
+              <span class="w-10 h-10 rounded-full bg-orange-500 text-white text-sm font-bold flex items-center justify-center flex-none" aria-hidden="true">{{ mb_strtoupper(mb_substr($t['nama'], 0, 1)) }}</span>
+            </div>
+            <p class="mt-1 text-orange-500 text-xs tracking-widest" aria-label="Bintang {{ $t['rating'] }} dari 5">{{ str_repeat('★', $t['rating']) }}<span class="text-black/20">{{ str_repeat('★', 5 - $t['rating']) }}</span></p>
+            <hr class="my-3 border-black/10">
+            <p class="text-xs text-black/60 leading-relaxed flex-1">{{ $t['isi'] }}</p>
+            @if(filled($t['peran']))
+              <span class="self-start mt-4 px-3 py-1.5 rounded-full text-[10px] font-bold" style="background:{{ $w }};color:{{ $w === '#111' ? '#fff' : '#111' }};{{ $w === '#fff' ? 'border:1px solid rgba(0,0,0,.15)' : '' }}">{{ $t['peran'] }}</span>
+            @endif
+          </article>
+        @endforeach
+      </div>
+      <div class="mt-6 flex justify-center gap-4">
+        <button id="testi-prev" type="button" aria-label="Sebelumnya" class="w-11 h-11 rounded-full bg-white border-2 border-zinc-900 flex items-center justify-center hover:bg-orange-500 hover:text-white transition"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button id="testi-next" type="button" aria-label="Berikutnya" class="w-11 h-11 rounded-full bg-white border-2 border-zinc-900 flex items-center justify-center hover:bg-orange-500 hover:text-white transition"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    @else
+      <div class="mt-10 mx-auto max-w-xl px-6">
+        <div class="rounded-3xl border-2 border-dashed border-black/15 bg-white px-6 py-12 text-center">
+          <p class="text-lg font-semibold">Belum ada review dari alumni</p>
+          <p class="mt-2 text-sm text-black/60">Review akan muncul di sini setelah peserta magang membagikan pengalamannya.</p>
+        </div>
+      </div>
+    @endif
+  </div>
+</section>
+
+<!-- 7. JOIN / AJAKAN -->
+@php
+  $kepalaAsli = $kepala->isNotEmpty();
+  $kepalaList = ($kepalaAsli ? $kepala : $tim->filter(fn ($t) => filled($t->foto)))->take(6)->values();
+  // [left%, top%, tinggi%, rotasi]
+  $headSpots = [[3, 3, 36, -4], [32, 0, 40, 3], [62, 4, 38, -3], [0, 52, 42, 4], [40, 62, 38, -2], [66, 50, 40, 3]];
+@endphp
+<section id="join" class="relative pt-20">
+  <div class="px-6 md:px-16 pb-16 max-w-7xl mx-auto grid lg:grid-cols-[2fr_3fr] gap-12 lg:gap-8 items-center">
+    <div class="rv text-center lg:text-left">
+      <span class="inline-block px-3 py-1.5 rounded-md bg-orange-200 border-2 border-white shadow-md text-[10px] font-bold tracking-wider text-zinc-900" style="font-family:ui-monospace,monospace;rotate:-2deg">KOMUNITAS MAGANG</span>
+      <h2 class="mt-5 text-4xl md:text-6xl leading-[1.02] tracking-tight text-zinc-900" style="font-family:'Fraunces',serif;font-weight:600">gabung bareng<br>talenta lainnya</h2>
+      <p class="mt-5 text-sm text-black/60 max-w-md mx-auto lg:mx-0 leading-relaxed">Di sini kamu bukan cuma melamar. Kamu jadi bagian dari komunitas peserta dan alumni yang saling berbagi info, tips, dan peluang.</p>
       @guest
-<a href="{{ route('register') }}" class="inline-block mt-6 px-6 py-2.5 rounded-full bg-orange-500 text-white text-xs font-medium hover:scale-105 transition">Daftar</a>
-@endguest
+        <a href="{{ route('register') }}" class="inline-flex items-center gap-2 mt-7 px-6 py-3 rounded-full bg-white border border-black/10 shadow-sm text-xs font-semibold hover:border-zinc-900 transition"><i class="w-2 h-2 rounded-full bg-orange-500"></i>Daftar &amp; Gabung</a>
+      @else
+        <a href="{{ route('program.index') }}" class="inline-flex items-center gap-2 mt-7 px-6 py-3 rounded-full bg-white border border-black/10 shadow-sm text-xs font-semibold hover:border-zinc-900 transition"><i class="w-2 h-2 rounded-full bg-orange-500"></i>Jelajahi Program</a>
+      @endguest
     </div>
 
-    <!-- Kanan: peta -->
-    <div id="map-board" class="relative w-full max-w-2xl mx-auto aspect-[800/720] rounded-3xl border border-black/10 bg-white overflow-hidden" style="background-image:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px);background-size:44px 44px">
-      <svg viewBox="0 0 800 720" class="absolute inset-0 w-full h-full" aria-hidden="true">
-        <g class="drift" fill="#f4f4f5"><rect x="560" y="30" width="190" height="64" rx="14"/><rect x="30" y="220" width="110" height="130" rx="16"/><rect x="650" y="400" width="110" height="90" rx="14"/><rect x="40" y="590" width="170" height="70" rx="14"/><rect x="520" y="670" width="230" height="30" rx="12"/></g>
-        <path d="M-20 530 C200 470 380 610 820 520" fill="none" stroke="#f1f1f1" stroke-width="28"/>
-        <g class="drift" style="animation-delay:-3s" fill="#ececec"><circle cx="90" cy="130" r="10"/><circle cx="118" cy="150" r="7"/><circle cx="700" cy="330" r="11"/><circle cx="678" cy="354" r="7"/><circle cx="400" cy="60" r="8"/><circle cx="390" cy="670" r="9"/></g>
-        <g transform="translate(62 62)"><circle r="18" fill="#fff" stroke="rgba(0,0,0,.15)"/><path d="M0 -10 L4.5 3.5 L0 0 L-4.5 3.5 Z" fill="#111"/></g>
-        <path id="route" d="M310 110 C310 200 490 190 490 280 S310 360 310 450 S490 540 490 610" fill="none" stroke="#e7e5e4" stroke-width="26" stroke-linecap="round"/>
-        <path class="flow" d="M310 110 C310 200 490 190 490 280 S310 360 310 450 S490 540 490 610" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
-        <path id="route-prog" d="M310 110 C310 200 490 190 490 280 S310 360 310 450 S490 540 490 610" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round"/>
-      </svg>
+    <div class="rv relative w-full max-w-xl mx-auto">
+      <div id="join-cluster" class="relative w-full aspect-[5/4]">
+        @foreach($kepalaList as $i => $h)
+          @php [$hl, $ht, $hh, $hr] = $headSpots[$i]; @endphp
+          <img class="head {{ $kepalaAsli ? '' : 'head-round' }}" src="{{ $h->fotoUrl() }}" alt="{{ $h->judul ?? 'Anggota komunitas' }}" draggable="false" loading="lazy"
+               style="left:{{ $hl }}%;top:{{ $ht }}%;height:{{ $hh }}%;rotate:{{ $hr }}deg;animation-delay:-{{ $i * .7 }}s">
+        @endforeach
 
-      <div class="map-stop"><button class="map-pin" aria-label="Langkah 01: Pilih Posisi Impian">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <span class="num">1</span>
-        <span class="lbl"><small>Langkah 01</small><strong>Pilih Posisi Impian</strong></span>
-      </button></div>
+        <span class="keycap" style="--k:#fff;left:24%;top:33%;rotate:-6deg">the</span>
+        <span class="keycap" style="--k:#fed7aa;left:33%;top:42%;rotate:-9deg">magang</span>
+        <span class="keycap" style="--k:#fff;left:41%;top:52%;rotate:-4deg">community</span>
+        <span class="keycap" style="--k:#111;--t:#fff;left:67%;top:37%;rotate:4deg">chat.</span>
+        <span class="keycap" style="--k:#e9f56b;left:31%;top:56%;rotate:10deg">&lt;3</span>
+        <span class="keycap" style="--k:#e9f56b;left:55%;top:27%;rotate:6deg;padding:.45em .6em"><svg class="w-[1em] h-[1em]" viewBox="0 0 24 24" fill="#111" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></span>
 
-      <div class="map-stop"><button class="map-pin" aria-label="Langkah 02: Kirim Berkas &amp; CV">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-5"/><path d="m9.5 14 2.5-2.5 2.5 2.5"/></svg>
-        <span class="num">2</span>
-        <span class="lbl"><small>Langkah 02</small><strong>Kirim Berkas &amp; CV</strong></span>
-      </button></div>
-
-      <div class="map-stop"><button class="map-pin" aria-label="Langkah 03: Seleksi &amp; Wawancara">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
-        <span class="num">3</span>
-        <span class="lbl"><small>Langkah 03</small><strong>Seleksi &amp; Wawancara</strong></span>
-      </button></div>
-
-      <div class="map-stop"><button class="map-pin" aria-label="Langkah 04: Mulai Berkarya Bersama">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-        <span class="num">4</span>
-        <span class="lbl"><small>Langkah 04</small><strong>Mulai Berkarya Bersama</strong></span>
-      </button></div>
-
-      <div id="map-me" class="map-me"><span>Kamu di sini</span></div>
+        <span class="absolute z-10 right-0 bottom-[2%] px-3 py-1.5 bg-lime text-zinc-900 font-bold text-[11px] md:text-sm rounded-md border-2 border-white shadow-md" style="rotate:-5deg">{{ $pesertaMagang > 0 ? $pesertaMagang . '+ Peserta' : 'Ayo gabung!' }}</span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 7. COMMUNITY (avatar dibuat otomatis oleh script) -->
-<section class="relative min-h-[85vh] py-20 overflow-hidden flex items-center justify-center">
-  <div id="avatars" class="absolute inset-0 grid grid-cols-6 md:grid-cols-9 gap-4 p-4 content-between"></div>
-  <div class="relative z-10 text-center bg-paper/85 backdrop-blur px-8 py-8 rounded-3xl rv">
-    <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">Siap Melangkah Menuju<br>Babak Baru Perjalanan<br>Karier Anda?</h2>
-<<<<<<< HEAD
-    <p class="mt-3 text-xs text-black/60 max-w-sm mx-auto">Bergabunglah dengan ribuan talenta yang telah menemukan ruang bertumbuh dan memberikan kontribusi nyata bagi ekosistem industri Indonesia.</p>
-    <div class="mt-5 flex justify-center gap-3">
-    @guest
-    <a href="{{ route('register') }}" class="px-5 py-2 rounded-full bg-orange-500 text-white text-xs font-medium">Daftar Sekarang</a>
-    @endguest
+<!-- 8. BEBERAPA FOTO DI BAGIAN BAWAH -->
+@if(isset($galeriBawah) && $galeriBawah->isNotEmpty())
+  <section id="galeri-bawah" class="rv px-6 md:px-16 pb-20 max-w-7xl mx-auto">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="text-[10px] tracking-[.2em] font-semibold mb-2">MOMEN <span class="text-orange-500">GALERI MAGANG</span></p>
+        <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">Cuplikan kegiatan &amp; suasana</h2>
+      </div>
+    </div>
 
-    <a href="{{ route('lowongan.index') }}" class="px-5 py-2 rounded-full bg-black text-white text-xs font-medium">Jelajahi Posisi</a>
-</div>
-=======
-    <p class="mt-3 text-xs text-black/60 max-w-sm mx-auto">Bergabung bersama {{ $pesertaMagang > 0 ? $pesertaMagang . ' peserta' : 'talenta terbaik' }} yang sedang bertumbuh melalui program dan kontribusi nyata di dunia industri.</p>
-    <div class="mt-5 flex justify-center gap-3"><a href="{{ route('register') }}" class="px-5 py-2 rounded-full bg-orange-500 text-white text-xs font-medium">Daftar Sekarang</a><a href="{{ route('lowongan.index') }}" class="px-5 py-2 rounded-full bg-black text-white text-xs font-medium">Jelajahi Posisi</a></div>
->>>>>>> vina
-  </div>
-</section>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @foreach($galeriBawah as $gb)
+        @if($gb->fotoUrl())
+          <figure class="rounded-2xl overflow-hidden bg-white border-2 border-zinc-900 p-2 shadow-[4px_4px_0_#111] transition hover:-translate-y-1">
+            <img src="{{ $gb->fotoUrl() }}" alt="{{ $gb->judul ?? 'Galeri Magang' }}" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-xl">
+            @if(filled($gb->judul))
+              <figcaption class="px-2 pt-2.5 pb-1 text-xs font-semibold text-zinc-900 truncate">{{ $gb->judul }}</figcaption>
+            @endif
+          </figure>
+        @endif
+      @endforeach
+    </div>
+  </section>
+@endif
 
 </main>
 
-<<<<<<< HEAD
+{{-- FOOTER: file sendiri di partials --}}
 @include('partials.footer')
-=======
-<!-- 11. FOOTER: area foto putih (foto semua), bagian hitam full lebar tanpa lengkungan -->
-<footer class="bg-paper">
-  <div id="ft-top" class="relative z-0 h-[15rem] overflow-hidden bg-paper">
-    @forelse($mediaHome->take(8) as $i => $media)
-      <div class="ft-item polaroid {{ $i % 2 === 1 ? 'hidden md:block' : '' }}" data-rot="{{ ($i % 2 ? 3 : -3) + ($i % 3) }}" style="left:{{ 1 + ($i * 12) }}%;bottom:{{ $i % 3 === 0 ? '-1.5rem' : '-.5rem' }};width:{{ 9.5 + ($i % 3) }}rem;height:{{ 10.5 + ($i % 2) }}rem"><img src="{{ $media->fotoUrl() }}" alt="{{ $media->judul ?? 'Galeri Magang' }}"></div>
-    @empty
-      @if($hero['foto'])
-        <div class="ft-item polaroid" data-rot="-3" style="left:36%;bottom:-1.5rem;width:10.5rem;height:10.5rem"><img src="{{ $hero['foto'] }}" alt="Galeri Magang"></div>
-      @endif
-    @endforelse
-  </div>
 
-  <div class="relative z-10 bg-[#161616] text-white">
-    <div class="max-w-[90rem] mx-auto px-6 md:px-10 py-6 md:py-8 grid md:grid-cols-2 gap-6 md:gap-8">
-      <div class="flex flex-col justify-between gap-4">
-        <span class="inline-flex items-center gap-1.5 text-lg font-semibold tracking-tight">Galeri Magang<i class="w-1.5 h-1.5 rounded-full bg-orange-500"></i></span>
-        <p class="text-sm font-semibold leading-snug tracking-tight">Pilih. Kirim. Seleksi. <span class="text-white/45">Berkarya.</span></p>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-5 text-xs">
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">NAVIGASI CEPAT</p><ul class="space-y-1.5"><li><a href="{{ route('tentang') }}" class="ft-link">Tentang Galeri Magang</a></li><li><a href="{{ route('pelamar.dashboard') }}" class="ft-link">Pusat Akun Kandidat</a></li><li><a href="{{ route('bantuan') }}" class="ft-link">Bantuan &amp; Panduan</a></li><li><a href="{{ route('tentang') }}#mitra" class="ft-link">Mitra Kami</a></li></ul></div>
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">PELUANG KARIR</p><ul class="space-y-1.5"><li><a href="{{ route('lowongan.index') }}" class="ft-link">Lowongan Kerja Profesional</a></li><li><a href="{{ route('program.index') }}" class="ft-link">Program Magang Bersertifikat</a></li><li><a href="{{ route('tentang') }}#mitra" class="ft-link">Eksplorasi Mitra</a></li><li><a href="{{ route('tentang.tim') }}" class="ft-link">Kenali Tim &amp; Mentor</a></li></ul></div>
-        <div><p class="text-[9px] tracking-[.18em] text-white/40 mb-2.5">HUBUNGI KAMI</p><ul class="space-y-1.5"><li><a href="{{ route('bantuan') }}" class="ft-link">Pusat Bantuan</a></li><li><a href="{{ route('tentang') }}" class="ft-link">Tentang Galeri Magang</a></li><li><a href="{{ route('lowongan.index') }}" class="ft-link">Jelajahi Lowongan</a></li><li><a href="{{ route('tentang') }}#mitra" class="ft-link">Mitra &amp; Kemitraan</a></li></ul></div>
-      </div>
-      <div class="md:col-span-2 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/40">
-        <span>© {{ date('Y') }} Galeri Magang. Seluruh hak cipta dilindungi.</span>
-        <a href="#" class="ft-link !text-white/40 hover:!text-orange-400">Kembali ke atas ↑</a>
-      </div>
-    </div>
-  </div>
-</footer>
-
->>>>>>> vina
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 <script>
 gsap.registerPlugin(ScrollTrigger);
 
-/* selalu mulai dari atas saat halaman di-load / di-refresh (tidak mengingat posisi scroll sebelumnya) */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 window.addEventListener('beforeunload', () => window.scrollTo(0, 0));
 window.addEventListener('load', () => window.scrollTo(0, 0));
 const $ = (s, c = document) => [...c.querySelectorAll(s)];
 
-/* 1. HERO: judul menyala kata per kata -> foto naik; scroll: foto tengah membesar.
-      Splash ERA & animasi menu navbar ditangani oleh partials/navbar.blade.php (hanya saat reload). */
+/* HERO: judul dipecah jadi 2 baris, lalu per huruf. */
 document.body.classList.add('lock');
 
 const heroH = document.getElementById('hero-h');
-heroH.innerHTML = heroH.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+const heroText = heroH.textContent.trim();
+const heroWords = heroText.split(/\s+/);
+const half = Math.ceil(heroWords.length / 2);
+const heroLines = heroWords.length > 1 ? [heroWords.slice(0, half), heroWords.slice(half)] : [heroWords];
+let letterNo = 0;
+heroH.innerHTML = heroLines.map(line =>
+  '<span class="ln">' + line.map(word =>
+    '<span class="wd">' + [...word].map(c => {
+      const k = letterNo++;
+      const hl = k % 3 === 1;
+      const rot = hl ? [-4, 3, -2, 5][(k >> 1) % 4] : 0;
+      return `<span class="ch${hl ? ' hl c' + (Math.floor(k / 3) % 4) : ''}" data-rot="${rot}">${c}</span>`;
+    }).join('') + '</span>'
+  ).join(' ') + '</span>'
+).join('');
+heroH.setAttribute('aria-label', heroText);
 
-gsap.set('#card-c', { xPercent: -50 });
+const chars = $('#hero-h .ch');
+gsap.set(chars, { y: 80, opacity: 0, rotation: () => gsap.utils.random(-18, 18) });
 gsap.set('.hero-sub', { y: 20, opacity: 0 });
-gsap.set('.hero-card', { y: 260, opacity: 0 });
+gsap.set('#hero .hero-sticker', { scale: 0, opacity: 0 });
+gsap.set('#hero .hero-photo', { y: 140, opacity: 0 });
 
-/* scroll: hero di-pin, teks naik & hilang, foto samping keluar, foto tengah membesar jadi kartu penuh */
-gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=120%', scrub: .6, pin: true, anticipatePin: 1, invalidateOnRefresh: true } })
-  .to('#hero-copy', { y: -90, opacity: 0, ease: 'none', duration: .5 }, 0)
-  .to('#card-l', { xPercent: -130, ease: 'none', duration: .8 }, 0)
-  .to('#card-r', { xPercent: 130, ease: 'none', duration: .8 }, 0)
-  .to('#card-c', { width: () => innerWidth - 32, height: () => innerHeight - 80, bottom: 16, borderRadius: 28, ease: 'none', duration: 1 }, 0)
-  .to('#hero-cap', { opacity: 1, ease:
+chars.forEach(el => el.addEventListener('pointerenter', () => {
+  const r = parseFloat(el.dataset.rot) || 0;
+  gsap.fromTo(el, { y: 0 }, { y: -14, rotation: r + gsap.utils.random(-10, 10), duration: .22, yoyo: true, repeat: 1, ease: 'power2.out', overwrite: 'auto',
+    onComplete: () => gsap.set(el, { y: 0, rotation: r }) });
+}));
+
+gsap.to('#hero-bg', {
+  y: 70,
+  ease: 'none',
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+});
+
+/* parallax mouse untuk bintang & bentuk di background */
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches && matchMedia('(hover:hover)').matches) {
+  const heroEl = document.getElementById('hero');
+  const movers = $('.plx').map(el => ({
+    d: parseFloat(el.dataset.depth) || 20,
+    x: gsap.quickTo(el, 'x', { duration: .9, ease: 'power3.out' }),
+    y: gsap.quickTo(el, 'y', { duration: .9, ease: 'power3.out' })
+  }));
+  heroEl.addEventListener('pointermove', e => {
+    const r = heroEl.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+    movers.forEach(m => { m.x(-nx * m.d * 2); m.y(-ny * m.d * 2); });
+  });
+  heroEl.addEventListener('pointerleave', () => movers.forEach(m => { m.x(0); m.y(0); }));
+}
 
 /* animasi masuk hero */
 const heroIntro = () => gsap.timeline({ defaults: { ease: 'power3.out' } })
-  .to('#hero-h .w', { opacity: 1, filter: 'blur(0px)', stagger: .09, duration: .6 })
-  .to('.hero-sub', { y: 0, opacity: 1, stagger: .12, duration: .6 }, '-=.2')
-  .to('.hero-card', { y: 0, opacity: 1, duration: 1, stagger: .12 }, '-=.5')
+  .to(chars, { y: 0, opacity: 1, rotation: (i, el) => parseFloat(el.dataset.rot) || 0, stagger: .045, duration: .7, ease: 'back.out(1.8)' })
+  .to('.hero-sub', { y: 0, opacity: 1, stagger: .1, duration: .55 }, '-=.35')
+  .to('#hero .hero-sticker', { scale: 1, opacity: 1, stagger: .1, duration: .6, ease: 'back.out(2.2)' }, '-=.4')
+  .to('#hero .hero-photo', { y: 0, opacity: 1, duration: .9, stagger: .06 }, '-=.6')
   .add(() => { document.body.classList.remove('lock'); ScrollTrigger.refresh(); });
 
-/* Reload: tunggu splash ERA sampai navbar muncul. Pindah halaman biasa: langsung jalan tanpa splash. */
+/* Reload: tunggu splash ERA sampai navbar muncul. Pindah halaman biasa: langsung jalan. */
 if (window.eraSplash && window.eraSplash.active && !window.eraSplash.revealed) {
   document.addEventListener('era:reveal', heroIntro, { once: true });
 } else {
   heroIntro();
 }
 
-/* 2. Kata tengah pada judul berganti (semua elemen [data-swap]) */
-$('[data-swap]').forEach(el => {
-  const ws = el.dataset.swap.split('|'); let k = 0;
-  setInterval(() => gsap.to(el, { y: -14, opacity: 0, duration: .3, onComplete: () => {
-    el.textContent = ws[++k % ws.length];
-    gsap.fromTo(el, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .3 });
-  } }), 2200);
-});
-
-/* 5. Statement menyala kata per kata */
-const st = $('#statement')[0];
-st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-gsap.to('#statement .w', { opacity: 1, stagger: .08, ease: 'none',
-  scrollTrigger: { trigger: st, start: 'top 80%', end: 'bottom 45%', scrub: true } });
-
-/* Parallax: elemen ber-atribut data-speed bergerak beda kecepatan */
-$('[data-speed]').forEach(el => gsap.to(el, { y: -parseFloat(el.dataset.speed) * 220, ease: 'none',
-  scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } }));
-
 /* Reveal umum */
 $('.rv').forEach(el => gsap.from(el, { y: 40, opacity: 0, duration: .9, ease: 'power3.out',
   scrollTrigger: { trigger: el, start: 'top 88%' } }));
 
-/* 6. Pilihan Magang / Kerja: hover / klik / fokus tombol vertikal di kiri -> teks di kanan berganti */
-let copyType = null;
-function showCopy(type, instant) {
-  if (copyType === type) return; copyType = type;
-  $('[data-copy]').forEach(el => { const on = el.dataset.copy === type;
-    gsap.to(el, { autoAlpha: on ? 1 : 0, y: on ? 0 : 12, duration: instant ? 0 : .45, overwrite: 'auto' }); });
-}
-const picks = $('.vbtn');
-function choose(type, instant) {
-  picks.forEach(b => { const on = b.dataset.pick === type; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
-    gsap.to(b, { scale: on ? 1.04 : .97, duration: instant ? 0 : .5, ease: 'back.out(2)', overwrite: 'auto' }); });
-  showCopy(type, instant);
-}
-picks.forEach(b => {
-  const go = () => choose(b.dataset.pick);
-  b.addEventListener('pointerenter', go);
-  b.addEventListener('focus', go);
-  b.addEventListener('click', go);
-});
-choose('intern', true);
+/* Slideshow foto otomatis di kotak Kegiatan */
+const kegiatanBox = document.getElementById('kegiatan-box');
+if (kegiatanBox) {
+  const slides = $('.kegiatan-slide', kegiatanBox);
+  const btns = $('[data-slide-btn]', kegiatanBox);
+  const judulEl = document.getElementById('kegiatan-judul');
+  const descEl = document.getElementById('kegiatan-deskripsi');
+  let activeIdx = 0;
 
-/* 7. Avatar komunitas (otomatis, ganti seed/jumlah sesuka hati) */
-const avatarSources = @json($tim->map(fn ($p) => $p->fotoUrl())->filter()->values());
-for (let i = 1; i <= 27; i++) {
-  const im = document.createElement('img');
-  im.className = 'avatar'; im.alt = ''; im.loading = 'lazy';
-  im.src = avatarSources.length ? avatarSources[(i - 1) % avatarSources.length] : 'https://picsum.photos/seed/av' + i + '/120/120';
-  im.dataset.speed = (0.1 + (i % 5) * 0.12).toFixed(2);
-  av.appendChild(im);
-  gsap.to(im, { y: -parseFloat(im.dataset.speed) * 160, ease: 'none',
-    scrollTrigger: { trigger: av, start: 'top bottom', end: 'bottom top', scrub: true } });
-  if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
-    gsap.to(im, { xPercent: gsap.utils.random(-18, 18), yPercent: gsap.utils.random(-25, 25), rotation: gsap.utils.random(-8, 8),
-      duration: gsap.utils.random(2.4, 4.2), delay: gsap.utils.random(0, 2), repeat: -1, yoyo: true, ease: 'sine.inOut' });
-}
-
-/* 9. Peta alur seleksi: rute tergambar, penanda berjalan, pin bisa diklik, auto-play, simbol & ripple di tiap tahap */
-const route = $('#route')[0], prog = $('#route-prog')[0], routeLen = route.getTotalLength();
-const stops = $('.map-stop'), pins = $('.map-pin'), me = $('#map-me')[0], mp = { p: 0 };
-const VBW = 800, VBH = 720;
-const targets = [[310, 110], [490, 280], [310, 450], [490, 610]];
-const fr = targets.map(([tx, ty]) => { let best = 0, bd = 1e9;
-  for (let L = 0; L <= routeLen; L += 2) { const q = route.getPointAtLength(L), d = (q.x - tx) ** 2 + (q.y - ty) ** 2; if (d < bd) { bd = d; best = L; } }
-  return best / routeLen; });
-fr[0] = 0; fr[fr.length - 1] = 1;
-let step = 0, auto = null;
-prog.style.strokeDasharray = routeLen; prog.style.strokeDashoffset = routeLen;
-stops.forEach((s, i) => {
-  const pt = route.getPointAtLength(fr[i] * routeLen);
-  s.style.left = (pt.x / VBW * 100) + '%'; s.style.top = (pt.y / VBH * 100) + '%';
-  pins[i].dataset.side = pt.x < VBW / 2 ? 'l' : 'r';   /* label selalu di sisi luar rute */
-  pins[i].addEventListener('click', () => { stopAuto(); goStep(i); });
-});
-gsap.set(pins, { scale: 0 });
-function renderMap() {
-  const pt = route.getPointAtLength(mp.p * routeLen);
-  me.style.left = (pt.x / VBW * 100) + '%'; me.style.top = (pt.y / VBH * 100) + '%';
-  prog.style.strokeDashoffset = routeLen * (1 - mp.p);
-}
-function burst(i) {
-  for (let k = 0; k < 12; k++) {
-    const dot = document.createElement('i'); dot.className = 'map-dot'; stops[i].appendChild(dot);
-    const a = k / 12 * Math.PI * 2, r = 40 + Math.random() * 26;
-    gsap.fromTo(dot, { x: 0, y: 0, scale: 1, opacity: 1 }, { x: Math.cos(a) * r, y: Math.sin(a) * r, scale: 0, opacity: 0, duration: .8, ease: 'power2.out', onComplete: () => dot.remove() });
+  function tampilkanSlide(idx) {
+    if (!slides.length) return;
+    activeIdx = ((idx % slides.length) + slides.length) % slides.length;
+    slides.forEach((img, i) => img.classList.toggle('is-active', i === activeIdx));
+    btns.forEach((b, i) => {
+      const on = i === activeIdx;
+      b.classList.toggle('w-6', on);
+      b.classList.toggle('bg-lime', on);
+      b.classList.toggle('w-2', !on);
+      b.classList.toggle('bg-white/60', !on);
+    });
+    const current = slides[activeIdx];
+    if (judulEl && current.dataset.judul) judulEl.textContent = current.dataset.judul;
+    if (descEl && current.dataset.deskripsi) descEl.textContent = current.dataset.deskripsi;
   }
-  gsap.fromTo(pins[i], { scale: 1.35 }, { scale: 1, duration: .7, ease: 'elastic.out(1,.4)' });
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => tampilkanSlide(parseInt(btn.dataset.slideBtn, 10)));
+  });
+
+  if (slides.length > 1) {
+    let timer = setInterval(() => tampilkanSlide(activeIdx + 1), 3400);
+    kegiatanBox.addEventListener('pointerenter', () => clearInterval(timer));
+    kegiatanBox.addEventListener('pointerleave', () => {
+      clearInterval(timer);
+      timer = setInterval(() => tampilkanSlide(activeIdx + 1), 3400);
+    });
+  }
 }
-function setStep(i) {
-  pins.forEach((p, k) => { p.classList.toggle('reached', k <= i); p.classList.toggle('current', k === i); });
+
+/* Carousel review: tombol panah menggeser satu kartu */
+const testiTrack = document.getElementById('testi-track');
+if (testiTrack) {
+  const stepW = () => (testiTrack.firstElementChild ? testiTrack.firstElementChild.getBoundingClientRect().width + 16 : 300);
+  document.getElementById('testi-prev').addEventListener('click', () => testiTrack.scrollBy({ left: -stepW(), behavior: 'smooth' }));
+  document.getElementById('testi-next').addEventListener('click', () => testiTrack.scrollBy({ left: stepW(), behavior: 'smooth' }));
 }
-function goStep(i) {
-  step = (i + pins.length) % pins.length;
-  gsap.to(mp, { p: fr[step], duration: .9 + Math.abs(fr[step] - mp.p) * 2, ease: 'power2.inOut', onUpdate: renderMap, overwrite: true, onComplete: () => burst(step) });
-  setStep(step);
-}
-const stopAuto = () => { clearInterval(auto); auto = null; };
-const startAuto = () => { stopAuto(); auto = setInterval(() => goStep(step + 1), 4200); };
-renderMap(); setStep(0);
-ScrollTrigger.create({ trigger: '#alur', start: 'top 65%', once: true,
-  onEnter: () => gsap.to(pins, { scale: 1, duration: .7, stagger: .14, ease: 'back.out(2)', onComplete: () => { burst(0); startAuto(); } }) });
 </script>
 </body>
 </html>
