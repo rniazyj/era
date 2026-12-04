@@ -163,7 +163,7 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:admin_hr'])->pre
     //   Kegiatan      : hero, kegiatan   (halaman kegiatan sudah dialihkan ke /tentang#kegiatan)
     // Nama route: admin.konten.index | daftar | create | store | edit | update | destroy
     Route::prefix('konten')->name('konten.')->controller(AdminKontenController::class)->group(function () {
-        $tipe = 'hero|profil|visi|misi|nilai|tonggak|legalitas|cabang|tim|mentor|kegiatan|fakta|mitra';
+        $tipe = 'hero|profil|visi|misi|nilai|tonggak|legalitas|cabang|tim|mentor|kegiatan|fakta|mitra|home_magang|home_kerja|home_cta';
 
         Route::get('/', 'index')->name('index');
         Route::post('/logo', 'logo')->name('logo.update');
@@ -265,7 +265,7 @@ Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pimpinan'])
 
 // 5. RUTE ROLE: PELAMAR
 Route::middleware(['auth', 'verified', 'catat.aktivitas', 'role:pelamar'])->group(function () {
-    Route::get('/dashboard', [PelamarDashboardController::class, 'index'])->name('home');
+    Route::get('/dashboard', [PelamarDashboardController::class, 'index'])->name('pelamar.dashboard');
 
     // Review alumni di halaman /tentang. Hanya akun pelamar yang sudah punya sertifikat magang
     // (alumni) yang lolos; pengecekannya di ReviewAlumniController.

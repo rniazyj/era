@@ -9,22 +9,86 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/**
- * Pengelola konten website (halaman Tentang) di dashboard admin.
- * Satu controller melayani semua jenis konten; bentuk form & aturan validasinya dibaca dari
- * ProfilPerusahaan::TIPE, jadi menambah jenis konten baru cukup menambah satu blok di model itu.
- */
 class AdminKontenController extends Controller
 {
-    // /admin/konten -> halaman depan: 3 halaman situs beserta bagian-bagiannya
-    public function index()
+    private function panelDariTipe(string $tipe, ?string $kategori = null): string
     {
-        $logo = ProfilPerusahaan::where('tipe', 'logo')->first();
+        if ($tipe === 'hero' || $tipe === 'hero_foto' || $tipe === 'galeri_bawah') {
+            return $kategori === 'beranda' || $tipe !== 'hero' ? 'beranda-header' : 'lobby';
+        }
+
+        return match ($tipe) {
+            'profil'   => 'tentang-profil',
+            'visi',
+            'misi'     => 'tentang-visi-misi',
+            'kegiatan' => 'tentang-kegiatan',
+            'fakta'    => 'tentang-funfact',
+            'tim'      => 'tentang-tim',
+            default    => 'lobby',
+        };
+    }
+
+    public function index(Request $request)
+    {
+        ProfilPerusahaan::pastikanHero();
+
+        $heroBeranda = ProfilPerusahaan::tipe('hero')
+            ->where('kategori', 'beranda')
+            ->first();
+
+        $heroFotoLima = ProfilPerusahaan::tipe('hero_foto')
+            ->orderBy('urutan')
+            ->orderBy('id_profil')
+            ->take(5)
+            ->get();
+
+        $galeriBawah = ProfilPerusahaan::tipe('galeri_bawah')
+            ->orderBy('urutan')
+            ->orderBy('id_profil')
+            ->get();
+
+        $profil = ProfilPerusahaan::firstOrCreate(
+            ['tipe' => 'profil'],
+            ['aktif' => true, 'urutan' => 1]
+        );
+
+        $visi = ProfilPerusahaan::firstOrCreate(
+            ['tipe' => 'visi'],
+            ['aktif' => true, 'urutan' => 1]
+        );
+
+        $misi = ProfilPerusahaan::firstOrCreate(
+            ['tipe' => 'misi'],
+            ['aktif' => true, 'urutan' => 2]
+        );
+
+        $kegiatan = ProfilPerusahaan::tipe('kegiatan')
+            ->orderBy('urutan')
+            ->orderBy('id_profil')
+            ->get();
+
+        $fakta = ProfilPerusahaan::tipe('fakta')
+            ->orderBy('urutan')
+            ->orderBy('id_profil')
+            ->get();
+
+        $tim = ProfilPerusahaan::tipe('tim')
+            ->orderBy('urutan')
+            ->orderBy('id_profil')
+            ->get();
 
         return view('admin.konten.index', [
-            'halaman' => ProfilPerusahaan::navigasi(),
-            'logo'    => $logo,
-            'logoUrl' => ProfilPerusahaan::logoUrl(),
+            'halaman'      => ProfilPerusahaan::navigasi(),
+            'heroBeranda'  => $heroBeranda,
+            'heroFotoLima' => $heroFotoLima,
+            'galeriBawah'  => $galeriBawah,
+            'profil'       => $profil,
+            'visi'         => $visi,
+            'misi'         => $misi,
+            'kegiatan'     => $kegiatan,
+            'fakta'        => $fakta,
+            'tim'          => $tim,
+            'bagianAktif'  => $request->query('bagian', 'lobby'),
         ]);
     }
 
@@ -32,21 +96,22 @@ class AdminKontenController extends Controller
     {
         $cfg = $this->cfg($tipe);
 
-        // Banner atas diedit dari menu tiap halaman, bukan dari daftar
         if ($cfg['mode'] === 'tetap') {
-            return redirect()->route('admin.konten.index');
+            $row = ProfilPerusahaan::tipe('hero')->where('kategori', 'galeri')->first()
+                ?? ProfilPerusahaan::tipe('hero')->firstOrFail();
+
+            return redirect()->route('admin.konten.edit', ['hero', $row->getKey()]);
         }
 
-        // Konten tunggal (profil, visi, misi): langsung buka form edit
         if ($cfg['mode'] === 'tunggal') {
             $row = ProfilPerusahaan::firstOrCreate(['tipe' => $tipe], ['aktif' => true]);
 
             return redirect()->route('admin.konten.edit', [$tipe, $row->getKey()]);
         }
 
-        $rows = ProfilPerusahaan::tipe($tipe)->orderBy('urutan')->orderBy('id_profil')->get();
-
-        return view('admin.konten.daftar', $this->konteks($tipe, $cfg) + ['rows' => $rows]);
+        return redirect()->route('admin.konten.index', [
+            'bagian' => $this->panelDariTipe($tipe),
+        ]);
     }
 
     public function create(string $tipe)
@@ -65,9 +130,10 @@ class AdminKontenController extends Controller
         $cfg = $this->cfg($tipe);
         abort_unless($cfg['mode'] === 'daftar', 404);
 
-        $this->simpan($request, $cfg, $tipe, null);
+        $row = $this->simpan($request, $cfg, $tipe, null);
+        $panel = $request->input('_panel') ?: $this->panelDariTipe($tipe, $row->kategori);
 
-        return redirect()->route('admin.konten.daftar', $tipe)
+        return redirect()->route('admin.konten.index', ['bagian' => $panel])
             ->with('success', $cfg['nama'] . ' berhasil ditambahkan.');
     }
 
@@ -86,15 +152,109 @@ class AdminKontenController extends Controller
     {
         $cfg = $this->cfg($tipe);
         $row = $this->baris($tipe, $id);
+        $panel = $request->input('_panel') ?: $this->panelDariTipe($tipe, $row->kategori);
+
+        if ($tipe === 'hero' && $request->filled('hapus_foto_bawah_id')) {
+            $itemHapus = ProfilPerusahaan::tipe('galeri_bawah')
+                ->where('id_profil', $request->integer('hapus_foto_bawah_id'))
+                ->first();
+
+            if ($itemHapus) {
+                $this->hapusFile($itemHapus->foto);
+                $itemHapus->delete();
+            }
+
+            return redirect()->route('admin.konten.index', ['bagian' => $panel])
+                ->with('success', 'Foto bagian bawah berhasil dihapus.');
+        }
 
         $this->simpan($request, $cfg, $tipe, $row);
 
-        // Konten tunggal & banner tetap di halaman edit; konten daftar kembali ke daftar
-        $tujuan = $cfg['mode'] === 'daftar'
-            ? route('admin.konten.daftar', $tipe)
-            : route('admin.konten.edit', [$tipe, $row->getKey()]);
+        if ($tipe === 'hero') {
+            $request->validate([
+                'hero_foto'         => ['nullable', 'array'],
+                'hero_foto.*'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'hero_foto_judul'   => ['nullable', 'array'],
+                'hero_foto_judul.*' => ['nullable', 'string', 'max:255'],
+                'foto_pengertian'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'foto_bawah'        => ['nullable', 'array'],
+                'foto_bawah.*'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+                'foto_bawah_judul'  => ['nullable', 'string', 'max:255'],
+            ], $this->pesan());
 
-        return redirect($tujuan)->with('success', 'Perubahan ' . Str::lower($cfg['nama']) . ' berhasil disimpan.');
+            $existingHero = ProfilPerusahaan::tipe('hero_foto')
+                ->orderBy('urutan')
+                ->orderBy('id_profil')
+                ->get()
+                ->values();
+
+            for ($i = 1; $i <= 5; $i++) {
+                $slot = $existingHero->get($i - 1) ?? new ProfilPerusahaan([
+                    'tipe'     => 'hero_foto',
+                    'kategori' => 'beranda',
+                ]);
+
+                $slot->tipe = 'hero_foto';
+                $slot->kategori = $slot->kategori ?: 'beranda';
+                $slot->urutan = $i;
+                $slot->aktif = true;
+
+                $judulInput = $request->input("hero_foto_judul.$i");
+                if (filled($judulInput)) {
+                    $slot->judul = trim((string) $judulInput);
+                } elseif (blank($slot->judul)) {
+                    $slot->judul = 'Foto Hero ' . $i;
+                }
+
+                if ($request->hasFile("hero_foto.$i")) {
+                    $this->hapusFile($slot->foto);
+                    $slot->foto = $request->file("hero_foto.$i")->store('profil/hero', 'public');
+                }
+
+                if ($slot->exists || filled($slot->foto) || filled($judulInput)) {
+                    $slot->save();
+                }
+            }
+
+            if ($request->hasFile('foto_pengertian')) {
+                $profilRow = ProfilPerusahaan::firstOrCreate(
+                    ['tipe' => 'profil'],
+                    ['aktif' => true, 'urutan' => 1]
+                );
+                $this->hapusFile($profilRow->foto);
+                $profilRow->foto = $request->file('foto_pengertian')->store('profil/pengertian', 'public');
+                $profilRow->aktif = true;
+                $profilRow->save();
+            }
+
+            if ($request->hasFile('foto_bawah')) {
+                $urutanBawah = (int) ProfilPerusahaan::tipe('galeri_bawah')->max('urutan');
+                $filesBawah = $request->file('foto_bawah');
+
+                foreach ($filesBawah as $idx => $fileBawah) {
+                    if (! $fileBawah || ! $fileBawah->isValid()) {
+                        continue;
+                    }
+                    $urutanBawah++;
+                    $judulDasar = trim((string) $request->input('foto_bawah_judul'));
+                    $judulBawah = $judulDasar !== ''
+                        ? ($judulDasar . (count($filesBawah) > 1 ? ' #' . ($idx + 1) : ''))
+                        : 'Galeri Bawah ' . $urutanBawah;
+
+                    ProfilPerusahaan::create([
+                        'tipe'     => 'galeri_bawah',
+                        'kategori' => 'beranda',
+                        'judul'    => $judulBawah,
+                        'foto'     => $fileBawah->store('profil/galeri-bawah', 'public'),
+                        'urutan'   => $urutanBawah,
+                        'aktif'    => true,
+                    ]);
+                }
+            }
+        }
+
+        return redirect()->route('admin.konten.index', ['bagian' => $panel])
+            ->with('success', 'Perubahan ' . Str::lower($cfg['nama']) . ' berhasil disimpan.');
     }
 
     public function destroy(string $tipe, int $id): RedirectResponse
@@ -103,10 +263,13 @@ class AdminKontenController extends Controller
         abort_unless($cfg['mode'] === 'daftar', 404);
 
         $row = $this->baris($tipe, $id);
+        $panel = $this->panelDariTipe($tipe, $row->kategori);
+
         $this->hapusFile($row->foto);
         $row->delete();
 
-        return redirect()->route('admin.konten.daftar', $tipe)->with('success', 'Data berhasil dihapus.');
+        return redirect()->route('admin.konten.index', ['bagian' => $panel])
+            ->with('success', 'Data berhasil dihapus.');
     }
 
     public function logo(Request $request): RedirectResponse
@@ -115,7 +278,6 @@ class AdminKontenController extends Controller
             'logo' => ['required', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
         ], [
             'logo.required' => 'Pilih file logo terlebih dahulu.',
-            'logo.image'    => 'File harus berupa gambar.',
             'logo.max'      => 'Ukuran logo maksimal 2 MB.',
         ]);
 
@@ -147,8 +309,6 @@ class AdminKontenController extends Controller
             ->with('success', 'Logo tambahan dihapus. Logo bawaan kembali digunakan.');
     }
 
-    /* ------------------------------------------------------------------ */
-
     private function cfg(string $tipe): array
     {
         return ProfilPerusahaan::TIPE[$tipe] ?? abort(404);
@@ -159,7 +319,6 @@ class AdminKontenController extends Controller
         return ProfilPerusahaan::tipe($tipe)->where('id_profil', $id)->firstOrFail();
     }
 
-    // Variabel yang dibutuhkan menu, header, dan tombol "Lihat di situs"
     private function konteks(string $tipe, array $cfg, ?string $halamanKini = null): array
     {
         $halamanKini ??= $cfg['halaman'];
@@ -174,7 +333,6 @@ class AdminKontenController extends Controller
         ];
     }
 
-    // Validasi + simpan (dipakai tambah & ubah)
     private function simpan(Request $request, array $cfg, string $tipe, ?ProfilPerusahaan $row): ProfilPerusahaan
     {
         $data = $request->validate($this->aturan($cfg), $this->pesan(), $this->namaAtribut($cfg));
@@ -198,7 +356,6 @@ class AdminKontenController extends Controller
             $row->aktif  = $request->boolean('aktif');
         }
 
-        // Foto: unggahan baru menggantikan yang lama; centang "hapus foto" mengosongkan
         if (isset($cfg['field']['foto'])) {
             if ($request->hasFile('foto')) {
                 $this->hapusFile($row->foto);
@@ -211,7 +368,6 @@ class AdminKontenController extends Controller
 
         $row->save();
 
-        // Hanya satu kantor pusat
         if ($tipe === 'cabang' && $row->is_utama) {
             ProfilPerusahaan::tipe('cabang')->where('id_profil', '!=', $row->getKey())->update(['is_utama' => false]);
         }
@@ -253,7 +409,6 @@ class AdminKontenController extends Controller
             + ['urutan' => 'Urutan', 'aktif' => 'Status tayang'];
     }
 
-    // Pesan kesalahan berbahasa Indonesia (tidak bergantung pada folder lang/id)
     private function pesan(): array
     {
         return [

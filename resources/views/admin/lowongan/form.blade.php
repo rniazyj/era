@@ -8,11 +8,21 @@
   $silabusUrl  = $isEdit ? ($item['silabus_url'] ?? null) : null;
   $silabusNama = $isEdit ? ($item['silabus_nama'] ?? '') : '';
 
+  $fotoMagangUrl  = $isEdit ? ($item['foto_magang_url'] ?? null) : null;
+  $fotoMagangNama = $isEdit ? basename((string) ($item['foto_magang'] ?? '')) : '';
+
   $action = $isEdit
     ? route('admin.lowongan.update', ['jenis' => strtolower($item['jenis']), 'id' => $item['id']])
     : route('admin.lowongan.store');
 
   $backUrl = route('admin.lowongan.index');
+
+  $daftarTimList = collect($daftarTim ?? [])->map(fn ($t) => [
+    'id_tim'  => $t->id_tim ?? null,
+    'nama'    => (string) ($t->nama ?? ''),
+    'jabatan' => (string) ($t->jabatan ?? ''),
+    'divisi'  => (string) ($t->divisi ?? ''),
+  ])->filter(fn ($t) => $t['nama'] !== '')->values()->all();
 
   // Persyaratan: dari database (edit), atau input sebelumnya kalau validasi gagal
   $persyaratanAwal = $isEdit ? ($item['persyaratan'] ?? []) : [];
@@ -32,31 +42,38 @@
   $serverErrors = collect($errors->messages())->map(fn ($m) => $m[0])->all();
 
   $init = [
-    'isEdit'       => $isEdit,
-    'jenis'        => $jenis,
-    'statusList'   => array_values($statusList),
-    'serverErrors' => $serverErrors,
+    'isEdit'           => $isEdit,
+    'jenis'            => $jenis,
+    'statusList'       => array_values($statusList),
+    'daftarTim'        => $daftarTimList,
+    'serverErrors'     => $serverErrors,
 
-    'hasExisting'  => (bool) $silabusUrl,
-    'existingUrl'  => $silabusUrl,
-    'existingName' => $silabusNama,
+    'hasExisting'      => (bool) $silabusUrl,
+    'existingUrl'      => $silabusUrl,
+    'existingName'     => $silabusNama,
 
-    'persyaratan'  => $persyaratanAwal,
+    'hasExistingFoto'  => (bool) $fotoMagangUrl,
+    'existingFotoUrl'  => $fotoMagangUrl,
+    'existingFotoName' => $fotoMagangNama,
+
+    'persyaratan'      => $persyaratanAwal,
 
     'values' => [
-      'judul'       => (string) $val('judul'),
-      'nama_mentor'=> (string) $val('nama_mentor'),
-      'deskripsi'   => (string) $val('deskripsi'),
-      'kualifikasi' => (string) $val('kualifikasi'),
-      'kuota'       => (string) $val('kuota', 1),
-      'gaji_min'    => (string) $val('gaji_min'),
-      'gaji_max'    => (string) $val('gaji_max'),
-      'urgent'      => (int) $val('urgent', 0) === 1,
-      'status'      => (string) $val('status', 'draft'),
-      'tgl_buka'    => (string) $val('tgl_buka'),
-      'tgl_tutup'   => (string) $val('tgl_tutup'),
-      'tgl_mulai'   => (string) $val('tgl_mulai'),
-      'tgl_selesai' => (string) $val('tgl_selesai'),
+      'judul'               => (string) $val('judul'),
+      'nama_mentor'         => (string) $val('nama_mentor'),
+      'deskripsi'           => (string) $val('deskripsi'),
+      'kualifikasi'         => (string) $val('kualifikasi'),
+      'luaran_project'      => (string) $val('luaran_project'),
+      'peserta_magang_teks' => (string) $val('peserta_magang_teks'),
+      'kuota'               => (string) $val('kuota', 1),
+      'gaji_min'            => (string) $val('gaji_min'),
+      'gaji_max'            => (string) $val('gaji_max'),
+      'urgent'              => (int) $val('urgent', 0) === 1,
+      'status'              => (string) $val('status', 'draft'),
+      'tgl_buka'            => (string) $val('tgl_buka'),
+      'tgl_tutup'           => (string) $val('tgl_tutup'),
+      'tgl_mulai'           => (string) $val('tgl_mulai'),
+      'tgl_selesai'         => (string) $val('tgl_selesai'),
     ],
   ];
 @endphp
@@ -93,29 +110,26 @@
     .pill.on { background: #18181b; border-color: #18181b; color: #fff; }
     .step-btn { display: grid; place-items: center; width: 2.6rem; border-radius: .75rem; border: 1px solid rgba(0,0,0,.12); background: #fff; font-size: 1.1rem; font-weight: 600; color: #52525b; transition: all .2s; }
     .step-btn:hover { border-color: #f97316; color: #f97316; background: #fff7ed; }
-    /* ANIMASI TOGGLE */
-.toggle-track {
-  position: relative;
-  display: inline-block;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  background: #FF9E0F;
-  transition: background-color .35s ease;
-}
-
-.toggle-thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  border-radius: 9999px;
-  background: #fff;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, .20);
-  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
-}
-
-.toggle-track.is-on {
-  background: #FF9E0F;
-}
+    .toggle-track {
+      position: relative;
+      display: inline-block;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      background: #FF9E0F;
+      transition: background-color .35s ease;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      border-radius: 9999px;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, .20);
+      transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+    }
+    .toggle-track.is-on {
+      background: #FF9E0F;
+    }
   </style>
 </head>
 
@@ -129,7 +143,7 @@
 
       <div class="w-full max-w-6xl mx-auto min-w-0" x-data="lowonganForm(@js($init))">
 
-        <!-- HEADER -->
+        <!-- ================= HEADER HALAMAN ================= -->
         <div class="mb-6">
           <a href="{{ $backUrl }}"
              class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-400 hover:text-ewforange transition mb-3">
@@ -168,7 +182,7 @@
             <!-- ================= KOLOM KIRI ================= -->
             <div class="space-y-6 min-w-0">
 
-              <!-- 1. JENIS -->
+              <!-- BAGIAN 1: JENIS -->
               <section class="card">
                 <div class="card-head">
                   <h2 class="text-sm font-bold text-zinc-900">1. Jenis</h2>
@@ -208,7 +222,7 @@
                 </div>
               </section>
 
-              <!-- 2. INFORMASI UTAMA -->
+              <!-- BAGIAN 2: INFORMASI UTAMA -->
               <section class="card">
                 <div class="card-head">
                   <h2 class="text-sm font-bold text-zinc-900">2. Informasi utama</h2>
@@ -231,27 +245,26 @@
                     <p x-show="errors.judul" x-cloak x-text="errors.judul" class="err"></p>
                   </div>
 
-                  <!-- Nama Mentor (Magang) -->
-<div x-show="jenis === 'Magang'" x-cloak>
-    <label for="field-nama_mentor" class="lbl">
-        Nama Mentor <span class="text-rose-500">*</span>
-    </label>
-
-    <input
-        type="text"
-        id="field-nama_mentor"
-        name="nama_mentor"
-        x-model="f.nama_mentor"
-        maxlength="100"
-        placeholder="Masukkan nama mentor program magang"
-        :disabled="jenis !== 'Magang'"
-        class="field"
-    >
-
-    <p class="hint">
-        Nama mentor yang akan dicantumkan pada sertifikat peserta magang.
-    </p>
-</div>
+                  <!-- Nama Mentor (Khusus Magang) -->
+                  <div x-show="jenis === 'Magang'" x-cloak>
+                    <label for="field-nama_mentor" class="lbl">
+                      Nama Mentor <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="field-nama_mentor" name="nama_mentor" x-model="f.nama_mentor"
+                            :disabled="jenis !== 'Magang'"
+                            :class="{ '!border-rose-400': errors.nama_mentor }" class="field">
+                      <option value="">-- Pilih mentor dari daftar tim --</option>
+                      <template x-for="t in daftarTim" :key="t.id_tim ?? t.nama">
+                        <option :value="t.nama"
+                                x-text="t.nama + (t.jabatan ? ' — ' + t.jabatan : (t.divisi ? ' — ' + t.divisi : ''))"></option>
+                      </template>
+                      <template x-if="f.nama_mentor && !daftarTim.some(t => t.nama === f.nama_mentor)">
+                        <option :value="f.nama_mentor" x-text="f.nama_mentor + ' (tersimpan sebelumnya)'"></option>
+                      </template>
+                    </select>
+                    <p class="hint">Daftar diambil dari data <b>Tim</b> yang aktif. Jika nama mentor belum ada, tambahkan dulu di menu Tim.</p>
+                    <p x-show="errors.nama_mentor" x-cloak x-text="errors.nama_mentor" class="err"></p>
+                  </div>
 
                   <!-- Deskripsi -->
                   <div>
@@ -268,8 +281,8 @@
                     <p x-show="errors.deskripsi" x-cloak x-text="errors.deskripsi" class="err"></p>
                   </div>
 
-                  <!-- Kualifikasi (Kerja) -->
-                  <div x-show="jenis === 'Kerja'">
+                  <!-- Kualifikasi (Khusus Kerja) -->
+                  <div x-show="jenis === 'Kerja'" x-cloak>
                     <label for="field-kualifikasi" class="lbl">Kualifikasi <span class="text-rose-500">*</span></label>
                     <textarea id="field-kualifikasi" name="kualifikasi" x-model="f.kualifikasi" rows="5"
                               placeholder="Satu syarat per baris, contoh:&#10;S1 semua jurusan&#10;Pengalaman minimal 1 tahun"
@@ -278,7 +291,7 @@
                     <p x-show="errors.kualifikasi" x-cloak x-text="errors.kualifikasi" class="err"></p>
                   </div>
 
-                  <!-- Rentang gaji (Kerja) -->
+                  <!-- Rentang Gaji (Khusus Kerja) -->
                   <div x-show="jenis === 'Kerja'" x-cloak class="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label for="field-gaji_min" class="lbl">Gaji minimum (Rp) <span class="text-rose-500">*</span></label>
@@ -302,71 +315,44 @@
                     </div>
                   </div>
 
-                  <!-- Prioritas lowongan (Kerja) -->
-                  <!-- Prioritas lowongan (Kerja) -->
-<div x-show="jenis === 'Kerja'" x-cloak
-     class="mt-5 rounded-2xl border border-orange-100 bg-orange-50/50 p-4 sm:p-5">
-
-  <div class="flex items-center justify-between gap-4">
-    <div class="min-w-0">
-      <p class="text-sm font-bold text-zinc-900">
-        Tandai sebagai lowongan urgent
-      </p>
-      <p class="text-[11px] text-zinc-500 mt-1">
-        Aktifkan jika lowongan perlu mendapat perhatian khusus.
-      </p>
-    </div>
-
-    <label class="relative inline-flex shrink-0 cursor-pointer items-center"
-           aria-label="Tandai lowongan sebagai urgent">
-
-      <input type="hidden" name="urgent" value="0">
-
-      <input type="checkbox"
-             name="urgent"
-             value="1"
-             x-model="f.urgent"
-             class="peer sr-only">
-
-      <span class="toggle-track w-12 h-7"
-            :class="{ 'is-on': f.urgent }">
-        <span class="toggle-thumb w-5 h-5"
-              :class="f.urgent ? 'translate-x-5' : ''">
-        </span>
-      </span>
-    </label>
-  </div>
-
-  <div class="mt-3 flex items-center gap-2">
-    <span x-show="f.urgent" x-cloak
-          class="rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-orange-600">
-      URGENT AKTIF
-    </span>
-
-    <span x-show="!f.urgent"
-          class="text-[11px] text-zinc-400">
-      Status: Tidak urgent
-    </span>
-  </div>
-</div>
+                  <!-- Prioritas Lowongan (Khusus Kerja) -->
+                  <div x-show="jenis === 'Kerja'" x-cloak
+                       class="rounded-2xl border border-orange-100 bg-orange-50/50 p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-4">
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold text-zinc-900">Tandai sebagai lowongan urgent</p>
+                        <p class="text-[11px] text-zinc-500 mt-1">Aktifkan jika lowongan perlu mendapat perhatian khusus.</p>
+                      </div>
+                      <label class="relative inline-flex shrink-0 cursor-pointer items-center" aria-label="Tandai lowongan sebagai urgent">
+                        <input type="hidden" name="urgent" value="0">
+                        <input type="checkbox" name="urgent" value="1" x-model="f.urgent" class="peer sr-only">
+                        <span class="toggle-track w-12 h-7" :class="{ 'is-on': f.urgent }">
+                          <span class="toggle-thumb w-5 h-5" :class="f.urgent ? 'translate-x-5' : ''"></span>
+                        </span>
+                      </label>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2">
+                      <span x-show="f.urgent" x-cloak class="rounded-full bg-orange-100 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-orange-600">URGENT AKTIF</span>
+                      <span x-show="!f.urgent" class="text-[11px] text-zinc-400">Status: Tidak urgent</span>
+                    </div>
+                  </div>
+                </div>
               </section>
 
-              <!-- 3. SILABUS (Magang) -->
-              <section class="card" x-show="jenis === 'Magang'">
+              <!-- BAGIAN 3: SILABUS (Khusus Magang) -->
+              <section class="card" x-show="jenis === 'Magang'" x-cloak>
                 <div class="card-head">
                   <h2 class="text-sm font-bold text-zinc-900">3. Silabus <span class="text-zinc-400 font-medium">(Opsional)</span></h2>
                   <p class="text-[11px] text-zinc-400 mt-0.5">
-    Materi program yang bisa diunduh calon peserta. Opsional diunggah dalam format PDF, DOC, atau DOCX, maksimal 5 MB.
-</p>
+                    Materi program yang bisa diunduh calon peserta. Format PDF, DOC, atau DOCX, maksimal 5 MB.
+                  </p>
                 </div>
                 <div class="card-body">
                   <input type="file" name="silabus" accept=".pdf,.doc,.docx" x-ref="fileInput" @change="onFile($event)" class="hidden">
 
                   <div id="field-silabus" tabindex="-1"
                        @dragover.prevent="dragging = true" @dragleave.prevent="dragging = false" @drop.prevent="onDrop($event)"
-                       :class="[
-                         dragging ? 'border-ewforange bg-orange-50' : (errors.silabus ? 'border-rose-400 bg-rose-50/40' : 'border-black/15 bg-paper'),
-                       ]"
+                       :class="dragging ? 'border-ewforange bg-orange-50' : (errors.silabus ? 'border-rose-400 bg-rose-50/40' : 'border-black/15 bg-paper')"
                        class="rounded-2xl border-2 border-dashed p-5 text-center transition outline-none">
 
                     <!-- File baru dipilih -->
@@ -386,45 +372,32 @@
                       </div>
                     </template>
 
-                    
-<!-- File lama (edit) -->
-<template x-if="!file && hasExisting">
-  <div class="w-full text-left space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-11 h-11 rounded-xl bg-orange-50 text-ewforange grid place-items-center text-lg shrink-0">📄</div>
-        <div class="min-w-0">
-          <p class="text-sm font-semibold truncate" x-text="existingName"></p>
-          <a :href="existingUrl" target="_blank" class="text-[11px] text-ewforange font-semibold hover:underline">Lihat file saat ini ↗</a>
-        </div>
-      </div>
-      <button type="button" @click="$refs.fileInput.click()" class="chip">Ganti file</button>
-    </div>
-
-    <label class="flex items-center gap-2 pt-3 border-t border-black/5 cursor-pointer">
-      <input
-        type="checkbox"
-        name="hapus_silabus"
-        value="1"
-        class="rounded border-zinc-300 text-rose-500 focus:ring-rose-500"
-      >
-      <span class="text-xs font-semibold text-rose-600">
-        Hapus silabus saat ini
-      </span>
-    </label>
-
-    <p class="text-[11px] text-zinc-400">
-      File akan dihapus setelah perubahan disimpan.
-    </p>
-  </div>
-</template>
-
+                    <!-- File lama (edit) -->
+                    <template x-if="!file && hasExisting">
+                      <div class="w-full text-left space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-orange-50 text-ewforange grid place-items-center text-lg shrink-0">📄</div>
+                            <div class="min-w-0">
+                              <p class="text-sm font-semibold truncate" x-text="existingName"></p>
+                              <a :href="existingUrl" target="_blank" class="text-[11px] text-ewforange font-semibold hover:underline">Lihat file saat ini ↗</a>
+                            </div>
+                          </div>
+                          <button type="button" @click="$refs.fileInput.click()" class="chip">Ganti file</button>
+                        </div>
+                        <label class="flex items-center gap-2 pt-3 border-t border-black/5 cursor-pointer">
+                          <input type="checkbox" name="hapus_silabus" value="1" class="rounded border-zinc-300 text-rose-500 focus:ring-rose-500">
+                          <span class="text-xs font-semibold text-rose-600">Hapus silabus saat ini</span>
+                        </label>
+                        <p class="text-[11px] text-zinc-400">File akan dihapus setelah perubahan disimpan.</p>
+                      </div>
+                    </template>
 
                     <!-- Kosong -->
                     <template x-if="!file && !hasExisting">
                       <div>
                         <p class="text-2xl">☁️</p>
-                        <p class="text-sm font-semibold mt-1">Tarik file ke sini</p>
+                        <p class="text-sm font-semibold mt-1">Tarik file silabus ke sini</p>
                         <p class="text-[11px] text-zinc-400 mb-3">atau</p>
                         <button type="button" @click="$refs.fileInput.click()"
                                 class="px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition">Pilih file</button>
@@ -437,11 +410,119 @@
                 </div>
               </section>
 
-              <!-- 4. PERSYARATAN BERKAS -->
+              <!-- BAGIAN 4: DOKUMENTASI & LUARAN MAGANG (Khusus Magang - Kartu Terpisah) -->
+              <section class="card" x-show="jenis === 'Magang'" x-cloak>
+                <div class="card-head">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 class="text-sm font-bold text-zinc-900">4. Dokumentasi &amp; Luaran Magang <span class="text-zinc-400 font-medium">(Opsional)</span></h2>
+                      <p class="text-[11px] text-zinc-400 mt-0.5">Ditampilkan pada bagian <b>Anak Magang per Program</b> di halaman Tim Kepompong.</p>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-ewforange bg-orange-50 px-2.5 py-1 rounded-full">Halaman Tim</span>
+                  </div>
+                </div>
+
+                <div class="card-body space-y-5">
+
+                  <!-- Upload Foto Dokumentasi Program -->
+                  <div>
+                    <label class="lbl">Foto Dokumentasi / Anak Magang</label>
+                    <input type="file" id="field-foto_magang" name="foto_magang"
+                           accept="image/jpeg,image/png,image/webp"
+                           x-ref="fotoMagangInput"
+                           @change="onFotoMagang($event)" class="hidden">
+
+                    <div @dragover.prevent="draggingFoto = true" @dragleave.prevent="draggingFoto = false" @drop.prevent="onDropFoto($event)"
+                         :class="draggingFoto ? 'border-ewforange bg-orange-50' : (errors.foto_magang ? 'border-rose-400 bg-rose-50/40' : 'border-black/15 bg-paper')"
+                         class="rounded-2xl border-2 border-dashed p-5 text-center transition">
+
+                      <!-- Preview Foto Baru -->
+                      <template x-if="fotoMagangPreview">
+                        <div class="flex flex-wrap items-center justify-between gap-3 text-left">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <img :src="fotoMagangPreview" alt="Preview foto program" class="h-14 w-20 rounded-xl object-cover border border-black/10 shrink-0">
+                            <div class="min-w-0">
+                              <p class="text-sm font-semibold truncate" x-text="fotoMagangLabel"></p>
+                              <p class="text-[11px] text-emerald-600 font-medium">Foto baru siap diunggah · <span x-text="fotoMagangSize"></span></p>
+                            </div>
+                          </div>
+                          <div class="flex gap-2">
+                            <button type="button" @click="$refs.fotoMagangInput.click()" class="chip">Ganti</button>
+                            <button type="button" @click="resetFotoMagang()" class="chip hover:!border-rose-300 hover:!text-rose-600 hover:!bg-rose-50">Batalkan</button>
+                          </div>
+                        </div>
+                      </template>
+
+                      <!-- Foto Lama (Edit) -->
+                      <template x-if="!fotoMagangPreview && hasExistingFoto">
+                        <div class="w-full text-left space-y-3">
+                          <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                              <img :src="existingFotoUrl" alt="Foto dokumentasi saat ini" class="h-14 w-20 rounded-xl object-cover border border-black/10 shrink-0">
+                              <div class="min-w-0">
+                                <p class="text-sm font-semibold truncate" x-text="existingFotoName || 'Foto dokumentasi saat ini'"></p>
+                                <a :href="existingFotoUrl" target="_blank" class="text-[11px] text-ewforange font-semibold hover:underline">Lihat foto penuh ↗</a>
+                              </div>
+                            </div>
+                            <button type="button" @click="$refs.fotoMagangInput.click()" class="chip">Ganti foto</button>
+                          </div>
+                          <label class="flex items-center gap-2 pt-3 border-t border-black/5 cursor-pointer">
+                            <input type="checkbox" name="hapus_foto_magang" value="1" class="rounded border-zinc-300 text-rose-500 focus:ring-rose-500">
+                            <span class="text-xs font-semibold text-rose-600">Hapus foto dokumentasi saat ini</span>
+                          </label>
+                        </div>
+                      </template>
+
+                      <!-- Kosong -->
+                      <template x-if="!fotoMagangPreview && !hasExistingFoto">
+                        <div>
+                          <p class="text-2xl">📸</p>
+                          <p class="text-sm font-semibold mt-1">Tarik foto kegiatan / anak magang ke sini</p>
+                          <p class="text-[11px] text-zinc-400 mb-3">JPG, PNG, atau WebP (maks. 4 MB)</p>
+                          <button type="button" @click="$refs.fotoMagangInput.click()"
+                                  class="px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-black text-white text-xs font-semibold transition">Pilih foto</button>
+                        </div>
+                      </template>
+                    </div>
+
+                    <p x-show="fotoMagangError" x-cloak x-text="fotoMagangError" class="err"></p>
+                    <p x-show="errors.foto_magang" x-cloak x-text="errors.foto_magang" class="err"></p>
+                  </div>
+
+                  <!-- Luaran / Project -->
+                  <div>
+                    <label for="field-luaran_project" class="lbl">Luaran / Project yang Dibuat</label>
+                    <textarea id="field-luaran_project" name="luaran_project" x-model="f.luaran_project" rows="3"
+                              maxlength="3000"
+                              placeholder="Contoh: Aplikasi web portal magang, dashboard monitoring, dan laporan akhir evaluasi sistem."
+                              :class="{ '!border-rose-400': errors.luaran_project }" class="field resize-y leading-relaxed"></textarea>
+                    <p class="hint">Jelaskan hasil karya atau project yang dihasilkan peserta pada program ini.</p>
+                    <p x-show="errors.luaran_project" x-cloak x-text="errors.luaran_project" class="err"></p>
+                  </div>
+
+                  <!-- Daftar Anak Magang -->
+                  <div>
+                    <label for="field-peserta_magang_teks" class="lbl">Daftar Anak Magang (1 orang per baris)</label>
+                    <textarea id="field-peserta_magang_teks" name="peserta_magang_teks" x-model="f.peserta_magang_teks" rows="4"
+                              maxlength="5000"
+                              placeholder="Vina Dwi Maulita | Batch 1 (Agu–Des 2026) | UPN Veteran Jatim | Full Stack Developer&#10;Budi Santoso | Batch 1 | ITS | UI/UX Designer"
+                              :class="{ '!border-rose-400': errors.peserta_magang_teks }" class="field resize-y leading-relaxed"></textarea>
+                    <p class="hint">
+                      Format per baris: <b>Nama | Periode/Batch | Asal Kampus/Sekolah | Peran/Catatan</b> (bagian setelah nama bersifat opsional).
+                    </p>
+                    <p x-show="errors.peserta_magang_teks" x-cloak x-text="errors.peserta_magang_teks" class="err"></p>
+                  </div>
+
+                </div>
+              </section>
+
+              <!-- BAGIAN 5 (atau 3 untuk Kerja): PERSYARATAN BERKAS -->
               <section class="card" id="sec-persyaratan">
                 <div class="card-head flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 class="text-sm font-bold text-zinc-900"><span x-text="jenis === 'Magang' ? '4' : '3'"></span>. Persyaratan berkas</h2>
+                    <h2 class="text-sm font-bold text-zinc-900">
+                      <span x-text="jenis === 'Magang' ? '5' : '3'"></span>. Persyaratan berkas
+                    </h2>
                     <p class="text-[11px] text-zinc-400 mt-0.5">Dokumen yang harus diunggah pelamar saat mendaftar.</p>
                   </div>
                   <span class="text-[11px] font-semibold text-zinc-500 bg-zinc-100 rounded-full px-3 py-1" x-text="persyaratan.length + ' berkas'"></span>
@@ -493,24 +574,16 @@
                               </div>
 
                               <!-- Wajib / opsional -->
-                              <!-- Wajib / opsional -->
-<button type="button"
-        role="switch"
-        :aria-checked="item.wajib"
-        @click="item.wajib = !item.wajib"
-        class="flex items-center gap-2 text-[11px] font-semibold text-zinc-600">
-
-  <span class="toggle-track w-9 h-5"
-        :class="{ 'is-on': item.wajib }">
-
-    <span class="toggle-thumb w-3.5 h-3.5"
-          style="top: 3px; left: 3px;"
-          :class="item.wajib ? 'translate-x-4' : ''">
-    </span>
-  </span>
-
-  <span x-text="item.wajib ? 'Wajib' : 'Opsional'"></span>
-</button>
+                              <button type="button"
+                                      role="switch"
+                                      :aria-checked="item.wajib"
+                                      @click="item.wajib = !item.wajib"
+                                      class="flex items-center gap-2 text-[11px] font-semibold text-zinc-600">
+                                <span class="toggle-track w-9 h-5" :class="{ 'is-on': item.wajib }">
+                                  <span class="toggle-thumb w-3.5 h-3.5" style="top: 3px; left: 3px;" :class="item.wajib ? 'translate-x-4' : ''"></span>
+                                </span>
+                                <span x-text="item.wajib ? 'Wajib' : 'Opsional'"></span>
+                              </button>
                             </div>
 
                             <p x-show="errors['persyaratan_' + index]" x-cloak x-text="errors['persyaratan_' + index]" class="err !mt-0"></p>
@@ -543,10 +616,10 @@
                 </div>
               </section>
 
-              <!-- 5. PERIODE PELAKSANAAN (Magang) -->
-              <section class="card" x-show="jenis === 'Magang'">
+              <!-- BAGIAN 6: PERIODE PELAKSANAAN (Khusus Magang) -->
+              <section class="card" x-show="jenis === 'Magang'" x-cloak>
                 <div class="card-head">
-                  <h2 class="text-sm font-bold text-zinc-900">5. Periode pelaksanaan magang</h2>
+                  <h2 class="text-sm font-bold text-zinc-900">6. Periode pelaksanaan magang</h2>
                   <p class="text-[11px] text-zinc-400 mt-0.5">Kapan peserta magang benar-benar bekerja. Durasi dihitung otomatis.</p>
                 </div>
                 <div class="card-body space-y-4">
@@ -580,10 +653,10 @@
               </section>
             </div>
 
-            <!-- ================= KOLOM KANAN ================= -->
+            <!-- ================= KOLOM KANAN (PANEL STATUS & KELENGKAPAN) ================= -->
             <aside class="space-y-6 min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1">
 
-              <!-- Status & kuota -->
+              <!-- Status & Kuota -->
               <section class="card">
                 <div class="card-head"><h2 class="text-sm font-bold text-zinc-900">Publikasi</h2></div>
                 <div class="card-body space-y-5">
@@ -630,7 +703,7 @@
                 </div>
               </section>
 
-              <!-- Periode pendaftaran -->
+              <!-- Periode Pendaftaran -->
               <section class="card">
                 <div class="card-head">
                   <h2 class="text-sm font-bold text-zinc-900">Periode pendaftaran</h2>
@@ -662,7 +735,7 @@
                 </div>
               </section>
 
-              <!-- Kelengkapan + simpan (desktop) -->
+              <!-- Kelengkapan + Simpan (Desktop) -->
               <section class="card">
                 <div class="card-body space-y-4">
                   <div>
@@ -700,7 +773,7 @@
             </aside>
           </div>
 
-          <!-- Bar simpan (mobile / tablet) -->
+          <!-- Bar Simpan (Mobile / Tablet) -->
           <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 flex gap-2 px-4 py-3 bg-white/95 backdrop-blur border-t border-black/10">
             <a href="{{ $backUrl }}" class="px-5 py-3 rounded-full bg-zinc-100 text-zinc-700 text-xs font-semibold">Batal</a>
             <button type="submit" :disabled="saving"
@@ -714,6 +787,7 @@
     </main>
   </div>
 
+  <!-- ================= SCRIPT ALPINE.JS ================= -->
   <script>
     document.addEventListener('alpine:init', () => {
       Alpine.data('lowonganForm', (cfg) => ({
@@ -721,6 +795,7 @@
         jenis: cfg.jenis,
         f: cfg.values,
         statusList: cfg.statusList,
+        daftarTim: cfg.daftarTim || [],
         persyaratan: [],
         uid: 0,
 
@@ -734,7 +809,7 @@
           ditutup: { label: 'Ditutup', desc: 'Tidak menerima lamaran lagi.',           dot: 'bg-zinc-400' },
         },
 
-        // Silabus
+        // State Silabus
         hasExisting: cfg.hasExisting,
         existingUrl: cfg.existingUrl,
         existingName: cfg.existingName,
@@ -744,20 +819,32 @@
         fileError: '',
         dragging: false,
 
+        // State Foto Dokumentasi Program Magang
+        hasExistingFoto: cfg.hasExistingFoto,
+        existingFotoUrl: cfg.existingFotoUrl,
+        existingFotoName: cfg.existingFotoName,
+        fotoMagangPreview: '',
+        fotoMagangLabel: '',
+        fotoMagangSize: '',
+        fotoMagangError: '',
+        draggingFoto: false,
+
         kuotaNol: false,
         errors: {},
         submitted: false,
         saving: false,
         dirty: false,
 
-        order: ['judul', 'deskripsi', 'kualifikasi', 'gaji_min', 'gaji_max', 'silabus', 'persyaratan', 'kuota', 'status',
-                'tgl_buka', 'tgl_tutup', 'tgl_mulai', 'tgl_selesai'],
+        order: [
+          'judul', 'nama_mentor', 'deskripsi', 'kualifikasi', 'gaji_min', 'gaji_max',
+          'silabus', 'foto_magang', 'luaran_project', 'peserta_magang_teks',
+          'persyaratan', 'kuota', 'status', 'tgl_buka', 'tgl_tutup', 'tgl_mulai', 'tgl_selesai'
+        ],
 
         init() {
           this.persyaratan = (cfg.persyaratan || []).map((p) => this.baru(p));
           if (!this.persyaratan.length) this.persyaratan.push(this.baru());
 
-          // Error dari server: tampilkan langsung di kolom yang bersangkutan
           const se = cfg.serverErrors || {};
           if (Object.keys(se).length) {
             const e = {};
@@ -785,6 +872,46 @@
 
         get errorCount() { return Object.keys(this.errors).length; },
         revalidate() { if (this.submitted) this.validate(); },
+
+        // ---------- FOTO PROGRAM MAGANG ----------
+        checkFoto(file) {
+          const ext = file.name.split('.').pop().toLowerCase();
+          if (!['jpg', 'jpeg', 'png', 'webp'].includes(ext)) return 'Foto dokumentasi program harus berformat JPG, PNG, atau WebP.';
+          if (file.size > 4 * 1024 * 1024) return 'Ukuran foto dokumentasi program maksimal 4 MB.';
+          return '';
+        },
+        terimaFoto(file) {
+          this.fotoMagangError = '';
+          this.fotoMagangLabel = file.name;
+          this.fotoMagangSize = this.ukuran(file.size);
+          this.fotoMagangPreview = URL.createObjectURL(file);
+          this.dirty = true;
+        },
+        onFotoMagang(e) {
+          const file = e.target.files[0];
+          if (!file) { this.resetFotoMagang(); return; }
+          const err = this.checkFoto(file);
+          if (err) { e.target.value = ''; this.fotoMagangError = err; return; }
+          this.terimaFoto(file);
+        },
+        onDropFoto(e) {
+          this.draggingFoto = false;
+          const file = e.dataTransfer.files[0];
+          if (!file) return;
+          const err = this.checkFoto(file);
+          if (err) { this.fotoMagangError = err; return; }
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          this.$refs.fotoMagangInput.files = dt.files;
+          this.terimaFoto(file);
+        },
+        resetFotoMagang() {
+          if (this.$refs.fotoMagangInput) this.$refs.fotoMagangInput.value = '';
+          this.fotoMagangPreview = '';
+          this.fotoMagangLabel = '';
+          this.fotoMagangSize = '';
+          this.fotoMagangError = '';
+        },
 
         // ---------- TANGGAL ----------
         pad(n) { return String(n).padStart(2, '0'); },
@@ -914,12 +1041,11 @@
         tambahPreset(nama) {
           if (this.sudahAda(nama)) return;
           const kosong = this.persyaratan.findIndex((p) => !p.nama_berkas.trim());
-          const format = nama === 'Portofolio' || nama.startsWith('Sertifikat') ? 'pdf' : 'pdf';
           if (kosong >= 0) {
             this.persyaratan[kosong].nama_berkas = nama;
-            this.persyaratan[kosong].format_file = format;
+            this.persyaratan[kosong].format_file = 'pdf';
           } else {
-            this.persyaratan.push({ ...this.baru(), nama_berkas: nama, format_file: format });
+            this.persyaratan.push({ ...this.baru(), nama_berkas: nama, format_file: 'pdf' });
           }
         },
         hapusPersyaratan(i) {
@@ -940,8 +1066,11 @@
           const ok = (v) => String(v ?? '').trim() !== '';
           const list = [
             { key: 'judul', label: m ? 'Nama program' : 'Judul lowongan', ok: ok(f.judul) },
-            { key: 'deskripsi', label: 'Deskripsi', ok: ok(f.deskripsi) },
           ];
+          if (m) {
+            list.push({ key: 'nama_mentor', label: 'Mentor pembimbing', ok: ok(f.nama_mentor) });
+          }
+          list.push({ key: 'deskripsi', label: 'Deskripsi', ok: ok(f.deskripsi) });
           if (!m) {
             list.push({ key: 'kualifikasi', label: 'Kualifikasi', ok: ok(f.kualifikasi) });
             list.push({ key: 'gaji_min', label: 'Gaji minimum', ok: /^[0-9]+$/.test(String(f.gaji_min)) && Number(f.gaji_min) > 0 });
@@ -976,6 +1105,10 @@
 
           if (kosong(f.judul)) e.judul = magang ? 'Nama program magang wajib diisi.' : 'Judul lowongan wajib diisi.';
           else if (f.judul.length > 100) e.judul = 'Maksimal 100 karakter.';
+
+          if (magang && kosong(f.nama_mentor)) {
+            e.nama_mentor = 'Nama mentor wajib dipilih.';
+          }
 
           if (kosong(f.deskripsi)) e.deskripsi = 'Deskripsi wajib diisi.';
           if (!magang && kosong(f.kualifikasi)) e.kualifikasi = 'Kualifikasi wajib diisi.';

@@ -55,6 +55,12 @@ class ProfilPerusahaan extends Model
             'ringkas' => 'Kegiatan yang berlangsung selama program magang.',
             'bagian'  => ['hero', 'kegiatan'],
         ],
+        'beranda' => [
+            'nama'    => 'Halaman Beranda',
+            'route'   => 'home',
+            'ringkas' => 'Hero, pilihan magang dan lowongan, serta ajakan bergabung di halaman utama.',
+            'bagian'  => ['hero', 'home_magang', 'home_kerja', 'home_cta'],
+        ],
     ];
 
     /*
@@ -240,6 +246,38 @@ class ProfilPerusahaan extends Model
                                 'bantuan' => 'Disarankan logo transparan dengan rasio persegi.'],
             ],
         ],
+
+        'home_magang' => [
+            'nama' => 'Pilihan Program Magang', 'halaman' => 'beranda', 'anchor' => 'showcase', 'mode' => 'tunggal',
+            'bantuan' => 'Judul dan teks penjelasan pada pilihan Program Magang di halaman Beranda.',
+            'utama' => 'deskripsi',
+            'field' => [
+                'judul' => ['label' => 'Judul utama', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
+                'label' => ['label' => 'Kicker', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:80'],
+                'deskripsi' => ['label' => 'Penjelasan', 'tipe' => 'area', 'aturan' => 'required|string|max:1000'],
+            ],
+        ],
+
+        'home_kerja' => [
+            'nama' => 'Pilihan Lowongan Kerja', 'halaman' => 'beranda', 'anchor' => 'showcase', 'mode' => 'tunggal',
+            'bantuan' => 'Judul dan teks penjelasan pada pilihan Lowongan Kerja di halaman Beranda.',
+            'utama' => 'deskripsi',
+            'field' => [
+                'judul' => ['label' => 'Judul utama', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
+                'label' => ['label' => 'Kicker', 'tipe' => 'teks', 'aturan' => 'nullable|string|max:80'],
+                'deskripsi' => ['label' => 'Penjelasan', 'tipe' => 'area', 'aturan' => 'required|string|max:1000'],
+            ],
+        ],
+
+        'home_cta' => [
+            'nama' => 'Ajakan Bergabung', 'halaman' => 'beranda', 'anchor' => 'showcase', 'mode' => 'tunggal',
+            'bantuan' => 'Teks ajakan dan penjelasan akhir di bagian komunitas halaman Beranda.',
+            'utama' => 'deskripsi',
+            'field' => [
+                'judul' => ['label' => 'Judul ajakan', 'tipe' => 'teks', 'aturan' => 'required|string|max:160'],
+                'deskripsi' => ['label' => 'Penjelasan', 'tipe' => 'area', 'aturan' => 'required|string|max:1000'],
+            ],
+        ],
     ];
 
     /*
@@ -292,6 +330,7 @@ class ProfilPerusahaan extends Model
     public static function pastikanHero(): void
     {
         $awal = [
+            'beranda'  => ['Membangun Masa Depan', 'Karier & *Talenta.*'],
             'galeri'   => ['Tempat Bertumbuh', 'Bersama *Galeri Magang.*'],
             'tim'      => ['Mengenal', '*Tim Kepompong.*'],
             'kegiatan' => ['Belajar Lewat', '*Kegiatan Nyata.*'],

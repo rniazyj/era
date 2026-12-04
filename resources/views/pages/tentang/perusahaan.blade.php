@@ -9,69 +9,186 @@
 @push('styles')
 <style>
   /* =====================================================================
-     HERO  (hitam, aksen oranye, putih)
+     HERO  (putih, aksen oranye & garis tegas selaras navbar/home)
      ===================================================================== */
   :root { --gm-orange: #f97316; --gm-orange-d: #ea580c; --gm-ink: #111111; }
 
   .gm-hero {
     position: relative; isolation: isolate;
     min-height: min(100svh, 46rem); display: flex; align-items: center;
-    padding: 8rem 0 9.5rem;
-    color: #fff; overflow: hidden; background: #0d0d0d;
-  }
-  .gm-hero-bg { position: absolute; inset: 0; z-index: -2; }
-  .gm-hero-bg img { width: 100%; height: 100%; object-fit: cover; }
-  .gm-hero::before { /* lapisan hitam + cahaya oranye tipis */
-    content: ""; position: absolute; inset: 0; z-index: -1;
+    padding: 7.5rem 0 9.5rem;
+    color: var(--gm-ink); overflow: hidden;
     background:
-      radial-gradient(60rem 28rem at 85% 110%, rgba(249,115,22,.30), transparent 70%),
-      linear-gradient(90deg, rgba(10,10,10,.82) 0%, rgba(10,10,10,.55) 55%, rgba(10,10,10,.35) 100%);
+      radial-gradient(46rem 28rem at 18% 35%, rgba(249,115,22,.14), transparent 68%),
+      radial-gradient(40rem 26rem at 85% 65%, rgba(249,115,22,.10), transparent 70%),
+      #ffffff;
+    border-bottom: 2px solid var(--gm-ink);
   }
-  .gm-hero-inner { width: min(1200px, 100% - 3rem); margin-inline: auto; }
-  .gm-hero-copy { max-width: 34rem; }
+  .gm-hero-bg { position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+  .gm-hero-bg img { display: none; }
+
+  /* Simbol kilauan / sparkle / bintang bergerak di hero */
+  .gm-sparkles {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  }
+  .gm-spark {
+    position: absolute;
+    color: var(--gm-orange);
+    opacity: .75;
+    filter: drop-shadow(0 0 8px rgba(249,115,22,.28));
+    animation: gmFloatSpark var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+  }
+  .gm-spark.alt {
+    color: var(--gm-ink);
+    opacity: .22;
+    filter: none;
+  }
+  .gm-spark.s1 { left: 7%; top: 18%; width: 22px; height: 22px; --dur: 5.5s; --delay: 0s; }
+  .gm-spark.s2 { left: 42%; top: 16%; width: 16px; height: 16px; --dur: 6.8s; --delay: -1.4s; }
+  .gm-spark.s3 { left: 26%; bottom: 20%; width: 20px; height: 20px; --dur: 7.2s; --delay: -2.2s; }
+  .gm-spark.s4 { right: 12%; top: 20%; width: 24px; height: 24px; --dur: 6.2s; --delay: -0.9s; }
+  .gm-spark.s5 { right: 34%; bottom: 24%; width: 15px; height: 15px; --dur: 5.8s; --delay: -3.1s; }
+  .gm-spark.s6 { left: 52%; top: 54%; width: 14px; height: 14px; --dur: 6.5s; --delay: -1.8s; }
+
+  @keyframes gmFloatSpark {
+    0%, 100% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(.92);
+      opacity: .45;
+    }
+    50% {
+      transform: translate3d(6px, -12px, 0) rotate(24deg) scale(1.16);
+      opacity: .95;
+    }
+  }
+
+  .gm-hero-inner {
+    width: min(1200px, 100% - 3rem);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .gm-hero-logo-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .85rem;
+  }
+  .gm-logo-decors {
+    position: absolute;
+    inset: -1.2rem;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .gm-logo-decor {
+    position: absolute;
+    color: var(--gm-orange);
+    animation: gmFloatSpark var(--dur, 5.5s) ease-in-out var(--delay, 0s) infinite;
+  }
+  .gm-logo-decor.dot {
+    border-radius: 999px;
+    background: var(--gm-orange);
+    opacity: .45;
+  }
+  .gm-logo-decor.dot.ink {
+    background: var(--gm-ink);
+    opacity: .18;
+  }
+  .gm-logo-decor.d1 { left: 6%; top: 10%; width: 18px; height: 18px; --dur: 5.2s; --delay: 0s; }
+  .gm-logo-decor.d2 { right: 8%; top: 14%; width: 14px; height: 14px; --dur: 6.1s; --delay: -1.2s; }
+  .gm-logo-decor.d3 { left: 12%; bottom: 18%; width: 16px; height: 16px; --dur: 6.6s; --delay: -2.1s; }
+  .gm-logo-decor.d4 { right: 10%; bottom: 16%; width: 15px; height: 15px; --dur: 5.7s; --delay: -0.7s; }
+  .gm-logo-decor.p1 { left: 22%; top: 4%; width: 8px; height: 8px; --dur: 4.8s; --delay: -0.4s; }
+  .gm-logo-decor.p2 { right: 20%; top: 6%; width: 10px; height: 10px; --dur: 5.4s; --delay: -1.7s; }
+  .gm-logo-decor.p3 { left: 4%; top: 48%; width: 9px; height: 9px; --dur: 6.2s; --delay: -2.5s; }
+  .gm-logo-decor.p4 { right: 4%; top: 52%; width: 8px; height: 8px; --dur: 5.1s; --delay: -1.1s; }
+
+  .gm-hero-logo-frame {
+    position: relative;
+    z-index: 1;
+    width: clamp(16rem, 29vw, 24rem);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    transition: transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  .gm-hero-logo-frame:hover {
+    transform: translateY(-4px) scale(1.03);
+  }
+  .gm-hero-logo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 24px rgba(17, 17, 17, .12));
+    transition: transform .4s ease;
+  }
+  .gm-hero-logo-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .35rem .9rem;
+    border-radius: 999px;
+    background: #fff7ed;
+    border: 2px solid var(--gm-ink);
+    box-shadow: 3px 3px 0 var(--gm-orange);
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--gm-ink);
+  }
+  .gm-hero-logo-badge i {
+    font-style: normal;
+    color: var(--gm-orange);
+  }
+
+  .gm-hero-copy { max-width: 38rem; }
 
   .gm-pill {
     display: inline-flex; align-items: center; gap: .5rem;
-    padding: .4rem .9rem; border-radius: 999px;
-    font-size: .76rem; letter-spacing: .01em;
-    background: rgba(255,255,255,.08); border: 1px solid rgba(249,115,22,.7);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    padding: .42rem .95rem; border-radius: 999px;
+    font-size: .78rem; font-weight: 600; letter-spacing: .01em;
+    background: #fff7ed; color: var(--gm-ink);
+    border: 2px solid var(--gm-ink);
+    box-shadow: 3px 3px 0 var(--gm-orange);
   }
-  .gm-pill::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--gm-orange); }
+  .gm-pill::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--gm-orange); }
   .gm-hero h1 {
-    margin: 1.2rem 0 1rem; font-weight: 600;
-    font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.1; letter-spacing: -.03em;
+    margin: 1.15rem 0 .9rem; font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.1; letter-spacing: -.03em;
+    color: var(--gm-ink);
   }
   .gm-hero h1 em { font-style: normal; color: var(--gm-orange); }
-  .gm-hero p.lead { margin: 0 0 1.6rem; max-width: 27rem; font-size: clamp(.85rem, 1.1vw, .95rem); line-height: 1.6; color: rgba(255,255,255,.8); }
-
-  .gm-cta {
-    display: inline-flex; align-items: center; gap: .9rem;
-    padding: .4rem .4rem .4rem 1.2rem; border-radius: 999px;
-    background: #fff; color: var(--gm-ink); font-weight: 600; font-size: .88rem; text-decoration: none;
-    transition: transform .25s, box-shadow .25s;
+  .gm-hero p.lead {
+    margin: 0 0 .85rem; max-width: 35rem;
+    font-size: clamp(.92rem, 1.15vw, 1.02rem); line-height: 1.65; color: #27272a;
   }
-  .gm-cta i {
-    display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
-    background: var(--gm-orange); color: #fff; transition: transform .25s, background .25s;
+  .gm-hero p.gm-desc-sub {
+    margin: 0; max-width: 35rem;
+    font-size: clamp(.86rem, 1.05vw, .96rem); line-height: 1.68; color: #52525b;
   }
-  .gm-cta i svg { width: .95rem; height: .95rem; }
-  .gm-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0,0,0,.35); }
-  .gm-cta:hover i { transform: translateX(3px); background: var(--gm-orange-d); }
-  .gm-cta:focus-visible, .gm-count:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 3px; }
 
-  /* Kartu jumlah peserta (klik -> bagian Tim) */
   .gm-count {
-    position: absolute; right: clamp(1rem, 4vw, 3.5rem); bottom: 2.2rem;
+    position: absolute; right: clamp(1rem, 4vw, 3.5rem); bottom: 2rem;
     display: flex; align-items: center; gap: 1rem;
     width: min(24rem, calc(100% - 2rem));
     padding: .6rem 1.1rem .6rem .6rem; border-radius: 18px;
     background: #fff; color: var(--gm-ink); text-decoration: none;
-    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    border: 2px solid var(--gm-ink);
+    box-shadow: 5px 5px 0 var(--gm-ink);
     transition: transform .3s, box-shadow .3s;
   }
-  .gm-count:hover { transform: translateY(-4px); box-shadow: 0 30px 70px rgba(0,0,0,.55); }
-  .gm-count-img { flex: none; width: 6.2rem; height: 5.2rem; border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, #1a1a1a, #3a2a1c); }
+  .gm-count:hover { transform: translate(-2px, -3px); box-shadow: 8px 8px 0 var(--gm-orange); }
+  .gm-count:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 3px; }
+  .gm-count-img { flex: none; width: 6.2rem; height: 5.2rem; border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1.5px solid var(--gm-ink); }
   .gm-count-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
   .gm-count:hover .gm-count-img img { transform: scale(1.08); }
   .gm-count-body { min-width: 0; flex: 1; }
@@ -87,277 +204,590 @@
   .gm-count-label { margin: .45rem 0 0; font-size: .74rem; line-height: 1.4; color: #555; }
   .gm-count-go {
     flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
-    background: #f3f3f3; color: var(--gm-ink); transition: background .25s, color .25s, transform .25s;
+    background: #fff7ed; border: 1.5px solid var(--gm-ink); color: var(--gm-ink); transition: background .25s, color .25s, transform .25s;
   }
   .gm-count-go svg { width: .85rem; height: .85rem; }
   .gm-count:hover .gm-count-go { background: var(--gm-orange); color: #fff; transform: rotate(45deg); }
 
-  /* Pembatas putih setelah hero: lurus, tidak rounded, tidak menimpa hero */
   .ab-sheet { border-radius: 0 !important; margin-top: 0 !important; }
-
-  /* Aksen oranye untuk judul/kicker bagian bawah */
   .ab-kicker { color: var(--gm-orange-d); }
   .ab-h2 em { color: var(--gm-orange); font-style: normal; }
 
+  @media (max-width: 900px) {
+    .gm-hero-inner {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 2rem;
+    }
+    .gm-hero-logo-wrap { margin-inline: auto; }
+    .gm-hero-copy { margin-inline: auto; }
+    .gm-hero p.lead, .gm-hero p.gm-desc-sub { margin-inline: auto; }
+  }
   @media (max-width: 720px) {
     .gm-hero { align-items: flex-start; padding-bottom: 11rem; }
     .gm-count { left: 1rem; right: 1rem; width: auto; bottom: 1.5rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gm-cta, .gm-cta i, .gm-count, .gm-count-img img, .gm-count-go { transition: none; }
+    .gm-spark, .gm-logo-decor { animation: none; }
+    .gm-hero-logo-frame, .gm-hero-logo-frame img, .gm-count, .gm-count-img img, .gm-count-go { transition: none; }
   }
 
   /* =====================================================================
-     BAGIAN TIM
+     1. VISI & MISI
      ===================================================================== */
-  .gm-tim-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 0 0 2.4rem; }
-  .gm-tim-tabs button {
-    padding: .6rem 1.2rem; border-radius: 999px; cursor: pointer;
-    font: inherit; font-size: .9rem; font-weight: 600;
-    background: transparent; color: inherit; border: 1px solid var(--line);
-    transition: background .2s, color .2s, border-color .2s;
+  .gm-vm-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.18fr);
+    align-items: stretch;
   }
-  .gm-tim-tabs button small { opacity: .65; margin-left: .35rem; font-weight: 500; }
-  .gm-tim-tabs button.on { background: #111111; color: #fff; border-color: #111111; }
-  .gm-tim-tabs button:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+  .gm-vm-visi,
+  .gm-vm-misi {
+    height: 22rem;
+    min-height: 22rem;
+    max-height: 22rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .gm-vm-visi {
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    background: #fff7ed;
+    border: 2px solid var(--gm-ink);
+    box-shadow: 7px 7px 0 var(--gm-orange);
+    overflow: hidden;
+  }
+  .gm-vm-pill {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .85rem;
+    border-radius: 999px;
+    background: var(--gm-orange);
+    color: #fff;
+    border: 1.5px solid var(--gm-ink);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .gm-vm-visi h3 {
+    margin: 0;
+    font-size: clamp(1.15rem, 1.75vw, 1.45rem);
+    line-height: 1.42;
+    font-weight: 700;
+    color: var(--gm-ink);
+    overflow-y: auto;
+    padding-right: .25rem;
+  }
+  .gm-vm-foot-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #52525b;
+  }
+  .gm-vm-misi {
+    padding: 2rem;
+    border-radius: 1.5rem;
+    background: #ffffff;
+    border: 2px solid var(--gm-ink);
+    box-shadow: 7px 7px 0 var(--gm-ink);
+    overflow: hidden;
+  }
+  .gm-vm-misi-top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1rem;
+  }
+  .gm-vm-misi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .85rem;
+    border-radius: 999px;
+    background: var(--gm-ink);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .gm-vm-misi-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  .gm-vm-scroll-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .gm-vm-scroll-btn {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #fff7ed;
+    color: var(--gm-ink);
+    border: 1.5px solid var(--gm-ink);
+    box-shadow: 2px 2px 0 var(--gm-orange);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .15s, background .15s, color .15s, opacity .15s;
+  }
+  .gm-vm-scroll-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    background: var(--gm-orange);
+    color: #fff;
+  }
+  .gm-vm-scroll-btn:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .gm-vm-scroll-btn:focus-visible {
+    outline: 2px solid var(--gm-orange);
+    outline-offset: 2px;
+  }
+  .gm-vm-misi-list {
+    flex: 1;
+    min-height: 0;
+    list-style: none;
+    margin: 0;
+    padding: .15rem .35rem .15rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gm-orange) #f4f4f5;
+  }
+  .gm-vm-misi-list::-webkit-scrollbar { width: 5px; }
+  .gm-vm-misi-list::-webkit-scrollbar-track { background: #f4f4f5; border-radius: 999px; }
+  .gm-vm-misi-list::-webkit-scrollbar-thumb { background: var(--gm-orange); border-radius: 999px; }
+  .gm-vm-misi-item {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    padding: .85rem 1rem;
+    border-radius: 1rem;
+    background: #fafafa;
+    border: 1.5px solid rgba(17,17,17,.14);
+    transition: transform .2s, border-color .2s, background .2s;
+  }
+  .gm-vm-misi-item:hover {
+    transform: translateX(4px);
+    border-color: var(--gm-orange);
+    background: #fff7ed;
+  }
+  .gm-vm-idx {
+    flex: none;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border: 2px solid var(--gm-ink);
+    box-shadow: 2px 2px 0 var(--gm-orange);
+    font-size: .76rem;
+    font-weight: 800;
+    color: var(--gm-ink);
+  }
+  .gm-vm-misi-item span:last-child {
+    font-size: .92rem;
+    line-height: 1.52;
+    color: #27272a;
+    font-weight: 500;
+  }
+  @media (max-width: 860px) {
+    .gm-vm-grid { grid-template-columns: 1fr; }
+    .gm-vm-visi { height: auto; min-height: 0; max-height: none; }
+    .gm-vm-misi { height: 22rem; min-height: 22rem; max-height: 22rem; }
+  }
 
-  .gm-tim-grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-  .gm-person {
-    border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #fff;
-    transition: transform .3s, box-shadow .3s;
-  }
-  .gm-person:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,.12); }
-  .gm-person-foto { position: relative; aspect-ratio: 4 / 4.2; background: var(--card-dark, #e9eef5); overflow: hidden; }
-  .gm-person-foto img { width: 100%; height: 100%; object-fit: cover; }
-  .gm-person-foto .ini {
-    width: 100%; height: 100%; display: grid; place-items: center;
-    font-size: 3rem; font-weight: 700; color: #111111; background: #fde4d0;
-  }
-  .gm-status {
-    position: absolute; left: .8rem; top: .8rem;
-    display: inline-flex; align-items: center; gap: .4rem;
-    padding: .3rem .7rem; border-radius: 999px; font-size: .72rem; font-weight: 600;
-    background: rgba(255,255,255,.95); color: #111111;
-  }
-  .gm-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #94a3b8; }
-  .gm-status.aktif::before { background: #22c55e; }
-  .gm-person-body { padding: 1rem 1.1rem 1.2rem; }
-  .gm-person-body h4 { margin: 0; font-size: 1.02rem; }
-  .gm-person-body .peran { margin: .25rem 0 0; font-size: .85rem; color: #555; }
-  .gm-person-body .periode { margin: .7rem 0 0; font-size: .78rem; color: #888; }
-  .gm-tim-kosong { text-align: center; color: #555; padding: 2rem 0; }
+  /* =====================================================================
+     2. KEGIATAN
+     ===================================================================== */
+  .gm-kg-sec { position: relative; }
+  .gm-kg-sec .ab-sec-head { margin-bottom: 1.8rem !important; }
+  .gm-kg-wrap { position: relative; }
+  .gm-kg-deco { position: absolute; pointer-events: none; z-index: 0; }
+  .gm-kg-deco.blob { right: -3rem; top: 8rem; width: 16rem; height: 16rem; border-radius: 50%; background: rgba(253,186,116,.35); filter: blur(46px); }
+  .gm-kg-deco.spark { left: -.4rem; top: -.4rem; width: 2rem; height: 2rem; color: var(--gm-orange); animation: gmFloatSpark 6s ease-in-out infinite; }
 
-  /* ===== Kegiatan (di dalam profil) ===== */
-  .gm-kegiatan { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
-  .gm-kegiatan-judul { margin: 0 0 1rem; font-weight: 600; font-size: .95rem; }
-  .gm-kegiatan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-  .gm-kegiatan li { position: relative; padding-left: 1.1rem; font-size: .88rem; line-height: 1.5; }
-  .gm-kegiatan li::before { content: ""; position: absolute; left: 0; top: .5rem; width: .45rem; height: .45rem; border-radius: 50%; background: var(--gm-orange); }
-  .gm-kegiatan strong { display: block; }
-  .gm-kegiatan span { color: #555; }
-
-  /* ===== Basa-basi: fun fact & obrolan ===== */
-  .gm-talk { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
-  .gm-talk-card {
-    display: flex; flex-direction: column; gap: 1.4rem; min-height: 16rem;
-    padding: 1.6rem; border-radius: 4px; background: #fff; color: #111; border: 1px solid var(--line);
+  .gm-kg-masonry { position: relative; z-index: 1; column-count: 3; column-gap: 1.6rem; }
+  .gm-kg-item {
+    position: relative; display: block; break-inside: avoid; margin: 0 0 1.6rem;
+    overflow: hidden; border-radius: 1.6rem; background: #fff; color: var(--gm-ink);
+    border: 2px solid var(--gm-ink); box-shadow: 5px 5px 0 var(--gm-ink);
+    transform: rotate(var(--kr, 0deg));
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
   }
-  .gm-talk-card.dark { background: #111; color: #fff; border-color: #111; }
-  .gm-talk-tag { align-self: flex-start; padding: .3rem .8rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--gm-orange); color: #fff; }
-  .gm-talk-stage { display: grid; flex: 1; align-items: center; }
-  .gm-talk-item {
-    grid-area: 1 / 1; margin: 0; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.4; font-weight: 500; letter-spacing: -.01em;
-    opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .35s, transform .35s, visibility .35s;
-  }
-  .gm-talk-item.on { opacity: 1; visibility: visible; transform: none; }
-  .gm-talk-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .gm-talk-count { font-size: .8rem; opacity: .7; }
-  .gm-talk-count b { font-weight: 700; }
-  .gm-talk-next {
-    padding: .55rem 1.1rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600;
-    background: transparent; color: inherit; border: 1px solid currentColor; transition: background .2s, color .2s, border-color .2s;
-  }
-  .gm-talk-next:hover { background: var(--gm-orange); border-color: var(--gm-orange); color: #fff; }
-  .gm-talk-next:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 2px; }
+  .gm-kg-item:hover { transform: rotate(0deg) translate(-2px, -4px); box-shadow: 8px 8px 0 var(--gm-orange); }
 
-  /* ===== Mentor (kalem, di bawah) ===== */
-  .gm-mentor { padding-top: 1rem; padding-bottom: 3rem; }
-  .gm-mentor-judul { margin: 0 0 .9rem; font-size: .8rem; color: #888; }
-  .gm-mentor ul { list-style: none; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .8rem 2rem; }
-  .gm-mentor li { display: flex; align-items: center; gap: .6rem; font-size: .85rem; }
-  .gm-mentor li img, .gm-mentor li b { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #f1f1f1; font-size: .75rem; color: #111; }
-  .gm-mentor strong { display: block; font-weight: 600; line-height: 1.2; }
-  .gm-mentor small { color: #888; font-size: .75rem; }
-
-  @media (prefers-reduced-motion: reduce) { .gm-talk-item { transition: none; transform: none; } }
-
-  /* ===== Frame polaroid ===== */
-  .gm-polaroid {
-    position: relative; display: block; margin: 0; padding: .7rem .7rem 2.7rem; border: 0; cursor: default;
-    background: #fff; color: #111; text-align: center;
-    box-shadow: 0 12px 32px rgba(0,0,0,.22); transform: rotate(var(--r, 0deg));
-    transition: transform .3s, box-shadow .3s;
+  .gm-kg-photo { position: relative; aspect-ratio: var(--ar, 4 / 5); overflow: hidden; background: #fff7ed; border-bottom: 2px solid var(--gm-ink); }
+  .gm-kg-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .gm-kg-item:hover .gm-kg-photo img { transform: scale(1.06); }
+  .gm-kg-photo .ph {
+    width: 100%; height: 100%; display: grid; place-items: center; color: var(--gm-orange);
+    background: repeating-linear-gradient(45deg, #fff7ed, #fff7ed 12px, #ffedd5 12px, #ffedd5 24px);
   }
-  .gm-polaroid.plain { padding-bottom: .7rem; }
-  .gm-polaroid img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #eee; }
-  .gm-polaroid .cap {
-    position: absolute; left: .8rem; right: .8rem; bottom: .75rem; font-size: .78rem; line-height: 1.2;
+  .gm-kg-photo .ph svg { width: 3rem; height: 3rem; }
+  .gm-kg-tag {
+    position: absolute; z-index: 2; left: .8rem; top: .8rem; max-width: calc(100% - 1.6rem);
+    padding: .28rem .8rem; border-radius: 999px; background: #fff; border: 2px solid var(--gm-ink);
+    box-shadow: 2px 2px 0 var(--gm-orange); font-size: .72rem; font-weight: 700; color: var(--gm-ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  button.gm-polaroid { cursor: zoom-in; font: inherit; }
-  .gm-polaroid:hover { transform: rotate(0) scale(1.03); z-index: 2; box-shadow: 0 20px 44px rgba(0,0,0,.3); }
-  button.gm-polaroid:focus-visible { outline: 3px solid var(--gm-orange); outline-offset: 3px; }
+  .gm-kg-body { padding: 1.1rem 1.3rem 1.4rem; }
+  .gm-kg-body h4 { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+  .gm-kg-body p { margin: .45rem 0 0; font-size: .86rem; line-height: 1.6; color: #52525b; }
 
-  .gm-collage { display: flex; justify-content: center; align-items: center; margin: 3rem 0 .5rem; padding: 0 1rem; }
-  .gm-collage .gm-polaroid { width: min(17rem, 30vw); }
-  .gm-collage .gm-polaroid:nth-child(1) { --r: -6deg; margin-right: -1.4rem; }
-  .gm-collage .gm-polaroid:nth-child(2) { --r: 2deg; z-index: 1; margin-top: -1.4rem; }
-  .gm-collage .gm-polaroid:nth-child(3) { --r: 7deg; margin-left: -1.4rem; }
-  @media (max-width: 640px) { .gm-collage .gm-polaroid { width: 32vw; padding: .4rem .4rem 1.8rem; } .gm-collage .cap { font-size: .62rem; bottom: .45rem; } }
-
-  /* ===== Galeri (pita hitam) ===== */
-  .gm-band { background: #111; color: #fff; padding: 5rem 0 5.5rem; margin: 1rem 0; }
-  .gm-band .ab-h2 { color: #fff; }
-  .gm-band .ab-kicker { color: var(--gm-orange); }
-  .gm-wall { column-width: 14rem; column-gap: 1.6rem; margin-top: 2rem; }
-  .gm-wall .gm-polaroid { width: 100%; margin: 0 0 1.8rem; break-inside: avoid; }
-  .gm-wall .gm-polaroid:nth-child(4n+1) { --r: -2.5deg; }
-  .gm-wall .gm-polaroid:nth-child(4n+2) { --r: 2deg; }
-  .gm-wall .gm-polaroid:nth-child(4n+3) { --r: -1deg; }
-  .gm-wall .gm-polaroid:nth-child(4n)   { --r: 3deg; }
-  .gm-wall .gm-polaroid:nth-child(3n+1) img { aspect-ratio: 4 / 5; }
-  .gm-wall .gm-polaroid:nth-child(3n+2) img { aspect-ratio: 1 / 1; }
-  .gm-wall .gm-polaroid:nth-child(3n)   img { aspect-ratio: 5 / 4; }
-
-  .gm-lb { border: 0; padding: 1rem; background: transparent; max-width: min(92vw, 56rem); color: #fff; text-align: center; }
-  .gm-lb::backdrop { background: rgba(0,0,0,.86); }
-  .gm-lb img { max-width: 100%; max-height: 78vh; border: 8px solid #fff; background: #fff; }
-  .gm-lb p { margin: .8rem 0 0; font-size: .9rem; }
-  .gm-lb-x { margin-top: .8rem; padding: .5rem 1.2rem; border-radius: 999px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; font: inherit; }
-  .gm-lb-x:hover { background: var(--gm-orange); border-color: var(--gm-orange); }
-
-  /* ===== Kegiatan ===== */
-  .gm-kg-grid { display: grid; gap: 2.4rem 1.8rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); padding-top: .6rem; }
-  .gm-kg .gm-polaroid { margin-bottom: 1.1rem; }
-  .gm-kg:nth-child(3n+1) .gm-polaroid { --r: -2deg; }
-  .gm-kg:nth-child(3n+2) .gm-polaroid { --r: 1.5deg; }
-  .gm-kg:nth-child(3n)   .gm-polaroid { --r: -1deg; }
-  .gm-kg time { display: inline-block; margin-bottom: .35rem; font-size: .75rem; font-weight: 600; color: var(--gm-orange-d); }
-  .gm-kg h4 { margin: 0; font-size: 1.05rem; }
-  .gm-kg p { margin: .4rem 0 0; font-size: .88rem; line-height: 1.55; color: #555; }
-
-  /* ===== Review alumni ===== */
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .gm-rv { display: grid; gap: 1.6rem; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
-  .gm-rv-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-  .gm-rv-card { padding: 1.4rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; display: flex; flex-direction: column; gap: 1rem; }
-  .gm-rv-stars { color: var(--gm-orange); letter-spacing: .1em; font-size: 1rem; }
-  .gm-rv-stars span { color: #ddd; }
-  .gm-rv-card > p { margin: 0; font-size: .95rem; line-height: 1.6; }
-  .gm-rv-who { display: flex; align-items: center; gap: .7rem; margin-top: auto; }
-  .gm-rv-who img, .gm-rv-who b { width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #fde4d0; font-size: .85rem; }
-  .gm-rv-who strong { display: block; font-size: .9rem; }
-  .gm-rv-who small { color: #888; font-size: .75rem; }
-  .gm-rv-form { position: sticky; top: 6rem; padding: 1.6rem; border-radius: 4px; background: #111; color: #fff; }
-  .gm-rv-form h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
-  .gm-rv-note { margin: 0 0 1.2rem; font-size: .85rem; line-height: 1.5; color: rgba(255,255,255,.72); }
-  .gm-rv-ok { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 6px; background: rgba(34,197,94,.16); font-size: .85rem; }
-  .gm-rv-err { margin: 0 0 1rem; padding: .7rem 1rem .7rem 1.6rem; border-radius: 6px; background: rgba(249,115,22,.18); font-size: .82rem; }
-  .gm-stars-wrap { border: 0; margin: 0 0 1rem; padding: 0; }
-  .gm-stars-wrap legend, .gm-rv-label { display: block; margin-bottom: .4rem; font-size: .8rem; color: rgba(255,255,255,.72); padding: 0; }
-  .gm-stars { display: inline-flex; flex-direction: row-reverse; gap: .1rem; position: relative; }
-  .gm-stars input { position: absolute; opacity: 0; pointer-events: none; }
-  .gm-stars label { font-size: 1.8rem; line-height: 1; color: #555; cursor: pointer; }
-  .gm-stars input:checked ~ label, .gm-stars label:hover, .gm-stars label:hover ~ label { color: var(--gm-orange); }
-  .gm-stars input:focus-visible + label { outline: 2px solid #fff; outline-offset: 2px; }
-  .gm-rv-form textarea { width: 100%; margin-bottom: 1rem; padding: .8rem .9rem; border-radius: 8px; border: 1px solid #444; background: #1c1c1c; color: #fff; font: inherit; font-size: .9rem; resize: vertical; }
-  .gm-rv-form textarea:focus-visible { outline: 2px solid var(--gm-orange); }
-  .gm-rv-form .gm-cta { border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .88rem; }
-  @media (max-width: 860px) { .gm-rv { grid-template-columns: 1fr; } .gm-rv-form { position: static; } }
-
-  /* ===== Mitra ===== */
-  .gm-mitra { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
-  .gm-mitra li a, .gm-mitra li > span {
-    display: grid; place-items: center; height: 5.4rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; text-decoration: none; color: #111;
-    transition: border-color .25s, transform .25s;
+  .gm-kg-item.v1 { --ar: 4 / 5; --kr: -1deg; }
+  .gm-kg-item.v1::before {
+    content: ""; position: absolute; z-index: 3; top: -.5rem; left: 50%; width: 5rem; height: 1.4rem;
+    background: rgba(254,215,170,.92); border: 1.5px solid rgba(17,17,17,.25); transform: translateX(-50%) rotate(-3deg);
   }
-  .gm-mitra li a:hover { border-color: var(--gm-orange); transform: translateY(-3px); }
-  .gm-mitra li a:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 2px; }
-  .gm-mitra img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(1); opacity: .8; transition: filter .25s, opacity .25s; }
-  .gm-mitra li a:hover img { filter: none; opacity: 1; }
-  .gm-mitra b { font-size: .9rem; text-align: center; }
+  .gm-kg-item.v2 { --ar: 1 / 1; --kr: 1.2deg; border-radius: 3rem .8rem 3rem .8rem; }
+  .gm-kg-item.v3 { --ar: 16 / 10; --kr: -.8deg; border-radius: .8rem 3rem .8rem 3rem; background: var(--gm-orange); color: #fff; }
+  .gm-kg-item.v3 .gm-kg-body p { color: rgba(255,255,255,.9); }
+  .gm-kg-item.v4 { --ar: 3 / 4; --kr: 0deg; border-radius: 999px 999px 1.6rem 1.6rem; }
+  .gm-kg-item.v5 { --ar: 1 / 1; --kr: .8deg; background: #ffedd5; border-radius: 2rem; }
+  .gm-kg-item.v6 { --ar: 4 / 3; --kr: -1.2deg; background: var(--gm-ink); color: #fff; border-radius: 2.4rem 2.4rem .8rem 2.4rem; box-shadow: 5px 5px 0 var(--gm-orange); }
+  .gm-kg-item.v6 .gm-kg-body p { color: rgba(255,255,255,.78); }
+  .gm-kg-item.v6 .gm-kg-photo { border-bottom-color: #fff; }
 
-  .ab-profil-foto { margin: 2.4rem 0 0; height: clamp(14rem, 32vw, 24rem); border-radius: 22px; overflow: hidden; background: var(--card-dark); }
-  .ab-profil-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s; }
-  .ab-profil-foto:hover img { transform: scale(1.04); }
+  .gm-kg-item.over .gm-kg-photo { border-bottom: 0; }
+  .gm-kg-item.over .gm-kg-body {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 3.2rem 1.4rem 1.4rem; color: #fff;
+    background: linear-gradient(0deg, rgba(17,17,17,.88) 0%, rgba(17,17,17,.55) 55%, transparent 100%);
+  }
+  .gm-kg-item.over .gm-kg-body p { color: rgba(255,255,255,.85); }
+  .gm-kg-item.v4 .gm-kg-body { text-align: center; padding-bottom: 1.8rem; }
+  .gm-kg-item.v4 .gm-kg-tag { left: 50%; transform: translateX(-50%); top: 1.2rem; }
 
-  /* Logo instansi di kartu legalitas */
-  .ab-legal-ico.logo { width: 3.6rem; height: 3.6rem; padding: .4rem; background: #fff; border: 1px solid var(--line); }
-  .ab-legal-ico.logo img { width: 100%; height: 100%; object-fit: contain; }
+  @media (max-width: 960px) { .gm-kg-masonry { column-count: 2; } }
+  @media (max-width: 560px) { .gm-kg-masonry { column-count: 1; } }
+  @media (prefers-reduced-motion: reduce) { .gm-kg-item, .gm-kg-photo img, .gm-kg-deco.spark { transition: none; animation: none; } }
 
-  .ab-cabang-foto { margin: -1.5rem -1.5rem 1.2rem; height: 9rem; overflow: hidden; background: var(--card-dark); }
-  .ab-cabang-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
-  .ab-card:hover .ab-cabang-foto img { transform: scale(1.06); }
+  /* =====================================================================
+     3. FUN FACT
+     ===================================================================== */
+  .gm-deck-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .gm-deck-info { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+  .gm-deck-tag {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .9rem; border-radius: 999px;
+    background: var(--gm-orange); color: #fff; border: 2px solid var(--gm-ink);
+    box-shadow: 3px 3px 0 var(--gm-ink);
+    font-size: .75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .gm-deck-hint { margin: 0; max-width: 22rem; font-size: .92rem; line-height: 1.65; color: #52525b; }
+  .gm-deck-dots { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+  .gm-deck-dot { width: .5rem; height: .5rem; border-radius: 999px; background: #d4d4d8; transition: width .25s, background .25s; }
+  .gm-deck-dot.on { width: 1.4rem; background: var(--gm-orange); }
+  .gm-deck-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .gm-deck-btn {
+    display: inline-flex; align-items: center; gap: .55rem;
+    padding: .7rem 1.3rem; border-radius: 999px;
+    background: var(--gm-ink); color: #fff; border: 2px solid var(--gm-ink);
+    box-shadow: 4px 4px 0 var(--gm-orange);
+    font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background .2s;
+  }
+  .gm-deck-btn:hover { background: var(--gm-orange); box-shadow: 6px 6px 0 var(--gm-ink); }
+  .gm-deck-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--gm-ink); }
+  .gm-deck-btn:focus-visible, .gm-deck-stack:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 3px; }
+  .gm-deck-count { font-size: .8rem; font-weight: 700; color: #71717a; }
+  .gm-deck-count b { color: var(--gm-orange-d); }
 
-  .ab-city { position: relative; overflow: hidden; }
-  .ab-city img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .ab-city::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,8,9,.45), rgba(8,8,9,.05) 60%); }
-  .ab-city span { position: relative; z-index: 1; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.35); }
+  .gm-deck-stack { position: relative; height: 19rem; cursor: pointer; border-radius: 1.5rem; }
+  .gm-deck-card {
+    position: absolute; left: 0; top: 0;
+    width: calc(100% - 2rem); height: calc(100% - 2rem);
+    display: flex; flex-direction: column; gap: .9rem;
+    padding: 1.6rem 1.8rem;
+    border-radius: 1.5rem; background: #fff; border: 2px solid var(--gm-ink);
+    box-shadow: 5px 5px 0 var(--gm-ink);
+    transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .3s, background .3s;
+  }
+  .gm-deck-card[data-pos="0"] { z-index: 4; transform: rotate(-1deg); }
+  .gm-deck-card[data-pos="1"] { z-index: 3; transform: translate(1rem, 1rem) rotate(1.5deg); background: #fff7ed; }
+  .gm-deck-card[data-pos="2"] { z-index: 2; transform: translate(2rem, 2rem) rotate(-1.5deg); background: #ffedd5; }
+  .gm-deck-card[data-pos="3"] { z-index: 1; transform: translate(2rem, 2rem); opacity: 0; pointer-events: none; }
+  .gm-deck-card.fly { transform: translate(-115%, -8%) rotate(-14deg) !important; opacity: 0; transition: transform .26s ease-in, opacity .26s ease-in; }
+  .gm-deck-card.snap { transition: none !important; }
+  .gm-deck-inner { display: flex; flex-direction: column; gap: .9rem; min-height: 0; height: 100%; transition: opacity .25s; }
+  .gm-deck-card:not([data-pos="0"]) .gm-deck-inner { opacity: 0; }
+  .gm-deck-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .gm-deck-top span:first-child {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .7rem;
+    border-radius: 6px; background: #fff7ed; color: var(--gm-orange-d); border: 1.5px solid var(--gm-ink);
+    font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .gm-deck-top span:last-child { font-size: .78rem; font-weight: 800; color: #a1a1aa; }
+  .gm-deck-text {
+    flex: 1; min-height: 0; margin: 0; overflow-y: auto;
+    display: flex; align-items: center;
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem); font-weight: 700; line-height: 1.45; color: var(--gm-ink);
+  }
+  .gm-deck-spark { position: absolute; right: 1.1rem; bottom: .9rem; width: 1.5rem; height: 1.5rem; color: var(--gm-orange); opacity: .8; }
+  @media (max-width: 860px) {
+    .gm-deck-wrap { grid-template-columns: 1fr; }
+    .gm-deck-stack { height: 20rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gm-deck-card, .gm-deck-card.fly, .gm-deck-btn { transition: none; }
+  }
+
+  /* =====================================================================
+     4. LOWONGAN
+     ===================================================================== */
+  .gm-job-sec .ab-sec-head { margin-bottom: 1.8rem !important; }
+  .gm-job-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin: 0 0 2rem; }
+  .gm-job-tabs button {
+    padding: .6rem 1.15rem; border-radius: 999px; border: 2px solid var(--gm-ink); background: #fff; color: var(--gm-ink);
+    box-shadow: 3px 3px 0 var(--gm-orange); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background .2s, color .2s;
+  }
+  .gm-job-tabs button small { opacity: .65; margin-left: .35rem; font-weight: 600; }
+  .gm-job-tabs button:hover { background: #fff7ed; }
+  .gm-job-tabs button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--gm-ink); }
+  .gm-job-tabs button.on { background: var(--gm-ink); color: #fff; }
+  .gm-job-tabs button:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 3px; }
+
+  .gm-job-grid { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  .gm-job {
+    position: relative; display: flex; flex-direction: column; padding: 1.4rem; border-radius: 1.5rem; background: #fff;
+    border: 2px solid var(--gm-ink); box-shadow: 5px 5px 0 var(--gm-ink);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
+  }
+  .gm-job:hover { transform: translate(-2px, -3px); box-shadow: 8px 8px 0 var(--gm-orange); }
+  .gm-job-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  .gm-job-tag { padding: .28rem .75rem; border-radius: 999px; border: 1.5px solid var(--gm-ink); font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .gm-job-tag.magang { background: #ffedd5; color: var(--gm-orange-d); }
+  .gm-job-tag.kerja { background: var(--gm-ink); color: #fff; }
+  .gm-job-date { font-size: .72rem; color: #71717a; }
+  .gm-job h3 { margin: 1rem 0 0; font-size: 1.12rem; font-weight: 700; line-height: 1.3; color: var(--gm-ink); }
+  .gm-job-desc { margin: .55rem 0 0; font-size: .84rem; line-height: 1.6; color: #52525b; }
+  .gm-job-meta { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .4rem; font-size: .8rem; color: #52525b; }
+  .gm-job-meta li { display: flex; align-items: center; gap: .5rem; }
+  .gm-job-meta li::before { content: ""; flex: none; width: .4rem; height: .4rem; border-radius: 50%; background: var(--gm-orange); }
+  .gm-job-meta strong { color: var(--gm-ink); font-weight: 700; }
+  .gm-job-cta { margin-top: auto; padding-top: 1.3rem; }
+
+  .gm-job-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    padding: .7rem 1.25rem; border-radius: 999px; border: 2px solid var(--gm-ink);
+    background: var(--gm-orange); color: #fff; box-shadow: 3px 3px 0 var(--gm-ink);
+    font: inherit; font-size: .8rem; font-weight: 700; text-decoration: none; cursor: pointer;
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s, background .2s, color .2s;
+  }
+  .gm-job-btn svg { width: 1rem; height: 1rem; transition: transform .25s; }
+  .gm-job-btn:hover { background: var(--gm-ink); box-shadow: 5px 5px 0 var(--gm-orange); }
+  .gm-job-btn:hover svg { transform: translateX(3px); }
+  .gm-job-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--gm-ink); }
+  .gm-job-btn.ghost { background: #fff; color: var(--gm-ink); }
+  .gm-job-btn.ghost:hover { background: var(--gm-orange); color: #fff; }
+  .gm-job-btn:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 3px; }
+  .gm-job-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2.4rem; }
+
+  .gm-job-empty { padding: 3rem 1.5rem; border-radius: 1.5rem; border: 2px dashed rgba(17,17,17,.3); background: #fff; text-align: center; }
+  .gm-job-empty strong { display: block; font-size: 1.1rem; }
+  .gm-job-empty p { margin: .5rem 0 0; font-size: .9rem; color: #52525b; }
+  .gm-kosong { text-align: center; color: #555; padding: 2rem 0; }
+  @media (prefers-reduced-motion: reduce) { .gm-job, .gm-job-btn, .gm-job-tabs button { transition: none; } }
+
+  /* =====================================================================
+     5. TIM — struktur & tampilan dasar kartu remi
+     ===================================================================== */
+  .gm-tim-sec { position: relative; padding-bottom: 5rem !important; }
+  .gm-tim-sec .ab-sec-head { margin-bottom: 2.6rem !important; }
+  .gm-tim-sec .gm-tim-lead { margin: .8rem auto 0; max-width: 32rem; font-size: .95rem; line-height: 1.65; color: #52525b; }
+
+  .gm-pk-hand {
+    position: relative; display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 2.2rem 1.8rem; padding: 1.2rem 0 2rem;
+  }
+  .gm-pk-hand::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: min(46rem, 90%); aspect-ratio: 2 / 1;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(249,115,22,.16), transparent 75%); pointer-events: none;
+  }
+
+  .gm-pk {
+    --r: 0deg; --y: 0rem;
+    position: relative; z-index: 1;
+    width: min(14rem, 43vw); aspect-ratio: 5 / 7.3;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2.5rem 1rem 1.3rem;
+    border-radius: 1.2rem; background: #fff; color: var(--gm-ink);
+    border: 2px solid var(--gm-ink); box-shadow: 5px 5px 0 var(--gm-ink);
+    transform: translateY(var(--y)) rotate(var(--r));
+    cursor: pointer;
+  }
+  .gm-pk:focus-visible { outline: 2px solid var(--gm-orange); outline-offset: 3px; }
+  .gm-pk::before {
+    content: ""; position: absolute; inset: .45rem; border: 1.5px dashed rgba(249,115,22,.6);
+    border-radius: .8rem; pointer-events: none;
+  }
+  .gm-pk::after {
+    content: var(--suit, "✦"); position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 9rem; line-height: 1; color: rgba(249,115,22,.09); pointer-events: none; z-index: 0;
+  }
+
+  .gm-pk-corner {
+    position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; line-height: 1;
+    font-weight: 800; font-size: 1.1rem; color: var(--gm-ink);
+  }
+  .gm-pk-corner i { font-style: normal; font-size: 1rem; margin-top: .1rem; }
+  .gm-pk-corner.tl { top: .75rem; left: .85rem; }
+  .gm-pk-corner.br { bottom: .75rem; right: .85rem; transform: rotate(180deg); }
+  .gm-pk.red .gm-pk-corner { color: var(--gm-orange-d); }
+
+  .gm-pk-frame {
+    position: relative; z-index: 1; width: 100%; flex: 1; min-height: 0; overflow: hidden;
+    border: 2px solid var(--gm-ink); border-radius: 999px 999px 1rem 1rem;
+    background: #ffedd5; box-shadow: 3px 3px 0 var(--gm-orange);
+  }
+  .gm-pk-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gm-pk-frame .ini {
+    width: 100%; height: 100%; display: grid; place-items: center; background: #fde4d0;
+    font-size: 3.6rem; font-weight: 800; color: var(--gm-ink);
+  }
+
+  .gm-pk-name {
+    position: relative; z-index: 2; width: calc(100% + .8rem); margin-top: -1rem; padding: .5rem .6rem;
+    text-align: center; background: #fff; border: 2px solid var(--gm-ink); border-radius: .6rem;
+    box-shadow: 2px 2px 0 var(--gm-ink); rotate: -2deg;
+  }
+  .gm-pk-name h4 {
+    margin: 0; font-size: .92rem; font-weight: 700; line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .gm-pk-name p { margin: .2rem 0 0; font-size: .7rem; font-weight: 700; color: var(--gm-orange-d); line-height: 1.25; }
+
+  .gm-pk-sp { position: absolute; z-index: 4; top: -.8rem; right: -.6rem; width: 1.5rem; height: 1.5rem; color: var(--gm-orange); }
+
+  .gm-pk-empty {
+    position: relative; z-index: 1; width: min(24rem, 100%); padding: 2.4rem 1.5rem; text-align: center;
+    border: 2px dashed rgba(17,17,17,.3); border-radius: 1.5rem; background: #fff;
+  }
+  .gm-pk-empty strong { display: block; font-size: 1.05rem; }
+  .gm-pk-empty p { margin: .5rem 0 0; font-size: .88rem; color: #52525b; }
+
+  @media (max-width: 560px) {
+    .gm-pk-hand { gap: 1.8rem 1rem; }
+    .gm-pk { width: 44vw; padding: 2.3rem .7rem 1rem; }
+    .gm-pk::after { font-size: 6rem; }
+    .gm-pk-name h4 { font-size: .8rem; }
+  }
 </style>
 @endpush
 
 @section('konten')
 
 @php
-  // Ikon panah ↗ dipakai berulang
   $panah = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  $kanan = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  $kilauan = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 14.7 9.3 22.5 12 14.7 14.7 12 22.5 9.3 14.7 1.5 12 9.3 9.3 12 1.5Z"/></svg>';
 
-  // ---------- Data peserta magang ----------
-  // $peserta  : koleksi model (nama, peran/divisi, foto, status 'aktif'|'alumni', mulai, selesai)
-  // $jumlahAktif: jumlah yang sedang magang (opsional, otomatis dihitung bila tidak dikirim)
   $peserta     = $peserta ?? collect();
   $aktif       = $peserta->where('status', 'aktif');
-  $alumni      = $peserta->where('status', 'alumni');
   $jumlahAktif = $jumlahAktif ?? $aktif->count();
   $avatarStack = $aktif->take(3);
   $sisa        = max($jumlahAktif - $avatarStack->count(), 0);
 
-  // Foto kartu kecil di hero (admin bisa isi; kalau kosong pakai foto hero)
   $fotoKartu = $hero['foto_kartu'] ?? $hero['foto'] ?? null;
-
-  // Judul hero: tag <em> dari admin tetap dirender, tag lain di-escape (aman)
+  $logoHero = \App\Models\ProfilPerusahaan::logoUrl();
   $judul = fn ($t) => str_replace(['&lt;em&gt;', '&lt;/em&gt;'], ['<em>', '</em>'], e((string) $t));
-
-  // Helper inisial & URL foto
   $inisial = fn ($nama) => mb_strtoupper(mb_substr(trim((string) $nama), 0, 1));
   $fotoOrang = fn ($p) => method_exists($p, 'fotoUrl') ? $p->fotoUrl() : ($p->foto ?? null);
 
-  // ---------- Semua data ini dikirim dari backend (lihat App\Support\DataTentangTambahan) ----------
-  $galeri     = $galeri     ?? collect();   // foto-foto untuk frame polaroid
-  $kegiatan   = $kegiatan   ?? collect();
-  $mitra      = $mitra      ?? collect();
-  $funfact    = $funfact    ?? collect();   // jenis: fakta
-  $obrolan    = $obrolan    ?? collect();   // jenis: obrolan
-  $reviews    = $reviews    ?? collect();   // review alumni yang tampil
-  $alumniSaya = $alumniSaya ?? null;        // data peserta alumni milik akun yang login
-  $reviewSaya = $reviewSaya ?? null;        // review milik akun itu (kalau sudah pernah mengisi)
-  $mentor     = $mentor     ?? collect();
+  $misi     = $misi     ?? [];
+  $kegiatan = $kegiatan ?? collect();
+  $funfact  = $funfact  ?? collect();
+  $mentor   = $mentor   ?? collect();
+
+  $program  = $program  ?? collect();
+  $lowongan = $lowongan ?? collect();
+  $totalPeluang = $program->count() + $lowongan->count();
+
+  $rute = fn ($nama, $param = null) => \Illuminate\Support\Facades\Route::has($nama) ? route($nama, $param) : '#';
+  $tgl  = fn ($v) => filled($v) ? \Illuminate\Support\Carbon::parse($v)->translatedFormat('d M Y') : null;
+
+  $varianKg = ['v1', 'v2 over', 'v3', 'v4 over', 'v5', 'v6'];
+
+  $lambang = ['♠', '♥', '♣', '♦'];
+  $miring  = [-4, 3, -2, 5, -3, 2];
+  $naik    = ['0rem', '1.4rem', '.4rem', '1.8rem', '.2rem', '1.1rem'];
 @endphp
 
-{{-- ============ HERO (foto penuh + kartu jumlah peserta) ============ --}}
+{{-- ============ HERO ============ --}}
 <header class="gm-hero" id="atas">
-  <div class="gm-hero-bg">
+  <div class="gm-hero-bg" aria-hidden="true">
     @if(!empty($hero['foto']))
-      <img src="{{ $hero['foto'] }}" alt="" fetchpriority="high">
+      <img src="{{ $hero['foto'] }}" alt="">
     @endif
   </div>
 
+  <div class="gm-sparkles" aria-hidden="true">
+    <span class="gm-spark s1">{!! $kilauan !!}</span>
+    <span class="gm-spark alt s2">{!! $kilauan !!}</span>
+    <span class="gm-spark s3">{!! $kilauan !!}</span>
+    <span class="gm-spark s4">{!! $kilauan !!}</span>
+    <span class="gm-spark alt s5">{!! $kilauan !!}</span>
+    <span class="gm-spark s6">{!! $kilauan !!}</span>
+  </div>
+
   <div class="gm-hero-inner">
+    <div class="gm-hero-logo-wrap">
+      <div class="gm-logo-decors" aria-hidden="true">
+        <span class="gm-logo-decor d1">{!! $kilauan !!}</span>
+        <span class="gm-logo-decor dot d2"></span>
+        <span class="gm-logo-decor dot ink d3"></span>
+        <span class="gm-logo-decor d4">{!! $kilauan !!}</span>
+        <span class="gm-logo-decor dot p1"></span>
+        <span class="gm-logo-decor dot p2"></span>
+        <span class="gm-logo-decor dot ink p3"></span>
+        <span class="gm-logo-decor dot p4"></span>
+      </div>
+
+      <div class="gm-hero-logo-frame">
+        <img src="{{ $logoHero }}" alt="Logo Galeri Magang" fetchpriority="high">
+      </div>
+
+      <span class="gm-hero-logo-badge">
+        <i>✦</i>
+        <span>{{ filled($hero['label'] ?? null) ? $hero['label'] : 'Galeri Magang' }}</span>
+      </span>
+    </div>
+
     <div class="gm-hero-copy">
       @if(filled($hero['label'] ?? null))<span class="gm-pill">{{ $hero['label'] }}</span>@endif
 
       <h1>
-        {!! $judul($hero['baris1'] ?? '') !!}
+        {!! $judul($hero['baris1'] ?? 'Apa itu <em>Galeri Magang</em>?') !!}
         {!! $judul($hero['baris2'] ?? '') !!}
       </h1>
 
@@ -365,16 +795,14 @@
         <p class="lead">{{ $hero['deskripsi'] }}</p>
       @endif
 
-      <a href="#profil" class="gm-cta">
-        {{ $hero['tombol'] ?? 'Kenali Kami' }}
-        <i aria-hidden="true">{!! $panah !!}</i>
-      </a>
+      @if(filled($profil ?? null))
+        <p class="gm-desc-sub">{{ $profil }}</p>
+      @endif
     </div>
   </div>
 
   @if($jumlahAktif > 0)
-  {{-- Kartu kanan bawah: klik untuk lihat daftar tim --}}
-  <a href="#tim" class="gm-count" data-goto-tim aria-label="Lihat {{ $jumlahAktif }} peserta yang sedang magang">
+  <a href="#tim" class="gm-count" data-goto-tim aria-label="Kenali mentor yang membimbing {{ $jumlahAktif }} peserta magang">
     <div class="gm-count-img">
       @if($fotoKartu)
         <img src="{{ $fotoKartu }}" alt="" loading="lazy">
@@ -405,507 +833,308 @@
   @endif
 </header>
 
-{{-- ============ LAPISAN PUTIH (naik menimpa foto) ============ --}}
+{{-- ============ LAPISAN PUTIH ============ --}}
 <div class="ab-sheet">
-  {{-- ============ PROFIL GALERI MAGANG ============ --}}
-  <section id="profil" class="ab-wrap ab-sec" style="padding-bottom:2rem">
-    <div class="ab-profil">
-      <div>
-        <p class="ab-kicker" data-reveal>Tentang Galeri Magang</p>
-        <h2 class="ab-h2" data-split>Mengenal lebih dekat <em>Galeri Magang.</em></h2>
-      </div>
-      <div>
-        @if(filled($profil ?? null))
-          <p class="ab-profil-text" data-reveal>{{ $profil }}</p>
-        @endif
-        <div class="ab-chips" data-stagger>
-          <span class="ab-chip"><span class="dot"></span> Program Magang Aktif</span>
-          <span class="ab-chip"><b>✓</b> Dibimbing Mentor</span>
-          <span class="ab-chip"><b>★</b> Bersertifikat</span>
-        </div>
-      </div>
-    </div>
-
-    @if($galeri->isNotEmpty())
-      <div class="gm-collage" data-reveal>
-        @foreach($galeri->take(3) as $g)
-          <figure class="gm-polaroid">
-            <img src="{{ $g->fotoUrl() }}" alt="{{ $g->judul }}" loading="lazy">
-            @if(filled($g->judul)) <figcaption class="cap">{{ $g->judul }}</figcaption> @endif
-          </figure>
-        @endforeach
-      </div>
-    @elseif($profilFoto)
-      <figure class="ab-profil-foto" data-reveal>
-        <img src="{{ $profilFoto }}" alt="Galeri Magang" loading="lazy">
-      </figure>
-    @endif
-  </section>
-
-  {{-- ============ VISI & MISI ============ --}}
-  <section id="fondasi" class="ab-wrap ab-sec">
+  {{-- ============ 1. VISI & MISI ============ --}}
+  <section id="fondasi" class="ab-wrap ab-sec" style="padding-bottom:2rem">
     <div class="ab-sec-head">
-      <p class="ab-kicker" data-reveal>Fondasi</p>
-      <h2 class="ab-h2" data-split>Arah dan tujuan <em>Galeri Magang.</em></h2>
+      <p class="ab-kicker" data-reveal>Visi &amp; Misi</p>
+      <h2 class="ab-h2" data-split>Arah dan langkah <em>Galeri Magang.</em></h2>
     </div>
 
-    <div class="ab-grid g2" data-stagger>
-      <article class="ab-visi">
-        <div class="ab-cardtop" style="margin:0">
-          <span class="ab-tag">Visi kami</span>
-          <span class="ab-arrow" aria-hidden="true">{!! $panah !!}</span>
+    <div class="gm-vm-grid" data-stagger>
+      <article class="gm-vm-visi">
+        <div>
+          <span class="gm-vm-pill">✦ Visi</span>
         </div>
-        <h3>{{ $visi ?? 'Visi belum diisi.' }}</h3>
+        <h3>{{ filled($visi ?? null) ? $visi : 'Visi belum diisi.' }}</h3>
+        <span class="gm-vm-foot-note">
+          <span>✦</span>
+          <span>Komitmen jangka panjang Galeri Magang</span>
+        </span>
       </article>
 
-      <article class="ab-misi">
-        <div class="ab-cardtop">
-          <span class="ab-tag">Misi kami</span>
+      <article class="gm-vm-misi" data-misi-box>
+        <div class="gm-vm-misi-top">
+          <span class="gm-vm-misi-badge">★ Misi</span>
+          <div class="gm-vm-misi-controls">
+            <span class="gm-vm-foot-note">{{ count($misi) }} poin utama</span>
+            @if(count($misi) > 1)
+              <div class="gm-vm-scroll-btns" role="group" aria-label="Gulir daftar misi">
+                <button type="button" class="gm-vm-scroll-btn" data-misi-up aria-label="Scroll misi ke atas" title="Scroll ke atas">↑</button>
+                <button type="button" class="gm-vm-scroll-btn" data-misi-down aria-label="Scroll misi ke bawah" title="Scroll ke bawah">↓</button>
+              </div>
+            @endif
+          </div>
         </div>
+
         @if(count($misi))
-          <ul>
-            @foreach($misi as $m)
-              <li>{{ $m }}</li>
+          <ul class="gm-vm-misi-list" data-misi-list>
+            @foreach($misi as $idx => $m)
+              <li class="gm-vm-misi-item">
+                <span class="gm-vm-idx">{{ $idx + 1 }}</span>
+                <span>{{ $m }}</span>
+              </li>
             @endforeach
           </ul>
         @else
-          <p>Misi belum diisi.</p>
+          <p class="gm-vm-foot-note">Misi belum diisi.</p>
         @endif
       </article>
     </div>
   </section>
 
-  {{-- ============ KEGIATAN (bagian dari Tentang) ============ --}}
+  {{-- ============ 2. KEGIATAN ============ --}}
   @if($kegiatan->isNotEmpty())
-    <section id="kegiatan" class="ab-wrap ab-sec" style="padding-top:1rem">
-      <div class="ab-sec-head">
+    <section id="kegiatan" class="ab-wrap ab-sec gm-kg-sec" style="padding-top:1rem;padding-bottom:1rem">
+      <div class="ab-sec-head center" style="text-align:center">
         <p class="ab-kicker" data-reveal>Kegiatan</p>
-        <h2 class="ab-h2" data-split>Yang kami kerjakan <em>bersama.</em></h2>
+        <h2 class="ab-h2" data-split>Rangkaian kegiatan <em>kami.</em></h2>
       </div>
 
-      <div class="gm-kg-grid">
-        @foreach($kegiatan as $k)
-          <article class="gm-kg" data-reveal>
-            @if($k->fotoUrl())
-              <figure class="gm-polaroid plain"><img src="{{ $k->fotoUrl() }}" alt="{{ $k->judul }}" loading="lazy"></figure>
-            @endif
-            <div class="gm-kg-body">
-              @if(filled($k->label)) <time>{{ $k->label }}</time> @endif
-              <h4>{{ $k->judul }}</h4>
-              @if(filled($k->deskripsi)) <p>{{ $k->deskripsi }}</p> @endif
-            </div>
-          </article>
-        @endforeach
-      </div>
-    </section>
-  @endif
+      <div class="gm-kg-wrap">
+        <span class="gm-kg-deco blob" aria-hidden="true"></span>
+        <span class="gm-kg-deco spark" aria-hidden="true">{!! $kilauan !!}</span>
 
-  {{-- ============ GALERI FOTO (frame polaroid) ============ --}}
-  @if($galeri->count() > 3)
-    <section id="galeri" class="gm-band">
-      <div class="ab-wrap">
-        <div class="ab-sec-head center">
-          <p class="ab-kicker" data-reveal>Galeri</p>
-          <h2 class="ab-h2" data-split>Potret hari-hari <em>di Galeri Magang.</em></h2>
-        </div>
-
-        <div class="gm-wall">
-          @foreach($galeri->slice(3) as $g)
-            <button type="button" class="gm-polaroid" data-lb="{{ $g->fotoUrl() }}" data-cap="{{ $g->judul }}" aria-label="Perbesar foto{{ filled($g->judul) ? ': ' . $g->judul : '' }}">
-              <img src="{{ $g->fotoUrl() }}" alt="{{ $g->judul }}" loading="lazy">
-              @if(filled($g->judul)) <span class="cap">{{ $g->judul }}</span> @endif
-            </button>
+        <div class="gm-kg-masonry">
+          @foreach($kegiatan as $k)
+            @php $v = $varianKg[$loop->index % count($varianKg)]; @endphp
+            <article class="gm-kg-item {{ $v }}">
+              <div class="gm-kg-photo">
+                @if($k->fotoUrl())
+                  <img src="{{ $k->fotoUrl() }}" alt="{{ $k->judul }}" loading="lazy">
+                @else
+                  <div class="ph" aria-hidden="true">{!! $kilauan !!}</div>
+                @endif
+                @if(filled($k->label)) <span class="gm-kg-tag">{{ $k->label }}</span> @endif
+              </div>
+              <div class="gm-kg-body">
+                <h4>{{ $k->judul }}</h4>
+                @if(filled($k->deskripsi)) <p>{{ $k->deskripsi }}</p> @endif
+              </div>
+            </article>
           @endforeach
         </div>
       </div>
     </section>
-
-    <dialog id="gmLightbox" class="gm-lb" aria-label="Foto diperbesar">
-      <img src="" alt="">
-      <p></p>
-      <form method="dialog"><button class="gm-lb-x">Tutup</button></form>
-    </dialog>
   @endif
 
-  {{-- ============ MARQUEE LEGALITAS ============ --}}
-  @if($legalitas->isNotEmpty())
-    <div class="ab-marquee" aria-hidden="true">
-      <div class="ab-marquee-track">
-        @for($n = 0; $n < 8; $n++)
-          @foreach($legalitas as $l)
-            <span>{{ $l->singkatan }} · {{ $l->lembaga }}</span>
-          @endforeach
-        @endfor
+  {{-- ============ 3. FUN FACT ============ --}}
+  @if($funfact->isNotEmpty())
+    <section id="funfact" class="ab-wrap ab-sec" style="padding-top:1rem;padding-bottom:2rem">
+      <div class="ab-sec-head center" style="text-align:center">
+        <p class="ab-kicker" data-reveal>Fun Fact</p>
+        <h2 class="ab-h2" data-split>Hal menarik seputar <em>Galeri Magang.</em></h2>
       </div>
-    </div>
-  @endif
 
-  {{-- ============ STATISTIK ============ --}}
-  @if($stat->isNotEmpty())
-    <div class="ab-wrap">
-      <div class="ab-stats" data-stagger>
-        @foreach($stat as $s)
-          <div class="ab-stat">
-            <strong><span data-count="{{ $s['angka'] }}">{{ $s['angka'] }}</span>{{ $s['akhiran'] }}</strong>
-            <span>{{ $s['label'] }}</span>
+      <div class="gm-deck-wrap" data-deck data-reveal>
+        <div class="gm-deck-info">
+          <span class="gm-deck-tag">✦ Tahukah kamu?</span>
+          <p class="gm-deck-hint">Klik kartu atau tombol di bawah untuk membuka fakta berikutnya.</p>
+
+          <div class="gm-deck-dots" aria-hidden="true">
+            @foreach($funfact as $i => $_)
+              <span class="gm-deck-dot {{ $i === 0 ? 'on' : '' }}" data-deck-dot></span>
+            @endforeach
           </div>
-        @endforeach
+
+          <div class="gm-deck-actions">
+            <button type="button" class="gm-deck-btn" data-deck-next>
+              <span>Fakta lain</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <span class="gm-deck-count"><b data-deck-now>1</b> / {{ $funfact->count() }}</span>
+          </div>
+        </div>
+
+        <div class="gm-deck-stack" data-deck-stack aria-live="polite">
+          @foreach($funfact as $i => $f)
+            <article class="gm-deck-card" data-pos="{{ min($i, 3) }}">
+              <div class="gm-deck-inner">
+                <div class="gm-deck-top">
+                  <span>✦ Fakta</span>
+                  <span>#{{ $i + 1 }}</span>
+                </div>
+                <p class="gm-deck-text">{{ $f->deskripsi }}</p>
+              </div>
+              <span class="gm-deck-spark">{!! $kilauan !!}</span>
+            </article>
+          @endforeach
+        </div>
       </div>
-    </div>
+    </section>
   @endif
 
-  {{-- ============ TIM (sedang magang & alumni) ============ --}}
-  <section id="tim" class="ab-wrap ab-sec">
-    <div class="ab-sec-head center">
-      <p class="ab-kicker" data-reveal>Tim</p>
-      <h2 class="ab-h2" data-split>Mereka yang belajar dan <em>berkarya bersama kami.</em></h2>
-      <p data-reveal>Kenali peserta yang sedang magang dan alumni yang sudah menyelesaikan programnya.</p>
+  {{-- ============ 4. LOWONGAN MAGANG & KERJA YANG DIBUKA ============ --}}
+  <section id="lowongan" class="ab-wrap ab-sec gm-job-sec" style="padding-top:2rem">
+    <div class="ab-sec-head center" style="text-align:center">
+      <p class="ab-kicker" data-reveal>Peluang</p>
+      <h2 class="ab-h2" data-split>Lowongan magang &amp; kerja <em>yang dibuka.</em></h2>
+      <p data-reveal>Pilih program yang cocok dengan jurusan dan minatmu, lalu daftar langsung dari sini.</p>
     </div>
 
-    @if($peserta->isNotEmpty())
-      <div class="gm-tim-tabs" role="tablist" aria-label="Filter tim">
-        <button type="button" role="tab" class="on" data-tim="semua" aria-selected="true">Semua<small>{{ $peserta->count() }}</small></button>
-        <button type="button" role="tab" data-tim="aktif" aria-selected="false">Sedang magang<small>{{ $aktif->count() }}</small></button>
-        <button type="button" role="tab" data-tim="alumni" aria-selected="false">Alumni<small>{{ $alumni->count() }}</small></button>
+    @if($totalPeluang > 0)
+      <div class="gm-job-tabs" role="tablist" aria-label="Filter lowongan">
+        <button type="button" role="tab" class="on" data-job-tab="semua" aria-selected="true">Semua<small>{{ $totalPeluang }}</small></button>
+        <button type="button" role="tab" data-job-tab="magang" aria-selected="false">Magang<small>{{ $program->count() }}</small></button>
+        <button type="button" role="tab" data-job-tab="kerja" aria-selected="false">Kerja<small>{{ $lowongan->count() }}</small></button>
       </div>
 
-      <div class="gm-tim-grid" id="timGrid">
-        @foreach($peserta as $p)
-          @php
-            $isAktif = $p->status === 'aktif';
-            $mulai   = !empty($p->mulai)   ? \Carbon\Carbon::parse($p->mulai)->translatedFormat('M Y')   : null;
-            $selesai = !empty($p->selesai) ? \Carbon\Carbon::parse($p->selesai)->translatedFormat('M Y') : null;
-          @endphp
-          <article class="gm-person" data-status="{{ $isAktif ? 'aktif' : 'alumni' }}">
-            <div class="gm-person-foto">
-              @if($fotoOrang($p))
-                <img src="{{ $fotoOrang($p) }}" alt="{{ $p->nama }}" loading="lazy">
-              @else
-                <div class="ini" aria-hidden="true">{{ $inisial($p->nama) }}</div>
-              @endif
-              <span class="gm-status {{ $isAktif ? 'aktif' : '' }}">{{ $isAktif ? 'Sedang magang' : 'Alumni' }}</span>
+      <div class="gm-job-grid" id="jobGrid">
+        @foreach($program as $p)
+          <article class="gm-job" data-jenis="magang">
+            <div class="gm-job-top">
+              <span class="gm-job-tag magang">Magang</span>
+              @if($tgl($p->tgl_buka ?? null)) <span class="gm-job-date">Dibuka {{ $tgl($p->tgl_buka) }}</span> @endif
             </div>
-            <div class="gm-person-body">
-              <h4>{{ $p->nama }}</h4>
-              @if(filled($p->peran ?? null))
-                <p class="peran">{{ $p->peran }}@if(filled($p->asal ?? null)) · {{ $p->asal }}@endif</p>
-              @endif
-              @if($mulai)
-                <p class="periode">{{ $mulai }} – {{ $isAktif ? 'sekarang' : ($selesai ?? 'selesai') }}</p>
-              @endif
+            <h3>{{ $p->nama_program }}</h3>
+            @if(filled($p->deskripsi ?? null))
+              <p class="gm-job-desc">{{ \Illuminate\Support\Str::limit(strip_tags($p->deskripsi), 110) }}</p>
+            @endif
+            <ul class="gm-job-meta">
+              @if(filled($p->nama_mentor ?? null)) <li>Mentor: <strong>{{ $p->nama_mentor }}</strong></li> @endif
+              @if($tgl($p->tgl_tutup ?? null)) <li>Batas daftar: <strong>{{ $tgl($p->tgl_tutup) }}</strong></li> @endif
+            </ul>
+            <div class="gm-job-cta">
+              <a class="gm-job-btn" href="{{ $rute('program.show', $p->getKey()) }}">Lihat detail &amp; daftar {!! $kanan !!}</a>
+            </div>
+          </article>
+        @endforeach
+
+        @foreach($lowongan as $w)
+          @php
+            $wJudul   = $w->judul ?? $w->nama_lowongan ?? $w->posisi ?? $w->nama_posisi ?? 'Lowongan kerja';
+            $wLokasi  = $w->lokasi ?? $w->penempatan ?? null;
+            $wTutup   = $w->tgl_tutup ?? $w->batas_daftar ?? $w->deadline ?? null;
+            $wBuka    = $w->tgl_buka ?? $w->created_at ?? null;
+            $wDesk    = $w->deskripsi ?? $w->deskripsi_pekerjaan ?? null;
+            $wTipe    = $w->tipe ?? $w->jenis ?? $w->tipe_pekerjaan ?? null;
+            $wUrl     = \Illuminate\Support\Facades\Route::has('lowongan.show') ? route('lowongan.show', $w->getKey()) : $rute('lowongan.index');
+          @endphp
+          <article class="gm-job" data-jenis="kerja">
+            <div class="gm-job-top">
+              <span class="gm-job-tag kerja">Kerja</span>
+              @if($tgl($wBuka)) <span class="gm-job-date">Dibuka {{ $tgl($wBuka) }}</span> @endif
+            </div>
+            <h3>{{ $wJudul }}</h3>
+            @if(filled($wDesk))
+              <p class="gm-job-desc">{{ \Illuminate\Support\Str::limit(strip_tags($wDesk), 110) }}</p>
+            @endif
+            <ul class="gm-job-meta">
+              @if(filled($wTipe)) <li>Tipe: <strong>{{ $wTipe }}</strong></li> @endif
+              @if(filled($wLokasi)) <li>Lokasi: <strong>{{ $wLokasi }}</strong></li> @endif
+              @if($tgl($wTutup)) <li>Batas daftar: <strong>{{ $tgl($wTutup) }}</strong></li> @endif
+            </ul>
+            <div class="gm-job-cta">
+              <a class="gm-job-btn" href="{{ $wUrl }}">Lihat detail &amp; lamar {!! $kanan !!}</a>
             </div>
           </article>
         @endforeach
       </div>
-      <p class="gm-tim-kosong" id="timKosong" hidden>Belum ada peserta di kategori ini.</p>
+
+      <p class="gm-kosong" id="jobKosong" hidden>Belum ada lowongan di kategori ini.</p>
+
+      <div class="gm-job-more">
+        <a class="gm-job-btn ghost" href="{{ $rute('program.index') }}">Lihat semua program magang {!! $kanan !!}</a>
+        <a class="gm-job-btn" href="{{ $rute('lowongan.index') }}">Lihat semua lowongan kerja {!! $kanan !!}</a>
+      </div>
     @else
-      <p class="gm-tim-kosong">Daftar peserta belum tersedia.</p>
+      <div class="gm-job-empty">
+        <strong>Belum ada lowongan yang dibuka</strong>
+        <p>Pantau terus halaman ini, lowongan magang dan kerja terbaru akan muncul di sini.</p>
+      </div>
     @endif
   </section>
 
-  {{-- ============ REVIEW ALUMNI (hanya bisa diisi akun alumni) ============ --}}
-  <section id="review" class="ab-wrap ab-sec">
-    <div class="ab-sec-head center">
-      <p class="ab-kicker" data-reveal>Cerita alumni</p>
-      <h2 class="ab-h2" data-split>Kata mereka yang <em>sudah menjalaninya.</em></h2>
+  {{-- ============ 5. TIM: MENTOR & PEMBIMBING ============ --}}
+  <section id="tim" class="ab-wrap ab-sec gm-tim-sec" style="padding-top:2rem">
+    <div class="ab-sec-head center" style="text-align:center">
+      <p class="ab-kicker" data-reveal>Tim</p>
+      <h2 class="ab-h2" data-split>Mentor &amp; pembimbing <em>kamu.</em></h2>
+      <p class="gm-tim-lead" data-reveal>Klik satu kartu untuk membalik dan melihat detail mentor yang menemanimu magang.</p>
     </div>
 
-    <div class="gm-rv">
-      <div class="gm-rv-list">
-        @forelse($reviews as $r)
-          <article class="gm-rv-card">
-            <div class="gm-rv-stars" role="img" aria-label="Nilai {{ $r->rating }} dari 5">{{ str_repeat('★', $r->rating) }}<span>{{ str_repeat('★', 5 - $r->rating) }}</span></div>
-            <p>{{ $r->isi }}</p>
-            <div class="gm-rv-who">
-              <b aria-hidden="true">{{ $inisial($r->judul ?? '?') }}</b>
-              <span>
-                <strong>{{ $r->judul ?? 'Alumni' }}</strong>
-                <small>{{ filled($r->sub) ? 'Alumni · ' . $r->sub : 'Alumni' }}</small>
-              </span>
-            </div>
-          </article>
-        @empty
-          <p class="gm-tim-kosong">Belum ada review dari alumni.</p>
-        @endforelse
-      </div>
+    @if($mentor->isNotEmpty())
+      @php
+        $mentorPayload = $mentor->map(function ($m, $idx) use ($fotoOrang, $inisial, $lambang) {
+          $nama    = is_array($m) ? ($m['nama'] ?? 'Mentor') : ($m->nama ?? $m->judul ?? 'Mentor');
+          $jabatan = is_array($m) ? ($m['jabatan'] ?? null) : ($m->jabatan ?? $m->sub ?? null);
+          $bidang  = is_array($m) ? ($m['bidang'] ?? null) : ($m->divisi ?? $m->kategori ?? null);
+          $bio     = is_array($m) ? ($m['bio'] ?? null) : ($m->bio ?? $m->deskripsi ?? null);
+          $foto    = is_array($m) ? ($m['foto'] ?? null) : $fotoOrang($m);
+          $tautan  = is_array($m) ? ($m['tautan'] ?? null) : ($m->linkedin_url ?? $m->tautan ?? null);
+          $prog    = is_array($m) ? ($m['program'] ?? []) : [];
+          $lb      = $lambang[$idx % count($lambang)];
+          $huruf   = $inisial($nama) ?: '✦';
 
-      <aside class="gm-rv-form" aria-label="Tulis review">
-        @if (session('review_ok'))
-          <p class="gm-rv-ok" role="status">{{ session('review_ok') }}</p>
-        @endif
+          return [
+            'nama'    => $nama,
+            'jabatan' => $jabatan,
+            'bidang'  => $bidang,
+            'peran'   => 'Mentor',
+            'bio'     => $bio,
+            'foto'    => $foto,
+            'tautan'  => $tautan,
+            'program' => $prog,
+            'lambang' => $lb,
+            'huruf'   => $huruf,
+          ];
+        })->values();
+      @endphp
 
-        @if($alumniSaya)
-          <h3>{{ $reviewSaya ? 'Perbarui review kamu' : 'Tulis review kamu' }}</h3>
-          <p class="gm-rv-note">Kamu masuk sebagai alumni ({{ $alumniSaya->nama }}). Review tampil dengan namamu.</p>
-
-          @if($errors->any())
-            <ul class="gm-rv-err" role="alert">
-              @foreach($errors->all() as $e) <li>{{ $e }}</li> @endforeach
-            </ul>
-          @endif
-
-          <form method="POST" action="{{ route('tentang.review.store') }}">
-            @csrf
-            <fieldset class="gm-stars-wrap">
-              <legend>Nilai</legend>
-              <div class="gm-stars">
-                @for($n = 5; $n >= 1; $n--)
-                  <input type="radio" name="rating" id="star{{ $n }}" value="{{ $n }}" @checked((int) old('rating', $reviewSaya->rating ?? 0) === $n) required>
-                  <label for="star{{ $n }}" title="{{ $n }} bintang">★<span class="sr-only"> {{ $n }} bintang</span></label>
-                @endfor
-              </div>
-            </fieldset>
-
-            <label class="gm-rv-label" for="isiReview">Ceritakan pengalamanmu</label>
-            <textarea id="isiReview" name="isi" rows="5" minlength="20" maxlength="600" required>{{ old('isi', $reviewSaya->isi ?? '') }}</textarea>
-
-            <button type="submit" class="gm-cta"><span>{{ $reviewSaya ? 'Perbarui review' : 'Kirim review' }}</span><i aria-hidden="true">{!! $panah !!}</i></button>
-          </form>
-        @elseif(auth()->check())
-          <h3>Review khusus alumni</h3>
-          <p class="gm-rv-note">Akun ini belum terdaftar sebagai alumni, jadi belum bisa menulis review.</p>
-        @else
-          <h3>Pernah magang di sini?</h3>
-          <p class="gm-rv-note">Review hanya bisa ditulis dari akun alumni.</p>
-          @if(\Illuminate\Support\Facades\Route::has('login'))
-            <a class="gm-cta" href="{{ route('login') }}"><span>Masuk sebagai alumni</span><i aria-hidden="true">{!! $panah !!}</i></a>
-          @endif
-        @endif
-      </aside>
-    </div>
-  </section>
-
-  {{-- ============ MITRA ============ --}}
-  @if($mitra->isNotEmpty())
-    <section id="mitra" class="ab-wrap ab-sec" style="padding-top:1rem">
-      <div class="ab-sec-head center">
-        <p class="ab-kicker" data-reveal>Mitra</p>
-        <h2 class="ab-h2" data-split>Berjalan bersama <em>mitra kami.</em></h2>
-      </div>
-
-      <ul class="gm-mitra" data-stagger>
-        @foreach($mitra as $m)
-          <li>
-            @if(filled($m->tautan)) <a href="{{ $m->tautan }}" target="_blank" rel="noopener" title="{{ $m->judul }}"> @else <span title="{{ $m->judul }}"> @endif
-              @if($m->fotoUrl())
-                <img src="{{ $m->fotoUrl() }}" alt="{{ $m->judul }}" loading="lazy">
-              @else
-                <b>{{ $m->judul }}</b>
-              @endif
-            @if(filled($m->tautan)) </a> @else </span> @endif
-          </li>
-        @endforeach
-      </ul>
-    </section>
-  @endif
-
-  {{-- ============ BASA-BASI: FUN FACT & OBROLAN SANTAI (dari database) ============ --}}
-  @if($funfact->isNotEmpty() || $obrolan->isNotEmpty())
-    <section id="funfact" class="ab-wrap ab-sec" style="padding-top:1rem">
-      <div class="ab-sec-head center">
-        <p class="ab-kicker" data-reveal>Fun Fact</p>
-        <h2 class="ab-h2" data-split>Hal menarik tentang <em>Galeri Magang.</em></h2>
-      </div>
-
-      <div class="gm-talk">
-        @if($funfact->isNotEmpty())
-          <article class="gm-talk-card dark" data-rotator>
-            <span class="gm-talk-tag">Tahukah kamu?</span>
-            <div class="gm-talk-stage" aria-live="polite">
-              @foreach($funfact as $i => $f)
-                <p class="gm-talk-item {{ $i === 0 ? 'on' : '' }}">{{ $f->deskripsi }}</p>
-              @endforeach
-            </div>
-            <div class="gm-talk-foot">
-              <span class="gm-talk-count"><b data-now>1</b> / {{ $funfact->count() }}</span>
-              <button type="button" class="gm-talk-next" data-next>Fakta lain</button>
-            </div>
-          </article>
-        @endif
-
-        @if($obrolan->isNotEmpty())
-          <article class="gm-talk-card" data-rotator>
-            <span class="gm-talk-tag">Obrolan santai</span>
-            <div class="gm-talk-stage" aria-live="polite">
-              @foreach($obrolan as $i => $q)
-                <p class="gm-talk-item {{ $i === 0 ? 'on' : '' }}">{{ $q->isi }}</p>
-              @endforeach
-            </div>
-            <div class="gm-talk-foot">
-              <span class="gm-talk-count"><b data-now>1</b> / {{ $obrolan->count() }}</span>
-              <button type="button" class="gm-talk-next" data-next>Pertanyaan lain</button>
-            </div>
-          </article>
-        @endif
-      </div>
-    </section>
-  @endif
-
-  {{-- ============ NILAI ============ --}}
-  @if($nilai->isNotEmpty())
-    <section id="nilai" class="ab-wrap" style="padding-bottom:4.5rem">
-      <div class="ab-sec-head">
-        <p class="ab-kicker" data-reveal>Nilai inti</p>
-        <h2 class="ab-h2" data-split>Cara kami <em>bekerja.</em></h2>
-      </div>
-
-      <div class="ab-grid g4" data-stagger>
-        @foreach($nilai as $n)
-          <article class="ab-card">
-            <div class="ab-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
-            <h4>{{ $n->judul }}</h4>
-            <p>{{ $n->deskripsi }}</p>
-          </article>
-        @endforeach
-      </div>
-    </section>
-  @endif
-
-  {{-- ============ SEJARAH ============ --}}
-  @if($tonggak->isNotEmpty())
-    <section id="sejarah" class="ab-wrap ab-sec" style="padding-top:1rem">
-      <div class="ab-sec-head center">
-        <p class="ab-kicker" data-reveal>Perjalanan</p>
-        <h2 class="ab-h2" data-split>Tonggak <em>sejarah.</em></h2>
-      </div>
-
-      <div class="ab-tl">
-        <span class="ab-tl-fill"></span>
-        @foreach($tonggak as $t)
-          <div class="ab-tl-item" data-reveal>
-            <span class="node"></span>
-            <div class="yr">{{ $t->tahun }}</div>
-            <h4>{{ $t->judul }}</h4>
-            @if(filled($t->deskripsi)) <p>{{ $t->deskripsi }}</p> @endif
-          </div>
-        @endforeach
-      </div>
-    </section>
-  @endif
-
-  {{-- ============ LEGALITAS ============ --}}
-  @if($legalitas->isNotEmpty())
-    <section id="legalitas" class="ab-wrap ab-sec">
-      <div class="ab-sec-head center">
-        <p class="ab-kicker" data-reveal>Legalitas &amp; Kemitraan</p>
-        <h2 class="ab-h2" data-split>Resmi, tepercaya, dan <em>terverifikasi.</em></h2>
-        <p data-reveal>Izin dan kemitraan resmi yang mendukung penyelenggaraan program magang kami.</p>
-      </div>
-
-      <div class="ab-grid g3" data-stagger>
-        @foreach($legalitas as $l)
-          <article class="ab-card">
-            <div class="ab-legal-top">
-              @if($l->fotoUrl())
-                <div class="ab-legal-ico logo"><img src="{{ $l->fotoUrl() }}" alt="Logo {{ $l->lembaga }}" loading="lazy"></div>
-              @else
-                <div class="ab-legal-ico">{{ \Illuminate\Support\Str::limit($l->singkatan, 4, '') }}</div>
-              @endif
-              <span class="ab-badge ok">✓ Terverifikasi</span>
-            </div>
-            <h4>{{ $l->lembaga }}</h4>
-            @if(filled($l->deskripsi)) <p>{{ $l->deskripsi }}</p> @endif
-
-            <div class="ab-nomor">
-              <span>{{ $l->nomor_izin }}</span>
-              <button type="button" class="ab-copy" data-copy="{{ $l->nomor_izin }}">Salin</button>
-            </div>
-          </article>
-        @endforeach
-      </div>
-    </section>
-  @endif
-
-  {{-- ============ LOKASI ============ --}}
-  @if($cabang->isNotEmpty())
-    <section id="cabang" class="ab-wrap ab-sec" style="padding-top:1rem">
-      <div class="ab-sec-head center">
-        <p class="ab-kicker" data-reveal>Lokasi · {{ $cabang->count() }} tempat</p>
-        <h2 class="ab-h2" data-split>Temukan kami di <em>lokasi terdekat.</em></h2>
-        <p data-reveal>Kunjungi kantor kami atau hubungi lokasi terdekat untuk informasi lebih lanjut.</p>
-      </div>
-
-      @if($kota->count() > 1)
-        <div class="ab-filters" data-reveal data-filter-group="#cabangGrid">
-          <button type="button" class="on" data-filter="semua">Semua Lokasi</button>
-          @foreach($kota as $k)
-            <button type="button" data-filter="{{ $k }}">{{ $k }}</button>
-          @endforeach
-        </div>
-      @endif
-
-      <div class="ab-grid g3" id="cabangGrid" data-stagger>
-        @foreach($cabang as $c)
-          @php $fotoKantor = $c->fotoUrl('kantor-' . $c->getKey(), 900, 700); @endphp
-
-          @if($c->is_pusat)
-            <article class="ab-card ab-cabang pusat" data-cat="{{ $c->kota }}">
-              <div>
-                <span class="ab-badge dark">Kantor Pusat</span>
-                <h4 style="margin-top:1rem">{{ $c->nama_kantor }}</h4>
-                <p style="margin-top:.5rem">{{ $c->alamat }}</p>
-                <div class="ab-meta">
-                  @if(filled($c->telepon)) <span>☎ {{ $c->telepon }}</span> @endif
-                </div>
-                <div class="ab-row">
-                  <a class="ab-btn sm" href="{{ $c->link_peta }}" target="_blank" rel="noopener">Buka Google Maps</a>
-                  <button type="button" class="ab-btn sm ghost" data-copy="{{ $c->nama_kantor }}, {{ $c->alamat }}">Salin alamat</button>
-                </div>
-              </div>
-              <div class="ab-city" aria-hidden="true">
-                <img src="{{ $fotoKantor }}" alt="" loading="lazy">
-                <span>{{ mb_strtoupper(mb_substr((string) $c->kota, 0, 3)) }}</span>
-              </div>
-            </article>
-          @else
-            <article class="ab-card ab-cabang" data-cat="{{ $c->kota }}">
-              <div class="ab-cabang-foto">
-                <img src="{{ $fotoKantor }}" alt="{{ $c->nama_kantor }}" loading="lazy">
-              </div>
-              <div class="ab-cardtop">
-                <span class="ab-badge">{{ $c->kota }}</span>
-                <a class="ab-arrow" href="{{ $c->link_peta }}" target="_blank" rel="noopener" aria-label="Buka peta {{ $c->nama_kantor }}">{!! $panah !!}</a>
-              </div>
-              <h4>{{ $c->nama_kantor }}</h4>
-              <p>{{ $c->alamat }}</p>
-              <div class="ab-meta">
-                @if(filled($c->telepon)) <span>☎ {{ $c->telepon }}</span> @endif
-              </div>
-              <div class="ab-row">
-                <a class="ab-btn sm" href="{{ $c->link_peta }}" target="_blank" rel="noopener">Maps</a>
-                <button type="button" class="ab-btn sm ghost" data-copy="{{ $c->nama_kantor }}, {{ $c->alamat }}">Salin alamat</button>
-              </div>
-            </article>
-          @endif
-        @endforeach
-      </div>
-    </section>
-  @endif
-
-  {{-- ============ MENTOR (sengaja kecil & di bawah) ============ --}}
-  @if($mentor->isNotEmpty())
-    <section id="mentor" class="ab-wrap gm-mentor" aria-label="Mentor">
-      <p class="gm-mentor-judul">Dibimbing oleh</p>
-      <ul>
+      <div class="gm-pk-hand" data-pk-hand>
         @foreach($mentor as $m)
-          <li>
-            @if($fotoOrang($m))
-              <img src="{{ $fotoOrang($m) }}" alt="" loading="lazy">
-            @else
-              <b aria-hidden="true">{{ $inisial($m->judul) }}</b>
-            @endif
-            <span>
-              <strong>{{ $m->judul }}</strong>
-              @if(filled($m->sub)) <small>{{ $m->sub }}</small> @endif
-            </span>
-          </li>
+          @php
+            $namaMentor = is_array($m) ? ($m['nama'] ?? 'Mentor') : ($m->nama ?? $m->judul ?? 'Mentor');
+            $jabatan    = is_array($m) ? ($m['jabatan'] ?? $m['bidang'] ?? null) : ($m->jabatan ?? $m->sub ?? null);
+            $foto       = is_array($m) ? ($m['foto'] ?? null) : $fotoOrang($m);
+            $lb         = $lambang[$loop->index % count($lambang)];
+            $merah      = in_array($lb, ['♥', '♦']);
+            $rot        = $miring[$loop->index % count($miring)];
+            $nk         = $naik[$loop->index % count($naik)];
+            $huruf      = $inisial($namaMentor) ?: '✦';
+          @endphp
+          <article
+            class="gm-pk {{ $merah ? 'red' : '' }}"
+            style="--r:{{ $rot }}deg;--y:{{ $nk }};--i:{{ $loop->index }};--suit:'{{ $lb }}'"
+            role="button"
+            tabindex="0"
+            aria-label="Buka detail {{ $namaMentor }}"
+            data-team-card
+            data-team='@json($mentorPayload[$loop->index])'
+          >
+            @if($loop->odd) <span class="gm-pk-sp" aria-hidden="true">{!! $kilauan !!}</span> @endif
+
+            <div class="gm-pk-corner tl" aria-hidden="true"><b>{{ $huruf }}</b><i>{{ $lb }}</i></div>
+
+            <div class="gm-pk-frame">
+              @if($foto)
+                <img src="{{ $foto }}" alt="{{ $namaMentor }}" loading="lazy">
+              @else
+                <div class="ini" aria-hidden="true">{{ $huruf }}</div>
+              @endif
+            </div>
+
+            <div class="gm-pk-name">
+              <h4>{{ $namaMentor }}</h4>
+              @if(filled($jabatan)) <p>{{ $jabatan }}</p> @endif
+            </div>
+
+            <div class="gm-pk-corner br" aria-hidden="true"><b>{{ $huruf }}</b><i>{{ $lb }}</i></div>
+          </article>
         @endforeach
-      </ul>
-    </section>
-  @endif
+      </div>
 
-  @include('pages.tentang.partials.cta')
-
+      @include('pages.tentang.partials.team-flip-card')
+    @else
+      <div class="gm-pk-hand">
+        <div class="gm-pk-empty">
+          <strong>Kartu mentor belum dibagikan</strong>
+          <p>Data mentor dan pembimbing akan muncul di sini.</p>
+        </div>
+      </div>
+    @endif
+  </section>
 </div>{{-- /.ab-sheet --}}
 
 @endsection
@@ -913,79 +1142,118 @@
 @push('scripts')
 <script>
 (function () {
-  // ---------- Lightbox foto galeri ----------
-  const lb = document.getElementById('gmLightbox');
-  if (lb) {
-    document.querySelectorAll('[data-lb]').forEach(b => b.addEventListener('click', () => {
-      lb.querySelector('img').src = b.dataset.lb;
-      lb.querySelector('img').alt = b.dataset.cap || '';
-      lb.querySelector('p').textContent = b.dataset.cap || '';
-      lb.showModal();
-    }));
-    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
-  }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Fun fact & obrolan: ganti item satu per satu ----------
-  document.querySelectorAll('[data-rotator]').forEach(box => {
-    const items = box.querySelectorAll('.gm-talk-item');
-    const now = box.querySelector('[data-now]');
-    const btn = box.querySelector('[data-next]');
-    if (items.length < 2) { if (btn) btn.hidden = true; return; }
-    let i = 0;
-    btn.addEventListener('click', () => {
-      items[i].classList.remove('on');
-      i = (i + 1) % items.length;
-      items[i].classList.add('on');
-      if (now) now.textContent = i + 1;
+  // ---------- Scroll daftar misi dengan tombol ----------
+  document.querySelectorAll('[data-misi-box]').forEach(box => {
+    const list = box.querySelector('[data-misi-list]');
+    const up   = box.querySelector('[data-misi-up]');
+    const down = box.querySelector('[data-misi-down]');
+    if (!list || !up || !down) return;
+
+    const syncButtons = () => {
+      const canScroll = list.scrollHeight > list.clientHeight + 2;
+      up.hidden = !canScroll;
+      down.hidden = !canScroll;
+      up.disabled = list.scrollTop <= 2;
+      down.disabled = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
+    };
+
+    const step = () => Math.max(130, Math.round(list.clientHeight * 0.65));
+
+    up.addEventListener('click', () => {
+      list.scrollBy({ top: -step(), behavior: 'smooth' });
     });
+    down.addEventListener('click', () => {
+      list.scrollBy({ top: step(), behavior: 'smooth' });
+    });
+
+    list.addEventListener('scroll', syncButtons, { passive: true });
+    window.addEventListener('resize', syncButtons);
+    syncButtons();
   });
 
-  // ---------- Filter Tim (Semua / Sedang magang / Alumni) ----------
-  const tabs  = document.querySelectorAll('[data-tim]');
-  const cards = document.querySelectorAll('#timGrid .gm-person');
-  const kosong = document.getElementById('timKosong');
+  // ---------- Fun fact: tumpukan kartu ----------
+  document.querySelectorAll('[data-deck]').forEach(wrap => {
+    const stack = wrap.querySelector('[data-deck-stack]');
+    const cards = [...wrap.querySelectorAll('.gm-deck-card')];
+    const dots  = wrap.querySelectorAll('[data-deck-dot]');
+    const now   = wrap.querySelector('[data-deck-now]');
+    const btn   = wrap.querySelector('[data-deck-next]');
+    const n = cards.length;
+    let cur = 0, busy = false;
 
-  function terapkan(filter) {
+    const paint = () => {
+      cards.forEach((c, idx) => {
+        const p = (idx - cur + n) % n;
+        c.dataset.pos = Math.min(p, 3);
+        c.setAttribute('aria-hidden', p === 0 ? 'false' : 'true');
+      });
+      dots.forEach((d, idx) => d.classList.toggle('on', idx === cur));
+      if (now) now.textContent = cur + 1;
+    };
+
+    if (n < 2) { if (btn) btn.hidden = true; paint(); return; }
+
+    const maju = () => {
+      if (busy) return;
+      busy = true;
+      const top = cards[cur];
+      if (reduce) { cur = (cur + 1) % n; paint(); busy = false; return; }
+      top.classList.add('fly');
+      setTimeout(() => {
+        top.classList.add('snap');
+        top.classList.remove('fly');
+        cur = (cur + 1) % n;
+        paint();
+        void top.offsetWidth;
+        top.classList.remove('snap');
+        busy = false;
+      }, 260);
+    };
+
+    if (btn) btn.addEventListener('click', maju);
+    if (stack) {
+      stack.setAttribute('role', 'button');
+      stack.setAttribute('tabindex', '0');
+      stack.setAttribute('aria-label', 'Buka fakta berikutnya');
+      stack.addEventListener('click', maju);
+      stack.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); maju(); }
+      });
+    }
+    paint();
+  });
+
+  // ---------- Filter lowongan (Semua / Magang / Kerja) ----------
+  const jobTabs  = document.querySelectorAll('[data-job-tab]');
+  const jobCards = document.querySelectorAll('#jobGrid .gm-job');
+  const jobKosong = document.getElementById('jobKosong');
+  jobTabs.forEach(t => t.addEventListener('click', () => {
+    const f = t.dataset.jobTab;
     let tampil = 0;
-    cards.forEach(c => {
-      const ok = filter === 'semua' || c.dataset.status === filter;
+    jobCards.forEach(c => {
+      const ok = f === 'semua' || c.dataset.jenis === f;
       c.hidden = !ok;
       if (ok) tampil++;
     });
-    tabs.forEach(t => {
-      const on = t.dataset.tim === filter;
-      t.classList.toggle('on', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    jobTabs.forEach(x => {
+      const on = x === t;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    if (kosong) kosong.hidden = tampil !== 0;
-  }
-  tabs.forEach(t => t.addEventListener('click', () => terapkan(t.dataset.tim)));
+    if (jobKosong) jobKosong.hidden = tampil !== 0;
+  }));
 
-  // Klik kartu hero -> scroll ke Tim dan langsung tampilkan "Sedang magang"
+  // ---------- Klik kartu hero -> scroll mulus ke bagian Tim ----------
   const goto = document.querySelector('[data-goto-tim]');
   const tim  = document.getElementById('tim');
   if (goto && tim) {
     goto.addEventListener('click', e => {
       e.preventDefault();
-      terapkan('aktif');
-      tim.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      tim.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', '#tim');
     });
-  }
-
-  // ---------- Garis sejarah terisi mengikuti scroll ----------
-  if (!window.gsap || !document.documentElement.classList.contains('js')) return;
-  const tl = document.querySelector('.ab-tl');
-  if (tl) {
-    gsap.fromTo(tl.querySelector('.ab-tl-fill'), { scaleY: 0 }, {
-      scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: tl, start: 'top 65%', end: 'bottom 65%', scrub: .4 }
-    });
-    tl.querySelectorAll('.ab-tl-item').forEach(it => ScrollTrigger.create({
-      trigger: it, start: 'top 65%',
-      onEnter: () => it.classList.add('on'),
-      onLeaveBack: () => it.classList.remove('on')
-    }));
   }
 })();
 </script>
