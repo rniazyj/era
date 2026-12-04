@@ -31,27 +31,74 @@
     @include('pages.lowongan._head', [
         'title' => $program->nama_program . ' · Program Magang'
     ])
+    <style>
+        body.gm-home-theme {
+            background-color: #faf9fc;
+            background-image:
+                linear-gradient(rgba(17, 17, 17, .035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 17, 17, .035) 1px, transparent 1px);
+            background-size: 36px 36px;
+            color: #18181b;
+        }
+        .gm-card {
+            background: #fff;
+            border: 2px solid #111;
+            border-radius: 1.5rem;
+            box-shadow: 5px 5px 0 #111;
+        }
+        .gm-card-soft {
+            background: #fff7ed;
+            border: 2px solid #111;
+            border-radius: 1.5rem;
+            box-shadow: 5px 5px 0 #111;
+        }
+        .gm-btn-orange {
+            background: #f97316;
+            color: #fff;
+            border: 2px solid #111;
+            box-shadow: 3px 3px 0 #111;
+            transition: transform .2s, box-shadow .2s, background .2s, color .2s;
+        }
+        .gm-btn-orange:hover {
+            background: #111;
+            color: #fff;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 #f97316;
+        }
+        .gm-btn-light {
+            background: #fff;
+            color: #111;
+            border: 2px solid #111;
+            box-shadow: 3px 3px 0 #111;
+            transition: transform .2s, box-shadow .2s, background .2s;
+        }
+        .gm-btn-light:hover {
+            background: #ffedd5;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 #111;
+        }
+    </style>
 </head>
 
-<body class="overflow-x-hidden bg-white font-sans text-ink antialiased">
+<body class="gm-home-theme overflow-x-hidden font-sans text-zinc-900 antialiased">
 
 @include('partials.navbar')
 
-<main class="relative z-10 bg-white pt-28">
+<main class="relative z-10 pt-28">
 
     <section class="mx-auto max-w-7xl px-6 pb-24 md:px-10">
 
         {{-- KEMBALI --}}
         <a
             href="{{ route('internship.index') }}"
-            class="inline-flex items-center gap-2 text-sm font-semibold text-zinc-500 hover:text-ewforange transition"
+            class="inline-flex items-center gap-2 rounded-full border-2 border-zinc-900 bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow-[3px_3px_0_#111] transition hover:-translate-x-0.5 hover:bg-orange-100"
         >
             <svg
                 class="h-4 w-4"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.2"
+                stroke-width="2.4"
                 stroke-linecap="round"
                 stroke-linejoin="round"
             >
@@ -64,7 +111,7 @@
         {{-- NOTIFIKASI --}}
         @if(session('success'))
             <div
-                class="mt-5 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-semibold text-green-800"
+                class="mt-5 rounded-2xl border-2 border-zinc-900 bg-emerald-100 px-5 py-4 text-sm font-semibold text-zinc-900 shadow-[4px_4px_0_#111]"
                 role="status"
             >
                 {{ session('success') }}
@@ -73,7 +120,7 @@
 
         @if(session('error'))
             <div
-                class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-700"
+                class="mt-5 rounded-2xl border-2 border-zinc-900 bg-rose-100 px-5 py-4 text-sm font-semibold text-rose-900 shadow-[4px_4px_0_#111]"
                 role="alert"
             >
                 {{ session('error') }}
@@ -81,9 +128,9 @@
         @endif
 
         {{-- HEADER PROGRAM --}}
-        <header class="mt-6 flex flex-col gap-6 md:flex-row md:items-center">
+        <header class="gm-card mt-6 flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
 
-            <div class="grid h-20 w-20 shrink-0 place-items-center rounded-3xl bg-ink font-head text-4xl font-medium text-white">
+            <div class="grid h-20 w-20 shrink-0 place-items-center rounded-3xl border-2 border-zinc-900 bg-orange-500 font-head text-4xl font-extrabold text-white shadow-[4px_4px_0_#111]">
                 {{ $inisial }}
             </div>
 
@@ -91,37 +138,37 @@
 
                 <div class="flex flex-wrap items-center gap-2">
 
-                    <p class="text-[11px] font-bold uppercase tracking-[.14em] text-orange-700">
+                    <span class="rounded-full border border-zinc-900 bg-orange-100 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[.16em] text-orange-600">
                         PROGRAM MAGANG
-                    </p>
+                    </span>
 
                     @if($program->status === 'dibuka')
-                        <span class="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-green-700">
+                        <span class="rounded-full border border-zinc-900 bg-[#e9f56b] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-zinc-900">
                             PENDAFTARAN DIBUKA
                         </span>
                     @else
-                        <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-zinc-500">
+                        <span class="rounded-full border border-zinc-900 bg-zinc-100 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-zinc-600">
                             {{ strtoupper($program->status) }}
                         </span>
                     @endif
 
                 </div>
 
-                <h1 class="mt-1 break-words font-head text-4xl font-medium tracking-tight md:text-6xl">
+                <h1 class="mt-2 break-words font-head text-3xl font-extrabold tracking-tight text-zinc-900 md:text-5xl">
                     {{ $program->nama_program }}
                 </h1>
 
-                <div class="mt-3 flex flex-wrap gap-2 text-[12px] font-semibold">
+                <div class="mt-4 flex flex-wrap gap-2 text-[12px] font-bold">
 
-                    <span class="rounded-full bg-sand px-3 py-1.5">
+                    <span class="rounded-full border-2 border-zinc-900 bg-[#fff7ed] px-3.5 py-1 text-zinc-900">
                         PT Equityworld Futures
                     </span>
 
-                    <span class="rounded-full bg-sand px-3 py-1.5">
+                    <span class="rounded-full border-2 border-zinc-900 bg-white px-3.5 py-1 text-zinc-900">
                         Program Magang
                     </span>
 
-                    <span class="rounded-full bg-sand px-3 py-1.5">
+                    <span class="rounded-full border-2 border-zinc-900 bg-white px-3.5 py-1 text-zinc-900">
                         {{ ucfirst($program->status) }}
                     </span>
 
@@ -136,49 +183,49 @@
             {{-- =========================================
                  KONTEN UTAMA
             ========================================== --}}
-            <div class="space-y-10">
+            <div class="space-y-8">
 
                 {{-- INFORMASI RINGKAS --}}
-                <dl class="grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
+                <dl class="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
 
-                    <div class="rounded-2xl bg-sand p-4">
-                        <dt class="text-[11px] font-semibold text-zinc-500">
+                    <div class="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-[4px_4px_0_#111]">
+                        <dt class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                             Kuota peserta
                         </dt>
 
-                        <dd class="mt-1 font-head text-lg font-medium">
+                        <dd class="mt-1.5 font-head text-xl font-extrabold text-orange-500">
                             {{ $program->sisa_kuota ?? 0 }} posisi
                         </dd>
                     </div>
 
-                    <div class="rounded-2xl bg-sand p-4">
-                        <dt class="text-[11px] font-semibold text-zinc-500">
+                    <div class="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-[4px_4px_0_#111]">
+                        <dt class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                             Durasi program
                         </dt>
 
-                        <dd class="mt-1 font-head text-lg font-medium">
+                        <dd class="mt-1.5 font-head text-xl font-extrabold text-zinc-900">
                             {{ $program->durasi_hari
                                 ? $program->durasi_hari . ' hari'
                                 : 'Fleksibel' }}
                         </dd>
                     </div>
 
-                    <div class="rounded-2xl bg-sand p-4">
-                        <dt class="text-[11px] font-semibold text-zinc-500">
+                    <div class="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-[4px_4px_0_#111]">
+                        <dt class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                             Dibuka
                         </dt>
 
-                        <dd class="mt-1 font-semibold">
+                        <dd class="mt-1.5 font-bold text-zinc-900">
                             {{ $tanggal($program->tgl_buka) }}
                         </dd>
                     </div>
 
-                    <div class="rounded-2xl bg-sand p-4">
-                        <dt class="text-[11px] font-semibold text-zinc-500">
+                    <div class="rounded-2xl border-2 border-zinc-900 bg-white p-4 shadow-[4px_4px_0_#111]">
+                        <dt class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                             Ditutup
                         </dt>
 
-                        <dd class="mt-1 font-semibold">
+                        <dd class="mt-1.5 font-bold text-zinc-900">
                             {{ $tanggal($program->tgl_tutup) }}
                         </dd>
                     </div>
@@ -186,30 +233,33 @@
                 </dl>
 
                 {{-- PERIODE MAGANG --}}
-                <section>
+                <section class="gm-card p-6 md:p-7">
 
-                    <h2 class="font-head text-2xl font-medium tracking-tight">
+                    <p class="text-[10px] font-bold uppercase tracking-[.2em] text-orange-500">
+                        JADWAL <span class="text-zinc-900">PELAKSANAAN</span>
+                    </p>
+                    <h2 class="mt-1 font-head text-2xl font-bold tracking-tight text-zinc-900">
                         Periode Pelaksanaan Magang
                     </h2>
 
-                    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-                        <div class="rounded-2xl border border-black/10 p-4">
-                            <p class="text-[11px] font-semibold text-zinc-500">
+                        <div class="rounded-2xl border-2 border-zinc-900 bg-[#fff7ed] p-4">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                                 Tanggal mulai
                             </p>
 
-                            <p class="mt-1 font-semibold">
+                            <p class="mt-1 text-base font-bold text-zinc-900">
                                 {{ $tanggal($program->tgl_mulai) }}
                             </p>
                         </div>
 
-                        <div class="rounded-2xl border border-black/10 p-4">
-                            <p class="text-[11px] font-semibold text-zinc-500">
+                        <div class="rounded-2xl border-2 border-zinc-900 bg-[#fff7ed] p-4">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                                 Tanggal selesai
                             </p>
 
-                            <p class="mt-1 font-semibold">
+                            <p class="mt-1 text-base font-bold text-zinc-900">
                                 {{ $tanggal($program->tgl_selesai) }}
                             </p>
                         </div>
@@ -218,23 +268,26 @@
 
                 </section>
 
-                                {{-- MENTOR PROGRAM --}}
+                {{-- MENTOR PROGRAM --}}
                 @if($program->nama_mentor)
-                    <section>
+                    <section class="gm-card p-6 md:p-7">
 
-                        <h2 class="font-head text-2xl font-medium tracking-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-[.2em] text-orange-500">
+                            PENDAMPINGAN <span class="text-zinc-900">MENTOR</span>
+                        </p>
+                        <h2 class="mt-1 font-head text-2xl font-bold tracking-tight text-zinc-900">
                             Mentor Program
                         </h2>
 
-                        <div class="mt-4 flex items-center gap-4 rounded-2xl border border-black/10 p-5">
+                        <div class="mt-4 flex items-center gap-4 rounded-2xl border-2 border-zinc-900 bg-[#faf9fc] p-5">
 
-                            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sand text-ewforange">
+                            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-zinc-900 bg-orange-100 text-orange-600">
                                 <svg
                                     class="h-5 w-5"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
-                                    stroke-width="1.8"
+                                    stroke-width="2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
@@ -244,11 +297,11 @@
                             </div>
 
                             <div class="min-w-0">
-                                <p class="text-[11px] font-semibold text-zinc-500">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
                                     Mentor Magang
                                 </p>
 
-                                <p class="mt-1 break-words text-sm font-semibold text-ink">
+                                <p class="mt-1 break-words text-base font-bold text-zinc-900">
                                     {{ $program->nama_mentor }}
                                 </p>
                             </div>
@@ -257,47 +310,53 @@
 
                     </section>
                 @endif
-                
-                {{-- DESKRIPSI --}}
-                <section>
 
-                    <h2 class="font-head text-2xl font-medium tracking-tight">
-                        Deskripsi & Jobdesk
+                {{-- DESKRIPSI --}}
+                <section class="gm-card p-6 md:p-7">
+
+                    <p class="text-[10px] font-bold uppercase tracking-[.2em] text-orange-500">
+                        RINCIAN <span class="text-zinc-900">PROGRAM</span>
+                    </p>
+                    <h2 class="mt-1 font-head text-2xl font-bold tracking-tight text-zinc-900">
+                        Deskripsi &amp; Jobdesk
                     </h2>
 
-                    <div class="mt-4 whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-600">
+                    <div class="mt-4 whitespace-pre-line break-words text-[15px] leading-relaxed text-zinc-700">
                         {{ $program->deskripsi ?: 'Deskripsi program belum tersedia.' }}
                     </div>
 
                 </section>
 
                 {{-- SILABUS --}}
-                <section>
+                <section class="gm-card p-6 md:p-7">
 
-                    <h2 class="font-head text-2xl font-medium tracking-tight">
+                    <p class="text-[10px] font-bold uppercase tracking-[.2em] text-orange-500">
+                        KURIKULUM <span class="text-zinc-900">MATERI</span>
+                    </p>
+                    <h2 class="mt-1 font-head text-2xl font-bold tracking-tight text-zinc-900">
                         Silabus Program
                     </h2>
 
-                    <p class="mt-1 text-sm text-zinc-500">
+                    <p class="mt-1 text-sm text-zinc-600">
                         Pelajari materi dan kegiatan yang akan dijalani selama program magang.
                     </p>
 
                     @if($silabusAda && $silabusUrl)
 
-                        <div class="mt-4 flex flex-col gap-4 rounded-2xl border border-black/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="mt-4 flex flex-col gap-4 rounded-2xl border-2 border-zinc-900 bg-[#fff7ed] p-4 sm:flex-row sm:items-center sm:justify-between">
 
                             <div class="flex min-w-0 items-center gap-3">
 
-                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sand text-xl">
+                                <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-zinc-900 bg-white text-xl">
                                     📄
                                 </div>
 
                                 <div class="min-w-0">
-                                    <p class="text-sm font-semibold">
+                                    <p class="text-sm font-bold text-zinc-900">
                                         Silabus Program Magang
                                     </p>
 
-                                    <p class="mt-1 truncate text-xs text-zinc-500">
+                                    <p class="mt-1 truncate text-xs text-zinc-600">
                                         {{ basename($program->silabus) }}
                                     </p>
                                 </div>
@@ -308,7 +367,7 @@
                                 href="{{ $silabusUrl }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="press inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ewforange px-5 py-3 text-xs font-semibold text-ink"
+                                class="gm-btn-orange inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-bold"
                             >
                                 Lihat Silabus
                                 {!! $panah !!}
@@ -318,7 +377,7 @@
 
                     @else
 
-                        <div class="mt-4 rounded-2xl border border-black/10 p-4">
+                        <div class="mt-4 rounded-2xl border-2 border-dashed border-zinc-900/30 bg-[#faf9fc] p-4">
                             <p class="text-sm text-zinc-500">
                                 Silabus program belum tersedia.
                             </p>
@@ -331,13 +390,16 @@
                 {{-- PERSYARATAN BERKAS --}}
                 @if($program->persyaratan->isNotEmpty())
 
-                    <section>
+                    <section class="gm-card p-6 md:p-7">
 
-                        <h2 class="font-head text-2xl font-medium tracking-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-[.2em] text-orange-500">
+                            DOKUMEN <span class="text-zinc-900">PENDAFTARAN</span>
+                        </p>
+                        <h2 class="mt-1 font-head text-2xl font-bold tracking-tight text-zinc-900">
                             Berkas yang Perlu Disiapkan
                         </h2>
 
-                        <p class="mt-1 text-sm text-zinc-500">
+                        <p class="mt-1 text-sm text-zinc-600">
                             Berkas berikut perlu diunggah saat mengisi formulir pendaftaran.
                         </p>
 
@@ -345,21 +407,21 @@
 
                             @foreach($program->persyaratan as $p)
 
-                                <div class="rounded-2xl border border-black/10 p-4">
+                                <div class="rounded-2xl border-2 border-zinc-900 bg-[#faf9fc] p-4">
 
                                     <div class="flex items-center justify-between gap-3">
 
-                                        <p class="text-sm font-semibold">
+                                        <p class="text-sm font-bold text-zinc-900">
                                             {{ $p->nama_berkas }}
                                         </p>
 
-                                        <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold {{ $p->wajib ? 'bg-ink text-ewforange' : 'bg-sand text-zinc-500' }}">
+                                        <span class="shrink-0 rounded-full border border-zinc-900 px-2.5 py-0.5 text-[10px] font-bold {{ $p->wajib ? 'bg-[#e9f56b] text-zinc-900' : 'bg-white text-zinc-600' }}">
                                             {{ $p->wajib ? 'WAJIB' : 'OPSIONAL' }}
                                         </span>
 
                                     </div>
 
-                                    <p class="mt-1 text-xs text-zinc-500">
+                                    <p class="mt-1.5 text-xs text-zinc-600">
                                         {{ $p->keterangan ?: 'Format ' . strtoupper(implode(', ', $formatList($p))) }}
                                         · maks {{ number_format(($p->maks_kb_attr ?? 5120) / 1024, 1, ',', '.') }} MB
                                     </p>
@@ -375,14 +437,14 @@
                 @endif
 
                 {{-- INFORMASI GRATIS --}}
-                <p class="flex items-start gap-3 rounded-[1.5rem] border border-black/10 p-4 text-xs leading-relaxed text-zinc-600">
+                <p class="flex items-start gap-3 rounded-[1.5rem] border-2 border-zinc-900 bg-orange-100 p-4 text-xs leading-relaxed text-zinc-800 shadow-[4px_4px_0_#111]">
 
-                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ewforange text-ink">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-zinc-900 bg-white text-zinc-900">
                         {!! $ceklis !!}
                     </span>
 
                     <span>
-                        <strong class="text-ink">Pendaftaran 100% gratis.</strong>
+                        <strong class="font-bold text-zinc-900">Pendaftaran 100% gratis.</strong>
                         PT Equityworld Futures tidak pernah meminta biaya pendaftaran atau biaya apa pun kepada peserta magang.
                     </span>
 
@@ -395,18 +457,18 @@
             ========================================== --}}
             <aside class="lg:sticky lg:top-24 lg:self-start">
 
-                <div class="rounded-[1.75rem] bg-sand p-6">
+                <div class="gm-card-soft p-6">
 
-                    <p class="text-[11px] font-bold uppercase tracking-[.12em] text-zinc-500">
+                    <span class="inline-block rounded-full border border-zinc-900 bg-white px-3 py-0.5 text-[10px] font-bold uppercase tracking-[.14em] text-orange-600">
                         Pendaftaran program
-                    </p>
+                    </span>
 
-                    <p class="mt-1 font-head text-xl font-medium">
+                    <p class="mt-2.5 font-head text-xl font-extrabold text-zinc-900">
                         {{ $program->nama_program }}
                     </p>
 
-                    <p class="mt-0.5 text-xs font-semibold text-zinc-500">
-                        {{ ucfirst($program->status) }}
+                    <p class="mt-1 text-xs font-semibold text-zinc-600">
+                        Status: {{ ucfirst($program->status) }}
                     </p>
 
                     <div class="mt-5">
@@ -417,7 +479,7 @@
                             <button
                                 type="button"
                                 disabled
-                                class="w-full cursor-not-allowed rounded-full bg-zinc-300 px-8 py-3.5 text-sm font-semibold text-zinc-500"
+                                class="w-full cursor-not-allowed rounded-full border-2 border-zinc-400 bg-zinc-200 px-8 py-3.5 text-sm font-bold text-zinc-500"
                             >
                                 Pendaftaran ditutup
                             </button>
@@ -427,19 +489,19 @@
 
                             <a
                                 href="{{ route('login') }}"
-                                class="press flex items-center justify-center gap-2 rounded-full bg-ewforange px-8 py-3.5 text-sm font-semibold text-ink"
+                                class="gm-btn-orange flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold"
                             >
                                 Masuk untuk mendaftar
                                 {!! $panah !!}
                             </a>
 
-                            <p class="mt-3 text-xs leading-relaxed text-zinc-500">
+                            <p class="mt-3 text-xs leading-relaxed text-zinc-600">
                                 Untuk mendaftar, kamu wajib memiliki akun pelamar dan melengkapi profil serta berkas persyaratan.
                             </p>
 
                             <a
                                 href="{{ route('register') }}"
-                                class="press dk mt-3 flex items-center justify-center rounded-full border border-ink/20 bg-white px-8 py-3 text-sm font-semibold"
+                                class="gm-btn-light mt-3 flex items-center justify-center rounded-full px-8 py-3 text-sm font-bold"
                             >
                                 Belum punya akun? Daftar
                             </a>
@@ -447,14 +509,14 @@
                         {{-- 3. LOGIN TAPI BUKAN PELAMAR --}}
                         @elseif(!$isPelamar)
 
-                            <p class="rounded-2xl bg-white px-4 py-3 text-xs font-semibold text-zinc-600">
+                            <p class="rounded-2xl border-2 border-zinc-900 bg-white px-4 py-3 text-xs font-semibold text-zinc-700">
                                 Akun {{ $user->role->nama_role ?? '' }} tidak dapat mendaftar program magang. Gunakan akun pelamar.
                             </p>
 
                         {{-- 4. PELAMAR --}}
                         @else
 
-                            <p class="mb-3 text-xs leading-relaxed text-zinc-500">
+                            <p class="mb-3 text-xs leading-relaxed text-zinc-600">
                                 Pastikan profil dan seluruh berkas persyaratan sudah kamu siapkan sebelum mendaftar.
                             </p>
 
@@ -462,7 +524,7 @@
                                 href="{{ route('pelamar.lamaran.create', [
                                     'id_program' => $program->id_program
                                 ]) }}"
-                                class="press flex items-center justify-center gap-2 rounded-full bg-ewforange px-8 py-3.5 text-sm font-semibold text-ink"
+                                class="gm-btn-orange flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold"
                             >
                                 Daftar Sekarang
                                 {!! $panah !!}
