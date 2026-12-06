@@ -154,30 +154,38 @@ body.lock{overflow:hidden}
     </span>
   </div>
 
-  {{-- JUDUL 2 BARIS + BARIS KECIL --}}
-  <div id="hero-copy" class="relative z-20 flex flex-col items-center text-center px-4 pt-2 md:pt-4">
-    @if(filled($hero['baris2'] ?? null))
-      <span class="hero-sub inline-block px-3 py-1.5 rounded-md bg-orange-200 border-2 border-white shadow-md text-[11px] font-bold tracking-wide text-zinc-900" style="rotate:-3deg">{!! \App\Models\ProfilPerusahaan::tebal($hero['baris2']) !!}</span>
-    @endif
+  
+{{-- JUDUL 2 BARIS --}}
+<div id="hero-copy" class="relative z-20 flex flex-col items-center text-center px-4 pt-2 md:pt-4">
 
-    <div class="relative inline-block mt-5 md:mt-8 px-1">
-      <div class="flex justify-center gap-3 mb-4 md:mb-0">
-        <div class="hero-sticker md:absolute md:-top-8 md:left-0 z-30" style="rotate:-4deg">
-          <a href="#magang" class="bubble-x bubble-o">{{ $lowongan->count() + $program->count() }} Peluang Aktif</a>
-        </div>
-        <div class="hero-sticker md:absolute md:-top-8 md:right-0 z-30" style="rotate:4deg">
-          <a href="{{ route('tentang') }}" class="bubble-x" aria-label="Explore, tentang Galeri Magang">
-            Explore
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </div>
+  <div class="relative inline-block mt-5 md:mt-8 px-1">
+    <div class="flex justify-center gap-3 mb-4 md:mb-0">
+      <div class="hero-sticker md:absolute md:-top-8 md:left-0 z-30" style="rotate:-4deg">
+        <a href="#magang" class="bubble-x bubble-o">{{ $lowongan->count() + $program->count() }} Peluang Aktif</a>
       </div>
 
-      <h1 id="hero-h">{{ filled($hero['baris1'] ?? null) ? $hero['baris1'] : 'Galeri Magang' }}</h1>
+      <div class="hero-sticker md:absolute md:-top-8 md:right-0 z-30" style="rotate:4deg">
+        <a href="{{ route('tentang') }}" class="bubble-x" aria-label="Explore, tentang Galeri Magang">
+          Explore
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </a>
+      </div>
     </div>
 
-    <p class="hero-sub mt-5 text-xs md:text-sm text-black/60 max-w-[92vw] md:max-w-2xl truncate">{{ $hero['deskripsi'] }}</p>
+    <h1 id="hero-h">
+      <span class="hero-line block">{{ filled($hero['baris1'] ?? null) ? $hero['baris1'] : 'Galeri Magang' }}</span>
+
+      @if(filled($hero['baris2'] ?? null))
+        <span class="hero-line block">{!! \App\Models\ProfilPerusahaan::tebal($hero['baris2']) !!}</span>
+      @endif
+    </h1>
   </div>
+
+  <p class="hero-sub mt-5 text-xs md:text-sm text-black/60 max-w-[92vw] md:max-w-2xl truncate">{{ $hero['deskripsi'] }}</p>
+</div>
+
 
   {{-- 5 FOTO HERO --}}
   @if($heroLima->isNotEmpty())
@@ -573,25 +581,52 @@ const $ = (s, c = document) => [...c.querySelectorAll(s)];
 /* HERO: judul dipecah jadi 2 baris, lalu per huruf. */
 document.body.classList.add('lock');
 
+
 const heroH = document.getElementById('hero-h');
 const heroText = heroH.textContent.trim();
-const heroWords = heroText.split(/\s+/);
-const half = Math.ceil(heroWords.length / 2);
-const heroLines = heroWords.length > 1 ? [heroWords.slice(0, half), heroWords.slice(half)] : [heroWords];
+
 let letterNo = 0;
-heroH.innerHTML = heroLines.map(line =>
-  '<span class="ln">' + line.map(word =>
-    '<span class="wd">' + [...word].map(c => {
+
+// Animasi huruf untuk kedua baris judul
+const heroLines = heroH.querySelectorAll('.hero-line');
+
+heroLines.forEach(line => {
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+
+  while (walker.nextNode()) {
+    textNodes.push(walker.currentNode);
+  }
+
+  textNodes.forEach(node => {
+    const fragment = document.createDocumentFragment();
+
+    [...node.textContent].forEach(c => {
+      if (c === ' ') {
+        fragment.appendChild(document.createTextNode(' '));
+        return;
+      }
+
       const k = letterNo++;
       const hl = k % 3 === 1;
       const rot = hl ? [-4, 3, -2, 5][(k >> 1) % 4] : 0;
-      return `<span class="ch${hl ? ' hl c' + (Math.floor(k / 3) % 4) : ''}" data-rot="${rot}">${c}</span>`;
-    }).join('') + '</span>'
-  ).join(' ') + '</span>'
-).join('');
+
+      const span = document.createElement('span');
+      span.className = `ch${hl ? ' hl c' + (Math.floor(k / 3) % 4) : ''}`;
+      span.dataset.rot = rot;
+      span.textContent = c;
+
+      fragment.appendChild(span);
+    });
+
+    node.parentNode.replaceChild(fragment, node);
+  });
+});
+
 heroH.setAttribute('aria-label', heroText);
 
 const chars = $('#hero-h .ch');
+
 gsap.set(chars, { y: 80, opacity: 0, rotation: () => gsap.utils.random(-18, 18) });
 gsap.set('.hero-sub', { y: 20, opacity: 0 });
 gsap.set('#hero .hero-sticker', { scale: 0, opacity: 0 });

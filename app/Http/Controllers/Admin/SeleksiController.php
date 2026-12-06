@@ -106,6 +106,33 @@ $berkasLamaran = $berkasKerja
     ->unique('id_berkas')
     ->values();
 
+    // Ambil daftar persyaratan sesuai jenis lamaran.
+$persyaratan = $lamaran->id_program
+    ? ($lamaran->program?->persyaratan ?? collect())
+    : ($lamaran->lowongan?->persyaratan ?? collect());
+
+// Pasangkan setiap persyaratan dengan berkas yang sudah diunggah.
+$daftarBerkas = $persyaratan->map(function ($syarat) use ($berkasLamaran) {
+    return [
+        'syarat' => $syarat,
+        'berkas' => $berkasLamaran->firstWhere(
+            'id_persyaratan',
+            $syarat->id_persyaratan
+        ),
+    ];
+});
+
+// Catat berkas yang sudah ditampilkan pada daftar persyaratan.
+$berkasTerpakai = $daftarBerkas
+    ->pluck('berkas')
+    ->filter()
+    ->pluck('id_berkas');
+
+// Berkas lain yang belum terpasangkan dengan persyaratan.
+$berkasLain = $berkasLamaran
+    ->reject(fn ($b) => $berkasTerpakai->contains($b->id_berkas))
+    ->values();
+
 // ---------- CEK INTEGRITAS BERKAS SHA-256 ----------
 $hasilIntegritas = $berkasLamaran->mapWithKeys(function ($b) {
 
@@ -143,11 +170,13 @@ $hasilIntegritas = $berkasLamaran->mapWithKeys(function ($b) {
             'akademik'     => $akademik,
             'hasilIntegritas' => $hasilIntegritas,
             'berkasLamaran' => $berkasLamaran,
+            'daftarBerkas'   => $daftarBerkas,
+            'berkasLain'     => $berkasLain,
             'jadwal'       => $lamaran->jadwal,
             'sertifikat' => $sertifikat,
-'sertifikatBisaDiterbitkan' => $sertifikatBisaDiterbitkan,
-'tanggalSelesaiMagang' => $tanggalSelesaiMagang,
-'anggotaTim' => $anggotaTim,
+            'sertifikatBisaDiterbitkan' => $sertifikatBisaDiterbitkan,
+            'tanggalSelesaiMagang' => $tanggalSelesaiMagang,
+            'anggotaTim' => $anggotaTim,
         ]);
     }
 
