@@ -90,7 +90,6 @@
   $tentangItems = [
     ['Galeri Magang', 'Profil program, visi & misi', route('tentang'),          request()->routeIs('tentang')],
     ['Tim Kepompong', 'Tim & mentor pembimbing',     route('tentang.tim'),      request()->routeIs('tentang.tim')],
-    ['Kegiatan',      'Kegiatan selama magang',      route('tentang.kegiatan'), request()->routeIs('tentang.kegiatan')],
   ];
 
   $karierItems = [

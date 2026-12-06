@@ -189,7 +189,7 @@
                 <div class="kw-field {{ $errors->has('label') ? 'bad' : '' }}">
                   <label for="f-beranda-label">Judul baris 2 / Deskripsi singkat <b>*</b></label>
                   <input id="f-beranda-label" type="text" name="label" value="{{ old('label', $heroBeranda->label) }}" required>
-                  <div class="kw-hint"><span>Gunakan *tanda bintang* untuk memberi aksen oranye.</span></div>
+                  <div class="kw-hint"><span>Gunakan *tanda bintang* agar menjadi italic / miring.</span></div>
                   @error('label')<span class="kw-err">{{ $message }}</span>@enderror
                 </div>
               </div>

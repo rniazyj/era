@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProfilPerusahaan;
+use App\Models\TimPerusahaan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -131,6 +132,9 @@ class AdminKontenController extends Controller
         abort_unless($cfg['mode'] === 'daftar', 404);
 
         $row = $this->simpan($request, $cfg, $tipe, null);
+        if ($tipe === 'tim') {
+    $this->sinkronkanTimPerusahaan($row);
+}
         $panel = $request->input('_panel') ?: $this->panelDariTipe($tipe, $row->kategori);
 
         return redirect()->route('admin.konten.index', ['bagian' => $panel])
@@ -169,6 +173,10 @@ class AdminKontenController extends Controller
         }
 
         $this->simpan($request, $cfg, $tipe, $row);
+
+        if ($tipe === 'tim') {
+    $this->sinkronkanTimPerusahaan($row);
+}
 
         if ($tipe === 'hero') {
             $request->validate([
@@ -264,6 +272,10 @@ class AdminKontenController extends Controller
 
         $row = $this->baris($tipe, $id);
         $panel = $this->panelDariTipe($tipe, $row->kategori);
+
+        if ($tipe === 'tim') {
+    TimPerusahaan::where('id_profil', $row->id_profil)->delete();
+}
 
         $this->hapusFile($row->foto);
         $row->delete();
@@ -427,4 +439,25 @@ class AdminKontenController extends Controller
             'boolean'     => ':attribute tidak valid.',
         ];
     }
+
+    private function sinkronkanTimPerusahaan(ProfilPerusahaan $row): void
+{
+    if ($row->tipe !== 'tim') {
+        return;
+    }
+
+    TimPerusahaan::updateOrCreate(
+        ['id_profil' => $row->id_profil],
+        [
+            'nama'        => $row->judul,
+            'jabatan'     => $row->label,
+            'divisi'      => $row->kategori ?: 'Manajemen',
+            'foto'        => $row->foto,
+            'bio'         => $row->deskripsi,
+            'linkedin_url'=> $row->tautan,
+            'urutan'      => $row->urutan,
+            'aktif'       => $row->aktif,
+        ]
+    );
+}
 }

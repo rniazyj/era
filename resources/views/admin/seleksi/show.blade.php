@@ -294,7 +294,6 @@
               @endif
             </div>
 
-<<<<<<< HEAD
 {{-- ANGGOTA TIM PELAMAR --}}
 @if($anggotaTim->where('is_ketua', false)->isNotEmpty())
     <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-5">
@@ -389,19 +388,11 @@
         </div>
     </section>
 @endif
-
-
-            <!-- RIWAYAT PENDIDIKAN (CV) -->
-            <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-4">
-              <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase pb-3 border-b border-black/5">Riwayat Pendidikan (CV)</h3>
-=======
             <dl class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 text-xs">
               <div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3.5">
                 <dt class="text-[10px] font-bold uppercase tracking-wide text-zinc-400">No. Telepon</dt>
                 <dd class="mt-1 font-bold text-zinc-900">{{ $isi($user?->no_telepon) }}</dd>
               </div>
->>>>>>> vina
-
               <div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3.5">
                 <dt class="text-[10px] font-bold uppercase tracking-wide text-zinc-400">Jenis Kelamin</dt>
                 <dd class="mt-1 font-bold text-zinc-900">{{ $isi($profil?->jenis_kelamin) }}</dd>
@@ -447,7 +438,6 @@
               </div>
             </dl>
           </section>
-
           <!-- RIWAYAT PENDIDIKAN (CV) -->
           <section class="scroll-rv soft-card rounded-[1.75rem] p-5 sm:p-7 space-y-4">
             <div class="flex items-center justify-between gap-3 border-b border-zinc-100 pb-4">
@@ -469,11 +459,7 @@
                   </div>
                   <p class="mt-1 font-bold text-zinc-600">
                     {{ $a->jenjang }}@if(filled($a->jurusan)) · {{ $a->jurusan }}@endif
-<<<<<<< HEAD
-                    @if(filled($a->ipk)) · IPK / Nilai {{ number_format((float) $a->ipk, 2) }}@endif
-=======
                     @if(filled($a->ipk)) · <span class="text-ewforange">IPK {{ number_format((float) $a->ipk, 2) }}</span>@endif
->>>>>>> vina
                   </p>
                   @if(filled($a->deskripsi))
                     <p class="mt-2 text-zinc-500 whitespace-pre-line break-words leading-relaxed">{{ $a->deskripsi }}</p>
@@ -486,7 +472,6 @@
               @endforelse
             </div>
           </section>
-
           <!-- CV PROFIL PELAMAR -->
           <section class="scroll-rv soft-card rounded-[1.75rem] p-5 sm:p-7">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl bg-orange-50/50 border border-orange-200/60 p-4 sm:p-5">
@@ -534,42 +519,6 @@
               @endif
             </div>
           </section>
-
-<<<<<<< HEAD
-                Lihat CV
-            </a>
-        @else
-            <span class="text-xs text-gray-400 font-medium">
-                Belum ada CV
-            </span>
-        @endif
-
-    </div>
-</div>
-
-            
-
-{{-- BERKAS LAMARAN --}}
-<section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 md:p-8 shadow-sm space-y-4">
-
-    <div class="pb-3 border-b border-black/5">
-        <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase">
-            Berkas Lamaran
-        </h3>
-        <p class="text-[11px] text-zinc-400 mt-1">
-            Dokumen persyaratan yang diunggah oleh pelamar.
-        </p>
-    </div>
-
-    @forelse($berkasLamaran as $b)
-
-        <div class="rounded-xl bg-paper border border-black/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-            <div class="flex items-center gap-3.5 min-w-0">
-
-                <div class="w-10 h-10 rounded-xl bg-orange-50 text-ewforange flex items-center justify-center text-base shrink-0">
-                    📄
-=======
           <!-- BERKAS PERSYARATAN -->
           <section class="scroll-rv soft-card rounded-[1.75rem] p-5 sm:p-7 space-y-4">
             <div class="flex items-center justify-between gap-3 border-b border-zinc-100 pb-4">
@@ -642,111 +591,9 @@
                       {{ $s->wajib ? 'Belum diunggah' : 'Opsional' }}
                     </span>
                   @endif
->>>>>>> vina
                 </div>
+              @endforeach
 
-<<<<<<< HEAD
-                <div class="min-w-0">
-                    <p class="text-xs font-bold text-zinc-900 break-words">
-                        {{ $b->persyaratan?->nama_berkas ?? 'Dokumen Lamaran' }}
-                    </p>
-
-                    <p class="text-[11px] text-green-600 font-semibold truncate"
-                       title="{{ $b->nama_file }}">
-                        ✔ {{ $b->nama_file }}
-                    </p>
-                </div>
-
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0 flex-wrap">
-
-                {{-- TOMBOL LIHAT DOKUMEN --}}
-                @if(filled($b->path_file) && \Illuminate\Support\Facades\Storage::disk('public')->exists($b->path_file))
-
-                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($b->path_file) }}"
-                       target="_blank"
-                       rel="noopener"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-ewforange hover:bg-orange-100 text-[10px] font-bold transition">
-
-                        <svg class="w-3.5 h-3.5"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="2"
-                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                        </svg>
-
-                        Lihat Dokumen
-                    </a>
-
-                @else
-
-                    <span class="text-[10px] text-rose-500 font-semibold">
-                        File tidak ditemukan
-                    </span>
-
-                @endif
-
-                {{-- STATUS VERIFIKASI --}}
-                <span class="px-2.5 py-1 rounded-full font-semibold text-[10px] capitalize {{ $verifClass($b->status_verifikasi ?? 'menunggu') }}">
-                    {{ $b->status_verifikasi ?? 'menunggu' }}
-                </span>
-
-                {{-- STATUS INTEGRITAS SHA-256 --}}
-                @php
-                    $integritas = $hasilIntegritas[$b->id_berkas] ?? 'gagal_diperiksa';
-                @endphp
-
-                <span class="px-2.5 py-1 rounded-full font-semibold text-[10px]
-                    {{ $integritas === 'sesuai'
-                        ? 'bg-emerald-50 text-emerald-600'
-                        : ($integritas === 'tidak sesuai' || $integritas === 'file_tidak_ditemukan'
-                            ? 'bg-rose-50 text-rose-500'
-                            : 'bg-amber-50 text-amber-600') }}">
-
-                    {{ match($integritas) {
-                        'sesuai' => '✓ Integritas cocok',
-                        'tidak sesuai' => '⚠ Hash tidak cocok',
-                        'hash_tidak_tersedia' => 'Hash belum tersedia',
-                        'file_tidak_ditemukan' => 'File tidak ditemukan',
-                        'gagal_diperiksa' => 'Gagal diperiksa',
-                        default => 'Gagal diperiksa'
-                    } }}
-
-                </span>
-
-            </div>
-
-        </div>
-
-    @empty
-
-        <div class="rounded-xl bg-paper border border-dashed border-zinc-200 p-4">
-            <p class="text-[11px] text-zinc-400">
-                Belum ada berkas yang diunggah oleh pelamar.
-            </p>
-        </div>
-
-    @endforelse
-
-    {{-- JUMLAH BERKAS --}}
-    @if($berkasLamaran->isNotEmpty())
-        <div class="pt-3 border-t border-black/5 flex justify-between items-center">
-            <span class="text-[11px] text-zinc-400">
-                Total berkas yang diunggah
-            </span>
-
-            <span class="text-xs font-bold text-zinc-700">
-                {{ $berkasLamaran->count() }} Dokumen
-            </span>
-        </div>
-    @endif
-
-</section>
-=======
               @foreach($berkasLain as $b)
                 <div class="rounded-2xl bg-zinc-50/85 border border-zinc-100 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div class="flex items-center gap-3.5 min-w-0">
@@ -801,8 +648,6 @@
               @endif
             </div>
           </section>
->>>>>>> vina
-
         </div>
 
         <!-- ================= KOLOM KANAN ================= -->
@@ -900,7 +745,6 @@
                        class="mt-2 inline-flex w-full justify-center items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition">
                       Lihat PDF LOA
                     </a>
-<<<<<<< HEAD
                 @endif
             </div>
 
@@ -922,9 +766,6 @@
 
     </section>
 @endif
-
-
-
 {{-- SERTIFIKAT MAGANG --}}
 @if($isMagang && $status === 'diterima')
     @php
@@ -1104,108 +945,6 @@
 
     </section>
 @endif
-
-
-            <!-- JADWAL INTERVIEW -->
-            <section class="scroll-rv bg-white rounded-2xl sm:rounded-3xl border border-black/5 p-4 sm:p-6 shadow-sm space-y-4">
-              <h3 class="text-sm font-bold tracking-wide text-zinc-900 uppercase pb-3 border-b border-black/5">Jadwal Interview</h3>
-
-              @if($jadwal)
-                <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-xs space-y-1.5">
-                  <p class="font-bold text-sky-700">
-                    {{ $fmt($jadwal->tgl_interview) }}, pukul {{ substr($jadwal->jam_mulai, 0, 5) }}
-                  </p>
-                  <p class="text-sky-700 break-all">
-                    @if(preg_match('~^https?://~i', $jadwal->lokasi_atau_link))
-                      <a href="{{ $jadwal->lokasi_atau_link }}" target="_blank" rel="noopener" class="underline">{{ $jadwal->lokasi_atau_link }}</a>
-                    @else
-                      {{ $jadwal->lokasi_atau_link }}
-                    @endif
-                  </p>
-                  @if(filled($jadwal->catatan))
-                    <p class="text-sky-600 whitespace-pre-line break-words">{{ $jadwal->catatan }}</p>
-=======
->>>>>>> vina
-                  @endif
-                </div>
-
-                <a href="{{ route('admin.pelamar.loa.form', $lamaran->id_lamaran) }}"
-                   class="inline-flex w-full justify-center items-center rounded-full bg-orange-50 hover:bg-orange-100 px-4 py-2.5 text-xs font-bold text-ewforange transition">
-                  Perbarui LOA
-                </a>
-              @else
-                <p class="text-xs text-zinc-500 leading-relaxed">
-                  Pelamar diterima sebagai peserta magang, tetapi surat penerimaan belum diterbitkan.
-                </p>
-
-                <a href="{{ route('admin.pelamar.loa.form', $lamaran->id_lamaran) }}"
-                   class="inline-flex w-full justify-center items-center gap-2 rounded-full bg-ewforange hover:bg-orange-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-orange-500/25 transition">
-                  Buat LOA Magang
-                </a>
-              @endif
-            </section>
-          @endif
-
-          {{-- SERTIFIKAT MAGANG --}}
-          @if($isMagang && $status === 'diterima')
-            <section class="scroll-rv soft-card rounded-[1.75rem] p-5 sm:p-6 space-y-4">
-              <div class="flex items-center justify-between gap-2 border-b border-zinc-100 pb-3.5">
-                <div>
-                  <h2 class="text-sm font-extrabold text-zinc-900">Sertifikat Magang</h2>
-                  <p class="mt-0.5 text-[11px] text-zinc-400">Penerbitan dan unduhan sertifikat peserta.</p>
-                </div>
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-ewforange text-sm">🏅</span>
-              </div>
-
-              @if($lamaran->sertifikat)
-                <div class="rounded-2xl bg-emerald-50 border border-emerald-200/70 p-4 space-y-1.5">
-                  <p class="text-xs font-extrabold text-emerald-700">✓ Sertifikat Sudah Diterbitkan</p>
-                  <p class="text-[11px] font-semibold text-emerald-700 break-all">Nomor: {{ $lamaran->sertifikat->nomor_sertifikat }}</p>
-                  <p class="text-[11px] text-emerald-600">Tanggal terbit: {{ $fmt($lamaran->sertifikat->tgl_terbit) }}</p>
-
-                  @if(filled($lamaran->sertifikat->file_sertifikat) && \Illuminate\Support\Facades\Storage::disk('public')->exists($lamaran->sertifikat->file_sertifikat))
-                    <a href="{{ route('admin.sertifikat.download', $lamaran->sertifikat->id_sertifikat) }}"
-                       class="mt-2 inline-flex w-full justify-center items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
-                      </svg>
-                      Download Sertifikat PDF
-                    </a>
-                  @else
-                    <p class="text-[11px] font-semibold text-rose-600">File sertifikat tidak ditemukan.</p>
-                  @endif
-                </div>
-              @elseif($sertifikatBisaDiterbitkan)
-                <div class="rounded-2xl bg-orange-50 border border-orange-200/70 p-4 space-y-1">
-                  <p class="text-xs font-extrabold text-orange-700">Periode Magang Telah Selesai</p>
-                  <p class="text-[11px] text-orange-700/85">Peserta telah menyelesaikan periode magang dan sertifikat siap diterbitkan.</p>
-                </div>
-
-                <form method="POST"
-                      action="{{ route('admin.sertifikat.store', $lamaran->id_lamaran) }}"
-                      onsubmit="return confirm('Terbitkan sertifikat magang untuk {{ addslashes($nama) }}? Sertifikat yang sudah diterbitkan tidak dapat diterbitkan ulang.')">
-                  @csrf
-                  <button type="submit"
-                          class="inline-flex w-full justify-center items-center gap-2 rounded-full bg-ewforange hover:bg-orange-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-orange-500/25 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/>
-                    </svg>
-                    Terbitkan Sertifikat
-                  </button>
-                </form>
-              @else
-                <div class="rounded-2xl bg-amber-50 border border-amber-200/70 p-4 space-y-2">
-                  <p class="text-xs font-extrabold text-amber-700">Sertifikat Belum Dapat Diterbitkan</p>
-                  <p class="text-[11px] text-amber-700/85">Dapat diterbitkan setelah seluruh periode magang selesai.</p>
-                  <div class="pt-2 border-t border-amber-200/60">
-                    <p class="text-[10px] font-bold uppercase tracking-wide text-amber-600">Tanggal selesai magang</p>
-                    <p class="text-xs font-extrabold text-amber-800">{{ $fmt($tanggalSelesaiMagang) }}</p>
-                  </div>
-                </div>
-              @endif
-            </section>
-          @endif
-
           <!-- JADWAL INTERVIEW -->
           <section class="scroll-rv soft-card rounded-[1.75rem] p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2 border-b border-zinc-100 pb-3.5">

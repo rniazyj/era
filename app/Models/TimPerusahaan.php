@@ -13,6 +13,7 @@ class TimPerusahaan extends Model
     protected $primaryKey = 'id_tim';
 
     protected $fillable = [
+        'id_profil',
         'nama',
         'jabatan',
         'divisi',
