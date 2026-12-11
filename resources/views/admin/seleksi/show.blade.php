@@ -443,7 +443,7 @@
             <div class="flex items-center justify-between gap-3 border-b border-zinc-100 pb-4">
               <div>
                 <h2 class="text-sm sm:text-base font-extrabold text-zinc-900">Riwayat Pendidikan (CV)</h2>
-                <p class="mt-0.5 text-xs text-zinc-400">Latar belakang akademik, jurusan, IPK, dan catatan pendidikan.</p>
+                <p class="mt-0.5 text-xs text-zinc-400">Latar belakang akademik, jurusan, IPK / nilai, dan catatan pendidikan.</p>
               </div>
               <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-orange-50 text-ewforange">🎓</span>
             </div>
@@ -459,7 +459,7 @@
                   </div>
                   <p class="mt-1 font-bold text-zinc-600">
                     {{ $a->jenjang }}@if(filled($a->jurusan)) · {{ $a->jurusan }}@endif
-                    @if(filled($a->ipk)) · <span class="text-ewforange">IPK {{ number_format((float) $a->ipk, 2) }}</span>@endif
+                    @if(filled($a->ipk)) · <span class="text-ewforange">IPK / Nilai {{ number_format((float) $a->ipk, 2) }}</span>@endif
                   </p>
                   @if(filled($a->deskripsi))
                     <p class="mt-2 text-zinc-500 whitespace-pre-line break-words leading-relaxed">{{ $a->deskripsi }}</p>

@@ -81,8 +81,6 @@
 
 <div class="flex min-h-screen flex-col lg:flex-row">
 
-    @include('partials.sidebar')
-
     <main class="min-w-0 w-full flex-1 px-4 sm:px-6 md:px-8 lg:px-10 pt-20 sm:pt-24 lg:pt-10 pb-20">
 
         <div class="max-w-4xl mx-auto space-y-6">
