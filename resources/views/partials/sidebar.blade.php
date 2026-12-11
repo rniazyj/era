@@ -45,7 +45,6 @@
     $menu = [
       ['type' => 'link', 'label' => 'Dashboard', 'route' => 'pimpinan.dashboard',      'match' => 'pimpinan.dashboard*', 'icon' => 'home'],
       ['type' => 'link', 'label' => 'Analisis',  'route' => 'pimpinan.analisis.index', 'match' => 'pimpinan.analisis*',  'icon' => 'chart'],
-      ['type' => 'link', 'label' => 'Profil',    'route' => 'pimpinan.profil',         'match' => 'pimpinan.profil*',    'icon' => 'profile'],
     ];
   } else {
     $menu = [
